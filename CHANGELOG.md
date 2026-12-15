@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **Omen of Catalysing Exaltation (rings, amulets):** new step naming the catalyst whose quality favours the largest share of your target mods (tags from the game files). The size of the boost is in neither the game files nor Craft of Exile, so it shows no odds.
+
 ## 0.5.2 (2026-12-16)
 - **Bench names fixed:** the 3 → 1 bench (essences, runes, catalysts, soul cores, emotions, 3 items of one base) is the **Forgemaster's Bench** in Act 3. The 1.0 patch notes renamed it from Reforging Bench, and "Reforging Bench" now means only Varric's Forgemark bench. 0.5.1 had this backwards (maxroll's guide still uses the old name).
 - **Essences:** 3 of the same essence give 1 random essence (rarely a Greater), not the next tier. The Opportunities tab no longer shows Lesser → normal or normal → Greater essence profits that don't exist.

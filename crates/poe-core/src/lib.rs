@@ -4,6 +4,7 @@
 pub mod advisor;
 pub mod assistant;
 pub mod bloodforged;
+pub mod catalysts;
 pub mod craft;
 pub mod data;
 pub mod desecrated;

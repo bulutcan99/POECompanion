@@ -1152,6 +1152,46 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         }
                     }
                 }
+                // Omen of Catalysing Exaltation (rings and amulets): the Exalt consumes the catalyst quality to favour
+                // that type of mod. The boost size is unknown (not in the game files or Craft of Exile): name the
+                // catalyst that favours the largest weight of target mods, show their share of the pool now, no odds.
+                if matches!(class, "Ring" | "Amulet") && keepers >= 1 {
+                    let fams: Vec<_> = ["prefix", "suffix"]
+                        .into_iter()
+                        .filter(|s| st.open(s) > 0)
+                        .flat_map(|s| cx.db.open_families_min(st.base, st.ilvl, s, &st.present, 0))
+                        .collect();
+                    let total: f64 = fams.iter().map(|f| f.weight.unwrap_or(1) as f64).sum();
+                    let best = crate::catalysts::all()
+                        .iter()
+                        .map(|(cat, tag)| {
+                            let fav: Vec<_> = fams.iter().filter(|f| crate::catalysts::favours(tag, &f.family)).collect();
+                            let hit: Vec<_> = fav.iter().filter(|f| st.wanted(&f.family)).collect();
+                            let w: f64 = hit.iter().map(|f| f.weight.unwrap_or(1) as f64).sum();
+                            (cat.as_str(), fav.len(), hit.iter().map(|f| f.family.clone()).collect::<Vec<_>>(), w)
+                        })
+                        .filter(|x| !x.2.is_empty())
+                        .max_by(|a, b| a.3.partial_cmp(&b.3).unwrap_or(std::cmp::Ordering::Equal));
+                    if let (Some((cat, n_fav, hits, w)), true) = (best, total > 0.0) {
+                        let share = 100.0 * w / total;
+                        let list = hits.join(", ");
+                        let nh = hits.len();
+                        cx.step(
+                            &mut out,
+                            format!("{cat} + Omen of Catalysing Exaltation + Exalt"),
+                            t(
+                                lang,
+                                &format!("Item'a {cat} ile quality ver, sonra omen'li Exalt: quality tüketilir ve o tipteki modların şansı artar. Bu tipte {n_fav} açık aile var, {nh} tanesi hedefin: {list} (şu an havuzun ~%{share:.0}'i). Artış miktarı oyun verisinde de Craft of Exile'da da yok; şans gösterilmiyor."),
+                                &format!("Give the item {cat} quality, then Exalt with the omen: the quality is consumed and that type of mod gets more likely. {n_fav} open families have that type, {nh} of them targets: {list} (~{share:.0}% of the pool now). The size of the boost is in neither the game files nor Craft of Exile, so no odds are shown."),
+                            ),
+                            &[cat, "Omen of Catalysing Exaltation", "Exalted Orb"],
+                            None,
+                            "orta",
+                            None,
+                            50 + 5 * keepers,
+                        );
+                    }
+                }
                 // Omen of Greater Exaltation: two mods from one orb (with a Greater/Perfect orb both get its mod level
                 // floor); stacks with a side omen, which sends both to that side
                 if open >= 2 && keepers >= 1 {
@@ -2346,6 +2386,29 @@ Item Level: 82
         let lich = r.steps.iter().find(|s| s.title.starts_with("Desecrate + Omen of the")).expect("lich omen step");
         assert!(lich.odds.as_ref().unwrap().p > plain.odds.as_ref().map_or(0.0, |o| o.p));
         assert!(lich.uses.iter().any(|u| u.contains("Collarbone")));
+    }
+
+    #[test]
+    fn catalysing_step_names_the_catalyst_but_no_odds() {
+        let f = fx();
+        let it = parse(
+            "Item Class: Rings
+Rarity: Rare
+Hypnotic Loop
+Sapphire Ring
+--------
+Item Level: 82
+--------
++124 to maximum Life
++21% to Cold Resistance
++38% to Fire Resistance
+",
+        )
+        .unwrap();
+        let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
+        let s = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Omen of Catalysing Exaltation")).expect("catalysing step");
+        assert!(s.odds.is_none(), "the boost size is unknown");
+        assert!(s.uses[0].ends_with("Catalyst"));
     }
 
     #[test]

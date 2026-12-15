@@ -52,6 +52,7 @@ Remove-Item Env:PC_SELFTEST, Env:PC_USERDATA
 | `data/mechanics.json` | Mechanic reward tiers | by hand |
 | `data/weights.json` | Mod spawn weights, shared mod groups and tag blocks (Craft of Exile) | `node tools/coe-weights/gen.mjs` |
 | `data/bloodforged.json` | Bloodforged mods (Conquerors league) with their spawn tags, from the game files | `node tools/bloodforged/gen.mjs` |
+| `data/desecrated.json` | Desecrated gear mods and their Lich (Abyss bones, Lich omens) | `node tools/desecrated/gen.mjs` |
 
 `cargo test` checks that every family named in `archetypes.json` and `essences.json` exists in `moddb.json`.
 

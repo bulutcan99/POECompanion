@@ -634,6 +634,16 @@ impl Ctx<'_> {
     }
 }
 
+/// Whether a desecrated mod fits the goal: one of its groups is a target family, or it is a hybrid "X and Chaos"
+/// resistance and X or chaos resistance is a target.
+fn desecrated_fits(st: &State, m: &crate::desecrated::DesecratedMod) -> bool {
+    m.groups.iter().any(|g| {
+        st.wanted(g)
+            || g.strip_suffix("AndChaosDamageResistance")
+                .is_some_and(|x| st.wanted(&format!("{x}Resistance")) || st.wanted("ChaosResistance"))
+    })
+}
+
 /// Item'i degerlendirip rapor uretir. `archetype` None ise item'in modlarindan tahmin edilir.
 pub fn report(item: &ParsedItem, archetype: Option<&str>, cx: &Ctx) -> Option<CraftReport> {
     let (base_name, base) = cx.db.find_base(item)?;
@@ -1086,36 +1096,11 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     detail
                 ),
                 &["Regal Orb"],
-                o.clone(),
+                o,
                 "dusuk",
                 None,
                 45 + 10 * keepers as i32,
             );
-            // Coronation omens: the Regal's mod lands on one side (in the game files; poe.ninja doesn't price them yet)
-            for (side, omen, tr, en) in [
-                ("prefix", "Omen of Sinistral Coronation", "yalnızca prefix", "prefix only"),
-                ("suffix", "Omen of Dextral Coronation", "yalnızca suffix", "suffix only"),
-            ] {
-                if let Some(so) = cx.side_odds(&rare, side) {
-                    if so.hit > 0 && o.as_ref().is_none_or(|a| so.p > a.p + 0.05) {
-                        let detail = format!(
-                            "{} {}",
-                            t(lang, &format!("Regal'in eklediği mod {tr} olur."), &format!("The Regal's mod is {en}.")),
-                            cx.fmt_odds(&so)
-                        );
-                        cx.step(
-                            &mut out,
-                            format!("Regal + {omen}"),
-                            detail,
-                            &["Regal Orb", omen],
-                            Some(so),
-                            "dusuk",
-                            None,
-                            50 + 10 * keepers as i32,
-                        );
-                    }
-                }
-            }
             essence_steps(st, &rare, cx, &mut out, false);
         }
         Rarity::Rare => {
@@ -1294,16 +1279,86 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                             t(lang, "Boş slota gizli desecrated mod ekler; Well of Souls'ta 3 seçenekten birini seçersin. Omen of Abyssal Echoes ile bir kez yeniden atılır.", "Adds a hidden desecrated mod to an open slot; pick 1 of 3 at the Well of Souls. Omen of Abyssal Echoes rerolls the options once."),
                             excl
                         );
+                        // the three options come from the desecrated pool of the open side(s) (game files; weights
+                        // hidden, assumed equal): chance at least one fits the goal
+                        let sides: Vec<&str> = match side_omen {
+                            Some("Omen of Sinistral Necromancy") => vec!["prefix"],
+                            Some(_) => vec!["suffix"],
+                            None => ["prefix", "suffix"].into_iter().filter(|s| st.open(s) > 0).collect(),
+                        };
+                        let fits = |m: &crate::desecrated::DesecratedMod| desecrated_fits(st, m);
+                        let all = crate::desecrated::pool(&st.base.tags, st.ilvl, &sides, None, &st.present);
+                        let all_hit = all.iter().filter(|m| fits(m)).count();
+                        let base_p = crate::desecrated::any_of_three(all_hit, all.len());
+                        let pool_note = if all.is_empty() {
+                            String::new()
+                        } else {
+                            t(
+                                lang,
+                                &format!(
+                                    " Havuz (oyun verisi): {} mod, hedefe uyan {all_hit}; 3 seçenekten en az biri uyar ~%{:.0} (ağırlıklar bilinmediği için eşit varsayıldı).",
+                                    all.len(),
+                                    base_p * 100.0
+                                ),
+                                &format!(
+                                    " Pool (game files): {} mods, {all_hit} fit the goal; at least one of the 3 options fits ~{:.0}% (weights unknown, assumed equal).",
+                                    all.len(),
+                                    base_p * 100.0
+                                ),
+                            )
+                        };
+                        let base_odds = (!all.is_empty() && all_hit > 0).then_some(Odds {
+                            hit: all_hit as u32,
+                            of: all.len() as u32,
+                            p: base_p,
+                            weighted: false,
+                            w: None,
+                        });
                         cx.step(
                             &mut out,
                             t(lang, "Desecrate (Abyss kemiği)", "Desecrate (Abyss bone)"),
-                            detail,
+                            format!("{detail}{pool_note}"),
                             &uses,
-                            None,
+                            base_odds,
                             "dusuk",
                             None,
                             55 + 5 * keepers,
                         );
+                        // Omen of the Sovereign / Liege / Blackblooded: the weapon or jewellery desecration gives a mod
+                        // of that Lich; suggest the Lich whose pool fits best, when it beats the plain bone
+                        if matches!(b, "Jawbone" | "Collarbone") {
+                            let best = crate::desecrated::LICHES
+                                .iter()
+                                .map(|(id, name, omen)| {
+                                    let pool = crate::desecrated::pool(&st.base.tags, st.ilvl, &sides, Some(id), &st.present);
+                                    let hit: Vec<_> = pool.iter().filter(|m| fits(m)).collect();
+                                    let p = crate::desecrated::any_of_three(hit.len(), pool.len());
+                                    let names = hit.iter().map(|m| m.text.lines().next().unwrap_or("").to_string()).collect::<Vec<_>>();
+                                    (*name, *omen, pool.len(), names, p)
+                                })
+                                .filter(|x| x.4 > base_p + 0.05)
+                                .max_by(|a, b| a.4.partial_cmp(&b.4).unwrap_or(std::cmp::Ordering::Equal));
+                            if let Some((name, omen, n, names, p)) = best {
+                                let mut lu = uses.clone();
+                                lu.push(omen);
+                                let pct = p * 100.0;
+                                let list = names.join("; ");
+                                cx.step(
+                                    &mut out,
+                                    format!("Desecrate + {omen}"),
+                                    t(
+                                        lang,
+                                        &format!("Desecrated mod {name} havuzundan gelir (oyun metni: rastgele bir {name} modu garanti). Bu item'da {name} havuzu {n} mod, hedefe uyanlar: {list}. 3 seçenekten en az biri uyar ~%{pct:.0} (ağırlıklar bilinmediği için eşit varsayıldı)."),
+                                        &format!("The desecrated mod comes from {name}'s pool (game text: guarantees a random {name} modifier). {name}'s pool on this item: {n} mods; the ones that fit: {list}. At least one of the 3 options fits ~{pct:.0}% (weights unknown, assumed equal)."),
+                                    ),
+                                    &lu,
+                                    Some(Odds { hit: names.len() as u32, of: n as u32, p, weighted: false, w: None }),
+                                    "dusuk",
+                                    None,
+                                    57 + 5 * keepers,
+                                );
+                            }
+                        }
                     }
                 }
             } else if !st.desecrated && keepers >= 3 && bone.is_some() {
@@ -1382,6 +1437,49 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         50 + 20 * bad as i32 / on.len() as i32,
                     );
                 }
+            }
+
+            // Chaos + Omen of Sinistral/Dextral Erasure: a random mod of that side goes, then a random mod is added (on
+            // the item without it). Success: a weak mod goes and the new one is a target mod.
+            for (side, omen) in [("prefix", "Omen of Sinistral Erasure"), ("suffix", "Omen of Dextral Erasure")] {
+                let on: Vec<&ModEval> = st.on_side(side).filter(|m| m.source != ModSource::Fractured).collect();
+                let bad: Vec<&&ModEval> = on.iter().filter(|m| State::junk(m)).collect();
+                if bad.is_empty() || keepers < 2 {
+                    continue;
+                }
+                let n = on.len() as f64;
+                let mut p = 0.0;
+                let mut weighted = true;
+                for m in &bad {
+                    if let Some(o) = cx.any_odds(&without(st, m)) {
+                        weighted &= o.weighted;
+                        p += o.p / n;
+                    }
+                }
+                if p <= 0.0 {
+                    continue;
+                }
+                let o = Odds { hit: 0, of: 0, p, weighted, w: None };
+                let pct = p * 100.0;
+                let (nb, nt) = (bad.len(), on.len());
+                cx.step(
+                    &mut out,
+                    format!("Chaos + {omen}"),
+                    t(
+                        lang,
+                        &format!(
+                            "Yalnızca {side} siler (rastgele), sonra rastgele bir mod ekler. Zayıf modun silinme şansı {nb}/{nt}; zayıf mod gidip yerine hedef mod gelme şansı ~%{pct:.0}."
+                        ),
+                        &format!(
+                            "Removes a {side} only (random), then adds a random mod. Chance to hit a weak mod {nb}/{nt}; chance a weak mod goes and a target mod comes ~{pct:.0}%."
+                        ),
+                    ),
+                    &["Chaos Orb", omen],
+                    Some(o),
+                    "orta",
+                    None,
+                    55 + 20 * nb as i32 / nt as i32,
+                );
             }
 
             // Desecrated mod kotuyse Omen of Light
@@ -2197,26 +2295,57 @@ Item Level: 82
     }
 
     #[test]
-    fn magic_item_gets_coronation_omen_when_one_side_is_better() {
+    fn erasure_odds_stay_below_the_chance_to_hit_a_weak_mod() {
         let f = fx();
         let it = parse(
             "Item Class: Boots
-Rarity: Magic
-Dragonscale Boots of the Pelican
+Rarity: Rare
+Grim Track
+Dragonscale Boots
 --------
 Item Level: 82
 --------
++150 to maximum Life
 30% increased Movement Speed
-+12 to Intelligence
++12 to Stun Threshold
+12% reduced Attribute Requirements
 ",
         )
         .unwrap();
         let r = report(&it, Some("boots-ms"), &f.cx()).unwrap();
-        let regal = r.steps.iter().find(|s| s.title == "Regal Orb → Rare").expect("regal");
-        let any = regal.odds.as_ref().unwrap().p;
-        let crown: Vec<_> = r.steps.iter().filter(|s| s.title.contains("Coronation")).collect();
-        assert!(!crown.is_empty());
-        assert!(crown.iter().all(|s| s.odds.as_ref().unwrap().p > any + 0.05));
+        let er: Vec<_> = r.steps.iter().filter(|s| s.title.contains("Erasure")).collect();
+        assert!(!er.is_empty(), "{:?}", r.steps.iter().map(|s| &s.title).collect::<Vec<_>>());
+        for s in er {
+            let p = s.odds.as_ref().unwrap().p;
+            // prefixes: life, movement speed, weak stun (1 of 3); suffix: weak attribute requirements (1 of 1)
+            let cap = if s.title.contains("Sinistral") { 1.0 / 3.0 } else { 1.0 };
+            assert!(p > 0.0 && p < cap, "{} {p}", s.title);
+            assert!(s.uses.iter().any(|u| u == "Chaos Orb"));
+        }
+    }
+
+    #[test]
+    fn lich_omen_targets_the_best_desecrated_pool() {
+        let f = fx();
+        let it = parse(
+            "Item Class: Rings
+Rarity: Rare
+Hypnotic Loop
+Sapphire Ring
+--------
+Item Level: 82
+--------
++124 to maximum Life
++21% to Cold Resistance
++38% to Fire Resistance
+",
+        )
+        .unwrap();
+        let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
+        let plain = r.steps.iter().find(|s| s.title.starts_with("Desecrate (")).expect("desecrate");
+        let lich = r.steps.iter().find(|s| s.title.starts_with("Desecrate + Omen of the")).expect("lich omen step");
+        assert!(lich.odds.as_ref().unwrap().p > plain.odds.as_ref().map_or(0.0, |o| o.p));
+        assert!(lich.uses.iter().any(|u| u.contains("Collarbone")));
     }
 
     #[test]

@@ -6,6 +6,7 @@ pub mod assistant;
 pub mod bloodforged;
 pub mod craft;
 pub mod data;
+pub mod desecrated;
 pub mod guide;
 pub mod moddb;
 pub mod parser;

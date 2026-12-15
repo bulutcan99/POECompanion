@@ -460,23 +460,17 @@ fn bone_for(class: &str, k: &Knowledge) -> Option<&'static str> {
     }
 }
 
-fn forgemark_for(class: &str, k: &Knowledge, ilvl: u32) -> Option<&'static str> {
-    let tier = if ilvl >= 75 {
-        2
-    } else if ilvl >= 65 {
-        1
-    } else {
-        0
-    };
-    let pick = |a: [&'static str; 3]| Some(a[tier]);
+/// The plain, Greater and Perfect Forgemark for this item class (Iron: weapons and quivers, Hide: armour and belts,
+/// Gold: jewellery; jewels only have the plain Raw Bloodstone).
+fn forgemark_tiers(class: &str, k: &Knowledge) -> Option<[&'static str; 3]> {
     if class == "Jewel" {
-        Some("Raw Bloodstone")
+        Some(["Raw Bloodstone"; 3])
     } else if k.class_in(class, &["Ring".into(), "Amulet".into()]) {
-        pick(["Vermilion Gold", "Auric Gold", "Eternal Gold"])
+        Some(["Vermilion Gold", "Auric Gold", "Eternal Gold"])
     } else if k.class_in(class, &["@armour".into(), "@shield".into(), "Belt".into(), "Focus".into()]) {
-        pick(["Scarlet Hide", "Incurable Hide", "Undying Hide"])
+        Some(["Scarlet Hide", "Incurable Hide", "Undying Hide"])
     } else if k.class_in(class, &["@martial".into(), "@caster".into(), "Sceptre".into(), "Quiver".into()]) {
-        pick(["Crimson Iron", "Sanguine Iron", "Sovereign Iron"])
+        Some(["Crimson Iron", "Sanguine Iron", "Sovereign Iron"])
     } else {
         None
     }
@@ -1092,11 +1086,36 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     detail
                 ),
                 &["Regal Orb"],
-                o,
+                o.clone(),
                 "dusuk",
                 None,
                 45 + 10 * keepers as i32,
             );
+            // Coronation omens: the Regal's mod lands on one side (in the game files; poe.ninja doesn't price them yet)
+            for (side, omen, tr, en) in [
+                ("prefix", "Omen of Sinistral Coronation", "yalnızca prefix", "prefix only"),
+                ("suffix", "Omen of Dextral Coronation", "yalnızca suffix", "suffix only"),
+            ] {
+                if let Some(so) = cx.side_odds(&rare, side) {
+                    if so.hit > 0 && o.as_ref().is_none_or(|a| so.p > a.p + 0.05) {
+                        let detail = format!(
+                            "{} {}",
+                            t(lang, &format!("Regal'in eklediği mod {tr} olur."), &format!("The Regal's mod is {en}.")),
+                            cx.fmt_odds(&so)
+                        );
+                        cx.step(
+                            &mut out,
+                            format!("Regal + {omen}"),
+                            detail,
+                            &["Regal Orb", omen],
+                            Some(so),
+                            "dusuk",
+                            None,
+                            50 + 10 * keepers as i32,
+                        );
+                    }
+                }
+            }
             essence_steps(st, &rare, cx, &mut out, false);
         }
         Rarity::Rare => {
@@ -1324,9 +1343,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
             // Reforging (Conquerors)
             let junk: Vec<&ModEval> = st.mods.iter().filter(|m| State::junk(m)).collect();
             if cx.league && !st.fractured && !junk.is_empty() && keepers >= 2 {
-                if let Some(mat) = forgemark_for(class, cx.k, st.ilvl) {
+                if let Some(tiers) = forgemark_tiers(class, cx.k) {
                     let n = junk.len();
-                    let mut uses: Vec<&str> = std::iter::repeat_n(mat, n).collect();
                     // a Bloodvial takes one weak suffix instead of a Forgemark. Every Bloodforged mod is level 65, so the
                     // item needs item level 65; the base must be able to roll one (game spawn tags: claws, axes,
                     // flails, shields and foci roll none) after the marked mods are gone
@@ -1355,19 +1373,52 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         .unwrap_or_default();
                     let blood = blood.map(|(b, _)| b);
                     let mut marks: Vec<&ModEval> = junk.clone();
-                    if let Some(b) = blood {
-                        uses[n - 1] = b;
+                    if blood.is_some() {
                         let i = marks.iter().position(|m| m.affix.as_deref() == Some("suffix")).unwrap();
                         marks.remove(i);
                     }
-                    let min_lvl = match mat {
-                        "Sanguine Iron" | "Incurable Hide" | "Auric Gold" => 35,
-                        "Sovereign Iron" | "Undying Hide" | "Eternal Gold" => 50,
-                        _ => 0,
+                    // Each Forgemark tier the item allows (plain ones up to item level 64; Greater rolls mod level 35+,
+                    // Perfect 50+), its odds and its cost per success: pick the cheapest per success, or the best odds
+                    // when prices are missing
+                    let mut options: Vec<(&str, Option<Odds>, Option<f64>)> = Vec::new();
+                    for (i, mat) in tiers.iter().enumerate() {
+                        if (i == 0 && st.ilvl > 64 && *mat != "Raw Bloodstone") || options.iter().any(|(m, _, _)| m == mat) {
+                            continue;
+                        }
+                        let min_lvl = [0, 35, 50][i];
+                        let o = reforge_odds(st, &junk, &marks, if *mat == "Raw Bloodstone" { 0 } else { min_lvl }, cx);
+                        let per_hit =
+                            o.as_ref().filter(|o| o.p > 0.0).and_then(|o| cx.prices.ex(mat).map(|p| p * marks.len() as f64 / o.p));
+                        options.push((mat, o, per_hit));
+                    }
+                    let best = if options.iter().all(|(_, _, c)| c.is_some()) {
+                        options.iter().min_by(|a, b| a.2.partial_cmp(&b.2).unwrap_or(std::cmp::Ordering::Equal))
+                    } else {
+                        options.iter().max_by(|a, b| {
+                            let p = |x: &(&str, Option<Odds>, Option<f64>)| x.1.as_ref().map_or(0.0, |o| o.p);
+                            p(a).partial_cmp(&p(b)).unwrap_or(std::cmp::Ordering::Equal)
+                        })
                     };
-                    let o = reforge_odds(st, &junk, &marks, min_lvl, cx);
-                    let list = junk.iter().map(|m| format!("\"{}\"", m.text.lines().next().unwrap_or(""))).collect::<Vec<_>>().join(", ");
-                    cx.step(&mut out, t(lang, "Reforge: zayıf modları işaretle (Conquerors)", "Reforge: mark weak mods (Conquerors)"), t(lang, &format!("{n} mod işaretle: {list}. Reforging Bench'te her işaret, kendi tarafında (prefix/suffix) item'ın normal havuzundan yeni bir FRACTURED moda dönüşür. Bloodvial yalnızca suffix'e, item başına bir tane; Bloodforged moda döner. {} {blood_note}", o.as_ref().map(|o| format!("En az bir hedef mod gelme şansı ~%{:.0}.", o.p * 100.0)).unwrap_or_default()), &format!("Mark {n} mod(s): {list}. At the Reforging Bench each mark becomes a new FRACTURED mod on its own side (prefix/suffix), from the item's normal pool. A Bloodvial goes on a suffix only, one per item, and becomes a Bloodforged mod. {} {blood_note}", o.as_ref().map(|o| format!("Chance of at least one target mod: ~{:.0}%.", o.p * 100.0)).unwrap_or_default())), &uses, o, "orta", Some(t(lang, "Reforge'dan sonra item'da fractured mod olur: artık Forgemark ve Fracturing Orb kullanılamaz.", "After the reforge the item has fractured mods: no more Forgemarks and no Fracturing Orb.")), 58 + 4 * keepers);
+                    if let Some((mat, o, _)) = best.cloned() {
+                        let mut uses: Vec<&str> = std::iter::repeat_n(mat, marks.len()).collect();
+                        uses.extend(blood);
+                        let compare = if options.len() > 1 {
+                            let parts = options
+                                .iter()
+                                .map(|(m, o, c)| {
+                                    let p = o.as_ref().map_or("?".into(), |o| format!("{:.0}%", o.p * 100.0));
+                                    c.map_or(format!("{m} {p}"), |c| format!("{m} {p} (~{c:.0} ex/hit)"))
+                                })
+                                .collect::<Vec<_>>()
+                                .join(" · ");
+                            t(lang, &format!(" Tier karşılaştırması: {parts}."), &format!(" Tiers compared: {parts}."))
+                        } else {
+                            String::new()
+                        };
+                        let list =
+                            junk.iter().map(|m| format!("\"{}\"", m.text.lines().next().unwrap_or(""))).collect::<Vec<_>>().join(", ");
+                        cx.step(&mut out, t(lang, "Reforge: zayıf modları işaretle (Conquerors)", "Reforge: mark weak mods (Conquerors)"), t(lang, &format!("{n} mod işaretle: {list}. Reforging Bench'te her işaret, kendi tarafında (prefix/suffix) item'ın normal havuzundan yeni bir FRACTURED moda dönüşür. Bloodvial yalnızca suffix'e, item başına bir tane; Bloodforged moda döner. {} {blood_note}{compare}", o.as_ref().map(|o| format!("En az bir hedef mod gelme şansı ~%{:.0}.", o.p * 100.0)).unwrap_or_default()), &format!("Mark {n} mod(s): {list}. At the Reforging Bench each mark becomes a new FRACTURED mod on its own side (prefix/suffix), from the item's normal pool. A Bloodvial goes on a suffix only, one per item, and becomes a Bloodforged mod. {} {blood_note}{compare}", o.as_ref().map(|o| format!("Chance of at least one target mod: ~{:.0}%.", o.p * 100.0)).unwrap_or_default())), &uses, o, "orta", Some(t(lang, "Reforge'dan sonra item'da fractured mod olur: artık Forgemark ve Fracturing Orb kullanılamaz.", "After the reforge the item has fractured mods: no more Forgemarks and no Fracturing Orb.")), 58 + 4 * keepers);
+                    }
                 }
             }
 
@@ -1550,8 +1601,8 @@ fn two_shots(o: &Odds) -> Odds {
 }
 
 fn blood_for(class: &str, k: &Knowledge) -> Option<&'static str> {
-    // Craft of Exile 1.0 constraints: Komaki weapons (not quivers), Eldra armour (not belts), Rithva amulets and
-    // rings, Sevira amulets and belts; always on a suffix, one per item
+    // Komaki weapons (the game text also says quivers, but no Bloodforged mod spawns on one), Eldra armour (not
+    // belts), Rithva amulets and rings, Sevira amulets and belts (Craft of Exile 1.0); always on a suffix, one per item
     if k.class_in(class, &["@martial".into(), "@caster".into(), "Sceptre".into()]) {
         Some("Bloodvial of Komaki")
     } else if k.class_in(class, &["@armour".into()]) {
@@ -1995,6 +2046,29 @@ Item Level: 82
     }
 
     #[test]
+    fn magic_item_gets_coronation_omen_when_one_side_is_better() {
+        let f = fx();
+        let it = parse(
+            "Item Class: Boots
+Rarity: Magic
+Dragonscale Boots of the Pelican
+--------
+Item Level: 82
+--------
+30% increased Movement Speed
++12 to Intelligence
+",
+        )
+        .unwrap();
+        let r = report(&it, Some("boots-ms"), &f.cx()).unwrap();
+        let regal = r.steps.iter().find(|s| s.title == "Regal Orb → Rare").expect("regal");
+        let any = regal.odds.as_ref().unwrap().p;
+        let crown: Vec<_> = r.steps.iter().filter(|s| s.title.contains("Coronation")).collect();
+        assert!(!crown.is_empty());
+        assert!(crown.iter().all(|s| s.odds.as_ref().unwrap().p > any + 0.05));
+    }
+
+    #[test]
     fn reforge_step_has_exact_odds_and_follows_1_0_rules() {
         let f = fx();
         let it = parse(
@@ -2022,6 +2096,14 @@ Item Level: 82
         assert!(o.weighted && (o.p - 0.75).abs() < 1e-9, "{o:?}");
         // the Bloodvial's options come from the game's spawn tags: boots roll 3 Bloodforged mods, 33% each
         assert!(s.detail.contains("3 Bloodforged") && s.detail.contains("Immune to Chill"), "{}", s.detail);
+        // with prices the cheapest tier per success wins: Greater 71% at 2 ex beats Perfect 75% at 50 ex
+        let mut f = fx();
+        f.p.insert("Incurable Hide", "Forgemarks", 2.0);
+        f.p.insert("Undying Hide", "Forgemarks", 50.0);
+        let r = report(&it, Some("boots-ms"), &f.cx()).unwrap();
+        let s = r.steps.iter().find(|s| s.title.contains("Reforge")).expect("reforge step");
+        assert!(s.uses.iter().any(|u| u == "Incurable Hide"), "{:?}", s.uses);
+        assert!(s.detail.contains("Incurable Hide 71%") && s.detail.contains("ex/hit"), "{}", s.detail);
     }
 
     #[test]

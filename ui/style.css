@@ -245,3 +245,12 @@ a { color: var(--accent); }
   .row { flex-wrap: wrap; }
   .brand { display: none; }
 }
+
+/* update button in the header, shown only when a new version is out */
+.pill-btn { min-height: 1.75rem; padding: 0 var(--s-2); border-radius: 999px; background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+
+/* "What's new" card */
+.changelog { font-size: var(--fs-sm); }
+.changelog ul { margin: 0 0 var(--s-3); padding-left: 1.25rem; }
+.changelog li { margin-bottom: var(--s-1); }
+.changelog code { font-family: var(--mono, ui-monospace, monospace); font-size: 0.9em; }

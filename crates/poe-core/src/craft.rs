@@ -10,9 +10,9 @@ use crate::prices::PriceDb;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 
-const ARCHETYPES: &str = include_str!("../../data/archetypes.json");
-const ESSENCES: &str = include_str!("../../data/essences.json");
-const ROUTES: &str = include_str!("../../data/routes.json");
+const ARCHETYPES: &str = include_str!("../../../data/archetypes.json");
+const ESSENCES: &str = include_str!("../../../data/essences.json");
+const ROUTES: &str = include_str!("../../../data/routes.json");
 
 // ---------------------------------------------------------------- dil
 
@@ -455,7 +455,13 @@ fn bone_for(class: &str, k: &Knowledge) -> Option<&'static str> {
 }
 
 fn forgemark_for(class: &str, k: &Knowledge, ilvl: u32) -> Option<&'static str> {
-    let tier = if ilvl >= 75 { 2 } else if ilvl >= 65 { 1 } else { 0 };
+    let tier = if ilvl >= 75 {
+        2
+    } else if ilvl >= 65 {
+        1
+    } else {
+        0
+    };
     let pick = |a: [&'static str; 3]| Some(a[tier]);
     if class == "Jewel" {
         Some("Raw Bloodstone")
@@ -514,8 +520,7 @@ impl State<'_> {
         self.mods.iter().filter(move |m| m.affix.as_deref() == Some(side.as_str()))
     }
     fn junk(m: &ModEval) -> bool {
-        m.source != ModSource::Fractured
-            && (m.relevance == Relevance::Other || m.grade.is_some_and(|g| g == Grade::Weak))
+        m.source != ModSource::Fractured && (m.relevance == Relevance::Other || m.grade.is_some_and(|g| g == Grade::Weak))
     }
     fn keeper(m: &ModEval) -> bool {
         m.relevance != Relevance::Other && m.grade.is_some_and(|g| g <= Grade::Good)
@@ -596,11 +601,7 @@ impl Ctx<'_> {
     }
 
     fn fmt_odds(&self, o: &Odds) -> String {
-        t(
-            self.lang,
-            &format!("Hedefe uyan aile: {}/{}", o.hit, o.of),
-            &format!("Target families: {}/{}", o.hit, o.of),
-        )
+        t(self.lang, &format!("Hedefe uyan aile: {}/{}", o.hit, o.of), &format!("Target families: {}/{}", o.hit, o.of))
     }
 }
 
@@ -663,9 +664,7 @@ pub fn report(item: &ParsedItem, archetype: Option<&str>, cx: &Ctx) -> Option<Cr
         .and_then(|id| cands.iter().copied().find(|a| a.id == id))
         .or_else(|| refs.first().and_then(|r| cands.iter().copied().find(|a| a.id == r.id)));
     let chosen_score = chosen.map(|a| score_of(a, &mods)).unwrap_or(0);
-    let (core, want) = chosen
-        .map(|a| (cx.k.expand_families(&a.core), cx.k.expand_families(&a.want)))
-        .unwrap_or_default();
+    let (core, want) = chosen.map(|a| (cx.k.expand_families(&a.core), cx.k.expand_families(&a.want))).unwrap_or_default();
     for m in &mut mods {
         if let Some(i) = &m.info {
             m.relevance = if core.contains(&i.family) {
@@ -781,8 +780,7 @@ fn route_views(class: &str, archetype: Option<&str>, item: Option<&ParsedItem>, 
         _ => None,
     };
     let ilvl = st.map(|s| s.ilvl);
-    cx.k
-        .routes_for(class, archetype)
+    cx.k.routes_for(class, archetype)
         .into_iter()
         .filter(|r| cx.league || !r.league)
         .map(|r| {
@@ -838,11 +836,7 @@ fn route_views(class: &str, archetype: Option<&str>, item: Option<&ParsedItem>, 
 
 fn verdict(item: &ParsedItem, st: &State, lang: Lang) -> Verdict {
     let keepers = st.mods.iter().filter(|m| State::keeper(m)).count();
-    let great = st
-        .mods
-        .iter()
-        .filter(|m| m.relevance != Relevance::Other && m.grade == Some(Grade::Great))
-        .count();
+    let great = st.mods.iter().filter(|m| m.relevance != Relevance::Other && m.grade == Some(Grade::Great)).count();
     let junk = st.mods.iter().filter(|m| State::junk(m)).count();
     let open = st.open("prefix") + st.open("suffix");
     let v = |kind, tr: String, en: String, rtr: String, ren: String| Verdict {
@@ -937,7 +931,16 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
     let mut out: Vec<Step> = Vec::new();
     if item.corrupted || item.mirrored || item.unidentified {
         if item.unidentified {
-            cx.step(&mut out, t(lang, "Önce identify et", "Identify first"), t(lang, "Modları görmeden karar verilemez.", "Mods must be visible to decide."), &["Scroll of Wisdom"], None, "dusuk", None, 100);
+            cx.step(
+                &mut out,
+                t(lang, "Önce identify et", "Identify first"),
+                t(lang, "Modları görmeden karar verilemez.", "Mods must be visible to decide."),
+                &["Scroll of Wisdom"],
+                None,
+                "dusuk",
+                None,
+                100,
+            );
         }
         return out;
     }
@@ -948,30 +951,117 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
         Rarity::Normal => {
             let o = cx.any_odds(st);
             let detail = o.as_ref().map(|o| cx.fmt_odds(o)).unwrap_or_default();
-            cx.step(&mut out, t(lang, "Transmute + Augment", "Transmute + Augment"), format!("{} {}", t(lang, "İki rastgele mod; ucuz ve hızlı. Hedef mod gelirse essence/Regal ile devam.", "Two random mods; cheap and fast. If a target mod hits, continue with an essence/Regal."), detail), &["Orb of Transmutation", "Orb of Augmentation"], o.clone().map(|o| two_shots(&o)), "dusuk", None, 50);
+            cx.step(
+                &mut out,
+                t(lang, "Transmute + Augment", "Transmute + Augment"),
+                format!(
+                    "{} {}",
+                    t(
+                        lang,
+                        "İki rastgele mod; ucuz ve hızlı. Hedef mod gelirse essence/Regal ile devam.",
+                        "Two random mods; cheap and fast. If a target mod hits, continue with an essence/Regal."
+                    ),
+                    detail
+                ),
+                &["Orb of Transmutation", "Orb of Augmentation"],
+                o.clone().map(|o| two_shots(&o)),
+                "dusuk",
+                None,
+                50,
+            );
             if st.ilvl >= 70 {
-                cx.step(&mut out, t(lang, "Greater Transmute + Greater Augment", "Greater Transmute + Greater Augment"), t(lang, "Mod seviyesi 44+: düşük tier'lar elenir.", "Mod level 44+: low tiers are excluded."), &["Greater Orb of Transmutation", "Greater Orb of Augmentation"], o.clone().map(|o| two_shots(&o)), "dusuk", None, 48);
+                cx.step(
+                    &mut out,
+                    t(lang, "Greater Transmute + Greater Augment", "Greater Transmute + Greater Augment"),
+                    t(lang, "Mod seviyesi 44+: düşük tier'lar elenir.", "Mod level 44+: low tiers are excluded."),
+                    &["Greater Orb of Transmutation", "Greater Orb of Augmentation"],
+                    o.clone().map(|o| two_shots(&o)),
+                    "dusuk",
+                    None,
+                    48,
+                );
             }
             if st.ilvl >= 80 {
-                cx.step(&mut out, t(lang, "Perfect Transmute + Perfect Augment (snipe)", "Perfect Transmute + Perfect Augment (snipe)"), t(lang, "Mod seviyesi 70+: gelen hedef mod T1–T2 olur. Pahalı base'ler için.", "Mod level 70+: any target hit is T1–T2. For valuable bases."), &["Perfect Orb of Transmutation", "Perfect Orb of Augmentation"], o.clone().map(|o| two_shots(&o)), "orta", None, 40);
+                cx.step(
+                    &mut out,
+                    t(lang, "Perfect Transmute + Perfect Augment (snipe)", "Perfect Transmute + Perfect Augment (snipe)"),
+                    t(
+                        lang,
+                        "Mod seviyesi 70+: gelen hedef mod T1–T2 olur. Pahalı base'ler için.",
+                        "Mod level 70+: any target hit is T1–T2. For valuable bases.",
+                    ),
+                    &["Perfect Orb of Transmutation", "Perfect Orb of Augmentation"],
+                    o.clone().map(|o| two_shots(&o)),
+                    "orta",
+                    None,
+                    40,
+                );
             }
-            cx.step(&mut out, t(lang, "Alchemy → 4 modlu rare", "Alchemy → 4-mod rare"), t(lang, "Tek adımda rare; kontrolsüz. Hızlı test için.", "Rare in one step; uncontrolled. For quick tests."), &["Orb of Alchemy"], None, "orta", None, 25);
+            cx.step(
+                &mut out,
+                t(lang, "Alchemy → 4 modlu rare", "Alchemy → 4-mod rare"),
+                t(lang, "Tek adımda rare; kontrolsüz. Hızlı test için.", "Rare in one step; uncontrolled. For quick tests."),
+                &["Orb of Alchemy"],
+                None,
+                "orta",
+                None,
+                25,
+            );
         }
         Rarity::Magic => {
             if st.pre + st.suf < 2 {
                 let o = cx.any_odds(st);
                 let detail = o.as_ref().map(|o| cx.fmt_odds(o)).unwrap_or_default();
-                cx.step(&mut out, t(lang, "Augmentation", "Augmentation"), format!("{} {}", t(lang, "Boş tarafa bir mod ekler.", "Adds a mod to the open side."), detail), &["Orb of Augmentation"], o, "dusuk", None, 60);
+                cx.step(
+                    &mut out,
+                    t(lang, "Augmentation", "Augmentation"),
+                    format!("{} {}", t(lang, "Boş tarafa bir mod ekler.", "Adds a mod to the open side."), detail),
+                    &["Orb of Augmentation"],
+                    o,
+                    "dusuk",
+                    None,
+                    60,
+                );
             }
             let keepers = st.mods.iter().filter(|m| State::keeper(m)).count();
             if keepers == 0 && st.pre + st.suf >= 2 {
-                cx.step(&mut out, t(lang, "Yeni base'e geç", "Move to a new base"), t(lang, "İki mod da hedefe uymuyor; Regal/essence harcama.", "Neither mod fits the target; don't spend a Regal/essence."), &[], None, "dusuk", None, 70);
+                cx.step(
+                    &mut out,
+                    t(lang, "Yeni base'e geç", "Move to a new base"),
+                    t(
+                        lang,
+                        "İki mod da hedefe uymuyor; Regal/essence harcama.",
+                        "Neither mod fits the target; don't spend a Regal/essence.",
+                    ),
+                    &[],
+                    None,
+                    "dusuk",
+                    None,
+                    70,
+                );
             }
             // Regal: rare'e cevirir (magic 1/1 -> rare 3/3) ve bir mod ekler.
             let rare = State { max: max_side_for(Rarity::Rare, class), ..clone_state(st) };
             let o = cx.any_odds(&rare);
             let detail = o.as_ref().map(|o| cx.fmt_odds(o)).unwrap_or_default();
-            cx.step(&mut out, t(lang, "Regal Orb → Rare", "Regal Orb → Rare"), format!("{} {}", t(lang, "Crafted slotu boş kalır (sonra Perfect Essence kullanılabilir).", "Keeps the crafted slot free (a Perfect Essence can follow)."), detail), &["Regal Orb"], o, "dusuk", None, 45 + 10 * keepers as i32);
+            cx.step(
+                &mut out,
+                t(lang, "Regal Orb → Rare", "Regal Orb → Rare"),
+                format!(
+                    "{} {}",
+                    t(
+                        lang,
+                        "Crafted slotu boş kalır (sonra Perfect Essence kullanılabilir).",
+                        "Keeps the crafted slot free (a Perfect Essence can follow)."
+                    ),
+                    detail
+                ),
+                &["Regal Orb"],
+                o,
+                "dusuk",
+                None,
+                45 + 10 * keepers as i32,
+            );
             essence_steps(st, &rare, cx, &mut out, false);
         }
         Rarity::Rare => {
@@ -983,7 +1073,20 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
             if open > 0 {
                 let o = cx.any_odds(st);
                 let detail = o.as_ref().map(|o| cx.fmt_odds(o)).unwrap_or_default();
-                cx.step(&mut out, t(lang, "Exalted Orb", "Exalted Orb"), format!("{} {}", t(lang, &format!("{open} boş slot. Rastgele mod ekler."), &format!("{open} open slot(s). Adds a random mod.")), detail), &["Exalted Orb"], o.clone(), "orta", None, 50 + 5 * keepers);
+                cx.step(
+                    &mut out,
+                    t(lang, "Exalted Orb", "Exalted Orb"),
+                    format!(
+                        "{} {}",
+                        t(lang, &format!("{open} boş slot. Rastgele mod ekler."), &format!("{open} open slot(s). Adds a random mod.")),
+                        detail
+                    ),
+                    &["Exalted Orb"],
+                    o.clone(),
+                    "orta",
+                    None,
+                    50 + 5 * keepers,
+                );
                 // Taraf omenleri: hedef yogunlugu daha yuksek taraf
                 for (side, omen, tr, en) in [
                     ("prefix", "Omen of Sinistral Exaltation", "yalnızca prefix", "prefix only"),
@@ -992,21 +1095,62 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     if let Some(so) = cx.side_odds(st, side) {
                         let better = o.as_ref().is_none_or(|a| so.p > a.p + 0.05);
                         if so.hit > 0 && (better || st.open(if side == "prefix" { "suffix" } else { "prefix" }) == 0) {
-                            let detail = format!("{} {}", t(lang, &format!("Eklenen mod {tr} olur."), &format!("The added mod is {en}.")), cx.fmt_odds(&so));
-                            cx.step(&mut out, format!("Exalt + {omen}"), detail, &["Exalted Orb", omen], Some(so), "orta", None, 60 + 5 * keepers);
+                            let detail = format!(
+                                "{} {}",
+                                t(lang, &format!("Eklenen mod {tr} olur."), &format!("The added mod is {en}.")),
+                                cx.fmt_odds(&so)
+                            );
+                            cx.step(
+                                &mut out,
+                                format!("Exalt + {omen}"),
+                                detail,
+                                &["Exalted Orb", omen],
+                                Some(so),
+                                "orta",
+                                None,
+                                60 + 5 * keepers,
+                            );
                         }
                     }
                 }
                 if open >= 2 && keepers >= 2 {
-                    cx.step(&mut out, t(lang, "Exalt + Omen of Greater Exaltation", "Exalt + Omen of Greater Exaltation"), t(lang, "İki mod birden ekler; taraf omeni ile birlikte kullanılabilir.", "Adds two mods at once; stacks with a side omen."), &["Exalted Orb", "Omen of Greater Exaltation"], o.clone(), "orta", None, 52 + 5 * keepers);
+                    cx.step(
+                        &mut out,
+                        t(lang, "Exalt + Omen of Greater Exaltation", "Exalt + Omen of Greater Exaltation"),
+                        t(
+                            lang,
+                            "İki mod birden ekler; taraf omeni ile birlikte kullanılabilir.",
+                            "Adds two mods at once; stacks with a side omen.",
+                        ),
+                        &["Exalted Orb", "Omen of Greater Exaltation"],
+                        o.clone(),
+                        "orta",
+                        None,
+                        52 + 5 * keepers,
+                    );
                 }
                 if st.ilvl >= 75 && keepers >= 2 {
-                    cx.step(&mut out, t(lang, "Perfect Exalted Orb", "Perfect Exalted Orb"), t(lang, "Mod seviyesi 50+: düşük tier gelmez. İyi item'larda.", "Mod level 50+: no low tiers. For good items."), &["Perfect Exalted Orb"], o.clone(), "orta", None, 45 + 5 * keepers);
+                    cx.step(
+                        &mut out,
+                        t(lang, "Perfect Exalted Orb", "Perfect Exalted Orb"),
+                        t(lang, "Mod seviyesi 50+: düşük tier gelmez. İyi item'larda.", "Mod level 50+: no low tiers. For good items."),
+                        &["Perfect Exalted Orb"],
+                        o.clone(),
+                        "orta",
+                        None,
+                        45 + 5 * keepers,
+                    );
                 }
                 // Desecrate
                 if !st.desecrated {
                     if let Some(b) = bone {
-                        let tier = if st.ilvl <= 64 { "Gnawed" } else if keepers >= 3 && b != "Cranium" { "Ancient" } else { "Preserved" };
+                        let tier = if st.ilvl <= 64 {
+                            "Gnawed"
+                        } else if keepers >= 3 && b != "Cranium" {
+                            "Ancient"
+                        } else {
+                            "Preserved"
+                        };
                         let name = format!("{tier} {b}");
                         let name = if cx.prices.ex(&name).is_some() || b == "Cranium" { name } else { format!("Preserved {b}") };
                         let name = if b == "Cranium" { "Preserved Cranium".to_string() } else { name };
@@ -1033,13 +1177,34 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                             t(lang, "Boş slota gizli desecrated mod ekler; Well of Souls'ta 3 seçenekten birini seçersin. Omen of Abyssal Echoes ile bir kez yeniden atılır.", "Adds a hidden desecrated mod to an open slot; pick 1 of 3 at the Well of Souls. Omen of Abyssal Echoes rerolls the options once."),
                             excl
                         );
-                        cx.step(&mut out, t(lang, "Desecrate (Abyss kemiği)", "Desecrate (Abyss bone)"), detail, &uses, None, "dusuk", None, 55 + 5 * keepers);
+                        cx.step(
+                            &mut out,
+                            t(lang, "Desecrate (Abyss kemiği)", "Desecrate (Abyss bone)"),
+                            detail,
+                            &uses,
+                            None,
+                            "dusuk",
+                            None,
+                            55 + 5 * keepers,
+                        );
                     }
                 }
-            } else if !st.desecrated && keepers >= 3
-                && bone.is_some() {
-                    cx.step(&mut out, t(lang, "Dolu item'a desecrate YAPMA", "Do NOT desecrate a full item"), t(lang, "Kemik önce rastgele bir modu siler. Önce bir slotu boşalt.", "The bone first deletes a random mod. Free a slot first."), &[], None, "dusuk", None, 5);
-                }
+            } else if !st.desecrated && keepers >= 3 && bone.is_some() {
+                cx.step(
+                    &mut out,
+                    t(lang, "Dolu item'a desecrate YAPMA", "Do NOT desecrate a full item"),
+                    t(
+                        lang,
+                        "Kemik önce rastgele bir modu siler. Önce bir slotu boşalt.",
+                        "The bone first deletes a random mod. Free a slot first.",
+                    ),
+                    &[],
+                    None,
+                    "dusuk",
+                    None,
+                    5,
+                );
+            }
 
             // Perfect essence + Crystallisation (crafted slot bos ve zayif mod varsa)
             if !st.crafted {
@@ -1055,7 +1220,11 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 if all_junk {
                     let target = &lowest[0].text;
                     let tie = if lowest.len() > 1 {
-                        Some(t(lang, &format!("{} mod aynı seviyede; aralarından biri silinir.", lowest.len()), &format!("{} mods share the lowest level; one of them is removed.", lowest.len())))
+                        Some(t(
+                            lang,
+                            &format!("{} mod aynı seviyede; aralarından biri silinir.", lowest.len()),
+                            &format!("{} mods share the lowest level; one of them is removed.", lowest.len()),
+                        ))
                     } else {
                         None
                     };
@@ -1074,13 +1243,39 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 if bad > 0 && !on.is_empty() && keepers >= 2 {
                     let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64 };
                     let sname = if side == "prefix" { "prefix" } else { "suffix" };
-                    cx.step(&mut out, format!("Annul + {omen}"), t(lang, &format!("Yalnızca {sname} siler. Zayıf modun silinme şansı {bad}/{}.", on.len()), &format!("Removes a {sname} only. Chance to hit a weak mod: {bad}/{}.", on.len())), &["Orb of Annulment", omen], Some(o), "yuksek", None, 50 + 20 * bad as i32 / on.len() as i32);
+                    cx.step(
+                        &mut out,
+                        format!("Annul + {omen}"),
+                        t(
+                            lang,
+                            &format!("Yalnızca {sname} siler. Zayıf modun silinme şansı {bad}/{}.", on.len()),
+                            &format!("Removes a {sname} only. Chance to hit a weak mod: {bad}/{}.", on.len()),
+                        ),
+                        &["Orb of Annulment", omen],
+                        Some(o),
+                        "yuksek",
+                        None,
+                        50 + 20 * bad as i32 / on.len() as i32,
+                    );
                 }
             }
 
             // Desecrated mod kotuyse Omen of Light
             if st.desecrated && st.mods.iter().any(|m| m.source == ModSource::Desecrated && State::junk(m)) {
-                cx.step(&mut out, t(lang, "Annul + Omen of Light", "Annul + Omen of Light"), t(lang, "Yalnızca desecrated modu siler; sonra yeniden desecrate edebilirsin.", "Removes only the desecrated mod; you can desecrate again afterwards."), &["Orb of Annulment", "Omen of Light"], Some(Odds { hit: 1, of: 1, p: 1.0 }), "dusuk", None, 65);
+                cx.step(
+                    &mut out,
+                    t(lang, "Annul + Omen of Light", "Annul + Omen of Light"),
+                    t(
+                        lang,
+                        "Yalnızca desecrated modu siler; sonra yeniden desecrate edebilirsin.",
+                        "Removes only the desecrated mod; you can desecrate again afterwards.",
+                    ),
+                    &["Orb of Annulment", "Omen of Light"],
+                    Some(Odds { hit: 1, of: 1, p: 1.0 }),
+                    "dusuk",
+                    None,
+                    65,
+                );
             }
 
             // Reforging (Conquerors)
@@ -1100,15 +1295,34 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
             }
 
             // Fracturing
-            let fracturable: Vec<&ModEval> = st.mods.iter().filter(|m| m.source != ModSource::Desecrated && m.source != ModSource::Fractured).collect();
+            let fracturable: Vec<&ModEval> =
+                st.mods.iter().filter(|m| m.source != ModSource::Desecrated && m.source != ModSource::Fractured).collect();
             let top = fracturable.iter().filter(|m| m.relevance == Relevance::Core && m.grade == Some(Grade::Great)).count() as u32;
             if !st.fractured && fracturable.len() >= 4 && top >= 1 {
                 let o = Odds { hit: top, of: fracturable.len() as u32, p: top as f64 / fracturable.len() as f64 };
-                cx.step(&mut out, t(lang, "Fracturing Orb", "Fracturing Orb"), t(lang, &format!("Rastgele bir modu kalıcı yapar. En değerli modu kilitleme şansı {top}/{}.", fracturable.len()), &format!("Locks a random mod permanently. Chance to lock the best mod: {top}/{}.", fracturable.len())), &["Fracturing Orb"], Some(o), "yuksek", Some(t(lang, "1.0: en az 4 fracture edilebilir mod gerekir (desecrated sayılmaz).", "1.0: needs at least 4 fracturable mods (desecrated mods don't count).")), 30 + 10 * top as i32);
+                cx.step(
+                    &mut out,
+                    t(lang, "Fracturing Orb", "Fracturing Orb"),
+                    t(
+                        lang,
+                        &format!("Rastgele bir modu kalıcı yapar. En değerli modu kilitleme şansı {top}/{}.", fracturable.len()),
+                        &format!("Locks a random mod permanently. Chance to lock the best mod: {top}/{}.", fracturable.len()),
+                    ),
+                    &["Fracturing Orb"],
+                    Some(o),
+                    "yuksek",
+                    Some(t(
+                        lang,
+                        "1.0: en az 4 fracture edilebilir mod gerekir (desecrated sayılmaz).",
+                        "1.0: needs at least 4 fracturable mods (desecrated mods don't count).",
+                    )),
+                    30 + 10 * top as i32,
+                );
             }
 
             // Divine: iyi modlarin degerleri dusukse
-            let low_rolls: Vec<f64> = st.mods.iter().filter(|m| State::keeper(m)).filter_map(|m| m.info.as_ref().and_then(|i| i.roll_pct)).collect();
+            let low_rolls: Vec<f64> =
+                st.mods.iter().filter(|m| State::keeper(m)).filter_map(|m| m.info.as_ref().and_then(|i| i.roll_pct)).collect();
             if !low_rolls.is_empty() && open == 0 {
                 let avg = low_rolls.iter().sum::<f64>() / low_rolls.len() as f64;
                 if avg < 50.0 {
@@ -1117,7 +1331,16 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
             }
 
             if keepers <= 1 && open == 0 {
-                cx.step(&mut out, t(lang, "Vendor / salvage", "Vendor / salvage"), t(lang, "Craft maliyetine değmez.", "Not worth the crafting cost."), &[], None, "dusuk", None, 75);
+                cx.step(
+                    &mut out,
+                    t(lang, "Vendor / salvage", "Vendor / salvage"),
+                    t(lang, "Craft maliyetine değmez.", "Not worth the crafting cost."),
+                    &[],
+                    None,
+                    "dusuk",
+                    None,
+                    75,
+                );
             }
         }
         _ => {}
@@ -1128,7 +1351,20 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
         let q = item.quality.unwrap_or(0);
         if let Some(cur) = quality_currency(class, cx.k) {
             if q < 20 {
-                cx.step(&mut out, t(lang, "Quality %20", "Quality to 20%"), t(lang, &format!("Şu an %{q}. Satmadan önce ucuz değer artışı (1.0 üst sınırı %50)."), &format!("Currently {q}%. A cheap value boost before selling (1.0 cap is 50%).")), &[cur], None, "dusuk", None, 20);
+                cx.step(
+                    &mut out,
+                    t(lang, "Quality %20", "Quality to 20%"),
+                    t(
+                        lang,
+                        &format!("Şu an %{q}. Satmadan önce ucuz değer artışı (1.0 üst sınırı %50)."),
+                        &format!("Currently {q}%. A cheap value boost before selling (1.0 cap is 50%)."),
+                    ),
+                    &[cur],
+                    None,
+                    "dusuk",
+                    None,
+                    20,
+                );
             }
         }
     }
@@ -1191,7 +1427,18 @@ fn essence_steps(st: &State, after: &State, cx: &Ctx, out: &mut Vec<Step>, perfe
                 if fam.as_ref().is_some_and(|f| st.present.contains(f)) {
                     continue;
                 }
-                let rel = fam.as_ref().map(|f| if st.core.contains(f) { 2 } else if st.want.contains(f) { 1 } else { 0 }).unwrap_or(0);
+                let rel = fam
+                    .as_ref()
+                    .map(|f| {
+                        if st.core.contains(f) {
+                            2
+                        } else if st.want.contains(f) {
+                            1
+                        } else {
+                            0
+                        }
+                    })
+                    .unwrap_or(0);
                 if rel == 0 {
                     continue;
                 }
@@ -1204,8 +1451,21 @@ fn essence_steps(st: &State, after: &State, cx: &Ctx, out: &mut Vec<Step>, perfe
                 if side_full {
                     continue;
                 }
-                let detail = t(lang, &format!("Rare yapar ve garantili ekler: {text} ({}). Crafted slotu kullanır.", e.affix), &format!("Goes rare and guarantees: {text} ({}). Uses the crafted slot.", e.affix));
-                cx.step(out, name.to_string(), detail, &[name.as_str()], Some(Odds { hit: 1, of: 1, p: 1.0 }), "dusuk", None, 50 + 10 * rel);
+                let detail = t(
+                    lang,
+                    &format!("Rare yapar ve garantili ekler: {text} ({}). Crafted slotu kullanır.", e.affix),
+                    &format!("Goes rare and guarantees: {text} ({}). Uses the crafted slot.", e.affix),
+                );
+                cx.step(
+                    out,
+                    name.to_string(),
+                    detail,
+                    &[name.as_str()],
+                    Some(Odds { hit: 1, of: 1, p: 1.0 }),
+                    "dusuk",
+                    None,
+                    50 + 10 * rel,
+                );
                 let _ = &e.id;
             }
         }
@@ -1241,7 +1501,13 @@ fn essence_steps(st: &State, after: &State, cx: &Ctx, out: &mut Vec<Step>, perfe
         }
         let omen = if remove_side == "prefix" { "Omen of Sinistral Crystallisation" } else { "Omen of Dextral Crystallisation" };
         let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64 };
-        let warn = (!verified).then(|| t(lang, "1.0 değeri kaynaklarda çelişkili; oyunda üzerine gelerek kontrol et.", "1.0 value is disputed; hover in game to check."));
+        let warn = (!verified).then(|| {
+            t(
+                lang,
+                "1.0 değeri kaynaklarda çelişkili; oyunda üzerine gelerek kontrol et.",
+                "1.0 value is disputed; hover in game to check.",
+            )
+        });
         let detail = t(
             lang,
             &format!("Garantili ekler: {text} ({affix}). {omen} ile yalnızca {remove_side} silinir; zayıf mod silinme şansı {bad}/{}. Crafted slotu kullanır.", on.len()),
@@ -1338,8 +1604,6 @@ pub fn plan_for_base(base_name: &str, ilvl: u32, archetype: Option<&str>, cx: &C
     })
 }
 
-
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1394,7 +1658,27 @@ mod tests {
     #[test]
     fn every_class_has_an_archetype_and_route() {
         let f = fx();
-        for class in ["Boots", "Body Armour", "Helmet", "Gloves", "Ring", "Amulet", "Belt", "Wand", "Staff", "Focus", "Sceptre", "Quiver", "Jewel", "Bow", "Crossbow", "Spear", "Two Hand Mace", "Warstaff", "TowerShield"] {
+        for class in [
+            "Boots",
+            "Body Armour",
+            "Helmet",
+            "Gloves",
+            "Ring",
+            "Amulet",
+            "Belt",
+            "Wand",
+            "Staff",
+            "Focus",
+            "Sceptre",
+            "Quiver",
+            "Jewel",
+            "Bow",
+            "Crossbow",
+            "Spear",
+            "Two Hand Mace",
+            "Warstaff",
+            "TowerShield",
+        ] {
             assert!(!f.k.archetypes_for(class).is_empty(), "archetype yok: {class}");
             assert!(!f.k.routes_for(class, None).is_empty(), "rota yok: {class}");
         }
@@ -1412,9 +1696,18 @@ mod tests {
         assert_eq!(r.archetype.as_ref().unwrap().id, "boots-ms", "{:?}", r.archetypes);
         assert!(r.mods.iter().any(|m| m.info.as_ref().is_some_and(|i| i.family == "MovementVelocity" && i.affix == "prefix")));
         assert_eq!(r.prefixes, 1);
-        assert_eq!(r.suffixes, 3, "{:#?}", r.mods.iter().map(|m| (&m.text, &m.affix, m.info.as_ref().map(|i| (&i.family, i.tier)))).collect::<Vec<_>>());
+        assert_eq!(
+            r.suffixes,
+            3,
+            "{:#?}",
+            r.mods.iter().map(|m| (&m.text, &m.affix, m.info.as_ref().map(|i| (&i.family, i.tier)))).collect::<Vec<_>>()
+        );
         // Suffix'ler dolu: prefix omeni onerilmeli
-        assert!(r.steps.iter().any(|s| s.title.contains("Sinistral Exaltation")), "{:#?}", r.steps.iter().map(|s| &s.title).collect::<Vec<_>>());
+        assert!(
+            r.steps.iter().any(|s| s.title.contains("Sinistral Exaltation")),
+            "{:#?}",
+            r.steps.iter().map(|s| &s.title).collect::<Vec<_>>()
+        );
         assert!(!r.steps.iter().any(|s| s.title.contains("Dextral Exaltation")));
         assert!(!r.routes.is_empty());
     }
@@ -1464,7 +1757,11 @@ mod tests {
             .into_iter()
             .filter(|(c, _)| !k.archetypes_for(c).is_empty())
             .map(|(c, b)| {
-                let a: Vec<ArchetypeRef> = k.archetypes_for(&c).into_iter().map(|a| ArchetypeRef { id: a.id.clone(), name: a.name.get(Lang::Tr), score: 0 }).collect();
+                let a: Vec<ArchetypeRef> = k
+                    .archetypes_for(&c)
+                    .into_iter()
+                    .map(|a| ArchetypeRef { id: a.id.clone(), name: a.name.get(Lang::Tr), score: 0 })
+                    .collect();
                 serde_json::json!({"class": c, "bases": b, "archetypes": a})
             })
             .collect();

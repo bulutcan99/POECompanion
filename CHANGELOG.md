@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
+
+## 0.3.0 (2026-12-15)
+- **New name:** Exile Rehber is now **PoE Companion**. Settings from 0.2.0 are not carried over (the app's data folder moved with the new name).
+- **Updates in the app:** the app checks GitHub Releases a few seconds after it starts and every hour. When a new version is out, Settings → About shows it with an **Update** button: one click downloads it, checks its signature, installs it and reopens the app. Nothing is downloaded until you click.
+- **What's new:** after an update the app shows once what changed in the new version.
+- **Bug reports:** Settings → About has **Report a bug** (opens a GitHub issue form), **Copy diagnostics** (app version, Windows, price and data status and the last log lines, with your Windows user name hidden) and **Open log folder**. The app keeps its own log of errors and crashes (about 1 MB); nothing is sent by itself.
+- **One copy at a time:** starting the app again brings the open window forward.
+- **Language:** a fresh install starts in Turkish when Windows is set to Turkish and in English otherwise (Settings → General → Language).
+- **Installer:** installs for the current user without admin rights, with English and Turkish wizards, its own artwork and a new icon.
+- **Security:** a stricter content security policy for the window.
+- **For contributors:** the game logic is its own crate (`crates/poe-core`) with no Tauri dependency; CI checks formatting, clippy, the tests and the UI's JavaScript, and starts the real app to open every tab. Releases are built and signed on GitHub Actions from a version tag. New docs: contributing, security policy, code of conduct, third-party notices and user guides in `docs/`.
+
+## 0.2.0 (2026-12-15)
+- **Craft advisor:** copy an item and press the shortcut to see a sell / craft / vendor verdict, every mod with its tier and roll, the next best craft steps with their odds and live costs, the mods still missing for your target and step-by-step craft routes.
+- **Craft planner** (new tab): pick a slot, target and base to see which mods can roll at your item level and the easiest route to make it.
+- **Trade search:** one click opens the official trade site with your item's good mods filled in.
+- **Settings:** language (Turkish / English), league, both shortcuts, league mechanics and always on top.
+- Onboarding card, About section with privacy notes and sources.

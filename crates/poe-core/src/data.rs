@@ -5,9 +5,9 @@ use crate::prices::PriceDb;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use std::path::Path;
 
-const DEFAULT_RECIPES: &str = include_str!("../../data/recipes.json");
-const DEFAULT_MECHANICS: &str = include_str!("../../data/mechanics.json");
-const DEFAULT_FAMILIES: &str = include_str!("../../data/recipe_families.json");
+const DEFAULT_RECIPES: &str = include_str!("../../../data/recipes.json");
+const DEFAULT_MECHANICS: &str = include_str!("../../../data/mechanics.json");
+const DEFAULT_FAMILIES: &str = include_str!("../../../data/recipe_families.json");
 
 fn one() -> f64 {
     1.0
@@ -140,16 +140,7 @@ fn capture(pattern: &str, name: &str) -> Option<String> {
 }
 
 fn family_recipe(f: &Family, id: String, name: String, inputs: Vec<Qty>, outputs: Vec<Qty>) -> Recipe {
-    Recipe {
-        id,
-        name,
-        inputs,
-        outputs,
-        how: f.how.clone(),
-        note: f.note.clone(),
-        verified: f.verified,
-        source: f.source.clone(),
-    }
+    Recipe { id, name, inputs, outputs, how: f.how.clone(), note: f.note.clone(), verified: f.verified, source: f.source.clone() }
 }
 
 /// Kalip aileleri, fiyat listesindeki gercek isimlerle somut tariflere acar.
@@ -188,14 +179,12 @@ pub fn expand_families(families: &[Family], db: &PriceDb) -> Vec<Recipe> {
             }
             "random" => {
                 let (Some(from), Some(pool)) = (from, f.pool.as_deref()) else { continue };
-                let pool_items: Vec<&str> =
-                    names.iter().copied().filter(|n| glob_match(pool, n) && !excluded(n)).collect();
+                let pool_items: Vec<&str> = names.iter().copied().filter(|n| glob_match(pool, n) && !excluded(n)).collect();
                 if pool_items.is_empty() {
                     continue;
                 }
                 let chance = 1.0 / pool_items.len() as f64;
-                let outputs: Vec<Qty> =
-                    pool_items.iter().map(|n| Qty { item: n.to_string(), qty: 1.0, chance }).collect();
+                let outputs: Vec<Qty> = pool_items.iter().map(|n| Qty { item: n.to_string(), qty: 1.0, chance }).collect();
                 for n in names.iter().filter(|n| !excluded(n)) {
                     let Some(x) = capture(from, n) else { continue };
                     out.push(family_recipe(
@@ -407,9 +396,7 @@ mod tests {
         }
         let (fs, _) = load_families(None);
         let rs = expand_families(&fs, &db);
-        let has = |input: &str, out: &str| {
-            rs.iter().any(|r| r.inputs[0].item == input && r.outputs.iter().any(|o| o.item == out))
-        };
+        let has = |input: &str, out: &str| rs.iter().any(|r| r.inputs[0].item == input && r.outputs.iter().any(|o| o.item == out));
         assert!(has("Lesser Essence of Ice", "Essence of Ice"));
         assert!(has("Essence of Ice", "Greater Essence of Ice"));
         assert!(has("Lesser Glacial Rune", "Glacial Rune"));

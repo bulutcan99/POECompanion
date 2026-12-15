@@ -535,6 +535,7 @@ function applySettings() {
   applyI18n();
   document.querySelectorAll(".hk-item").forEach((el) => (el.textContent = settings.hotkey_item));
   if (lastStatus) renderStatus(lastStatus);
+  if ($("#upd-btn")) renderUpdate(updStatus);
 }
 
 $("#ob-done").addEventListener("click", async () => {
@@ -544,6 +545,77 @@ $("#ob-done").addEventListener("click", async () => {
   } catch (_) {}
 });
 
+// ---------------------------------------------------------------- updates, support, what's new
+
+let updStatus = { state: "idle" };
+let appInfo = null;
+
+function renderUpdate(s) {
+  updStatus = s;
+  const states = T("updState");
+  const pillBtn = $("#upd-pill");
+  pillBtn.hidden = s.state !== "available";
+  if (s.state === "available") pillBtn.textContent = T("updAvail")(s.version);
+  const btn = $("#upd-btn");
+  btn.disabled = s.state === "checking" || s.state === "downloading" || s.state === "disabled";
+  btn.className = s.state === "available" ? "primary" : "";
+  btn.textContent = s.state === "available" ? T("updNow")(s.version) : T("updCheck");
+  let msg = states[s.state] ?? "";
+  if (s.state === "downloading" && s.percent) msg += ` ${s.percent}%`;
+  if (s.state === "error" && s.error) msg += `: ${s.error}`;
+  $("#upd-msg").textContent = msg;
+}
+
+$("#upd-btn").addEventListener("click", async () => {
+  try {
+    if (updStatus.state === "available") await invoke("install_update");
+    else renderUpdate(await invoke("check_update"));
+  } catch (e) {
+    showToast(String(e));
+  }
+});
+$("#upd-pill").addEventListener("click", () => openTab("settings"));
+
+$("#bug-btn").addEventListener("click", () => {
+  const v = encodeURIComponent(appInfo?.version ?? "");
+  invoke("open_link", { url: `${appInfo?.repo}/issues/new?template=bug_report.yml&version=${v}` }).catch(showToast);
+});
+$("#src-btn").addEventListener("click", () => invoke("open_link", { url: appInfo?.repo }).catch(showToast));
+$("#logdir-btn").addEventListener("click", () => invoke("open_log_dir").catch(showToast));
+$("#diag-btn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(await invoke("diagnostics"));
+    showToast(T("diagCopied"));
+  } catch (e) {
+    showToast(String(e));
+  }
+});
+
+// A changelog section as HTML: "- " lines become a list; **bold** and `code` are kept. Text is escaped first.
+function changelogHtml(md) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`(.+?)`/g, "<code>$1</code>");
+  const out = [];
+  let list = false;
+  for (const line of md.split("\n")) {
+    const li = line.match(/^\s*-\s+(.*)$/);
+    if (li && !list) (out.push("<ul>"), (list = true));
+    if (!li && list) (out.push("</ul>"), (list = false));
+    if (li) out.push(`<li>${inline(li[1])}</li>`);
+    else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  if (list) out.push("</ul>");
+  return out.join("");
+}
+
+async function showWhatsNew() {
+  const notes = await invoke("whats_new");
+  if (!notes) return;
+  $("#whatsnew-title").textContent = T("whatsNew")(appInfo.version);
+  $("#whatsnew-body").innerHTML = changelogHtml(notes);
+  $("#whatsnew").hidden = false;
+}
+$("#whatsnew-done").addEventListener("click", () => ($("#whatsnew").hidden = true));
+
 // ---------------------------------------------------------------- olaylar
 
 listen("analysis", (e) => {
@@ -552,6 +624,7 @@ listen("analysis", (e) => {
   else renderAnalysis(e.payload.analysis);
 });
 listen("open-tab", (e) => openTab(e.payload));
+listen("update-status", (e) => renderUpdate(e.payload));
 listen("prices-updated", (e) => {
   renderStatus(e.payload);
   refreshActive();
@@ -562,6 +635,8 @@ listen("prices-updated", (e) => {
   applySettings();
   $("#onboarding").hidden = !!settings.onboarded;
   renderStatus(await invoke("price_status"));
-  const info = await invoke("data_info");
-  for (const w of info.warnings) $("#item-empty").insertAdjacentHTML("afterbegin", `<div class="notice">${esc(w)}</div>`);
+  appInfo = await invoke("data_info");
+  for (const w of appInfo.warnings) $("#item-empty").insertAdjacentHTML("afterbegin", `<div class="notice">${esc(w)}</div>`);
+  renderUpdate(await invoke("update_status"));
+  await showWhatsNew();
 })();

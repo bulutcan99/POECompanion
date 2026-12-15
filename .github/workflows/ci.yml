@@ -1,42 +1,60 @@
-name: ci
+name: CI
+
 on:
   push:
     branches: [main]
-    tags: ['v*']
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  test:
+  lint:
+    name: Format, lint, UI syntax
     runs-on: windows-latest
-    defaults:
-      run:
-        working-directory: src-tauri
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
+      - name: Rust toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri
-      - run: cargo test --locked
-      - run: cargo clippy --all-targets -- -D warnings
+      - name: rustfmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: UI JavaScript syntax
+        run: for f in ui/*.js tests/smoke/*.js tools/ui-preview/*.js tools/ui-preview/*.mjs; do node --check "$f"; done
 
-  release:
-    # v* etiketi itilince NSIS kurulum dosyasini taslak surume ekler.
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+  test:
+    name: Test and smoke test
     runs-on: windows-latest
-    permissions:
-      contents: write
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: src-tauri
-          tagName: ${{ github.ref_name }}
-          releaseName: Exile Rehber ${{ github.ref_name }}
-          releaseDraft: true
+      - name: Rust toolchain (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: Tests
+        run: cargo test --workspace --locked
+      - name: Build app
+        run: cargo build -p poe-companion --locked
+      - name: Smoke test (start the app, analyse an item, open every tab)
+        timeout-minutes: 5
+        run: |
+          mkdir -p st/out st/ud
+          export PC_SELFTEST="$(cygpath -w st/out)" PC_USERDATA="$(cygpath -w st/ud)"
+          timeout 180 target/debug/poe-companion.exe || echo "app exited with $?"
+          node tests/smoke/check.js st/out

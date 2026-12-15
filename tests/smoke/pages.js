@@ -1,0 +1,65 @@
+// CI smoke test, run inside the real app window (PC_SELFTEST, see src-tauri/src/selftest.rs).
+// Opens every tab, analyses a sample item, builds a craft plan and reports JS errors back to the app.
+(async () => {
+  const errors = [];
+  const checks = {};
+  window.addEventListener("error", (e) => errors.push(`error: ${e.message} @ ${e.filename}:${e.lineno}`));
+  window.addEventListener("unhandledrejection", (e) => errors.push(`rejection: ${e.reason}`));
+  const T = window.__TAURI__;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const until = async (fn, ms = 8000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      try {
+        if (fn()) return true;
+      } catch (_) {}
+      await wait(100);
+    }
+    return false;
+  };
+  const step = async (name, fn) => {
+    try {
+      checks[name] = (await fn()) !== false;
+      if (!checks[name]) errors.push(`check failed: ${name}`);
+    } catch (e) {
+      checks[name] = false;
+      errors.push(`${name}: ${e && e.message ? e.message : e}`);
+    }
+  };
+  const tab = (name) => document.querySelector(`.tab[data-tab="${name}"]`).click();
+
+  await step("page loaded", () => until(() => document.querySelector(".tab") && typeof openTab === "function"));
+
+  await step("item analysis", async () => {
+    tab("item");
+    document.querySelector("#paste").value =
+      "Item Class: Boots\nRarity: Rare\nGale Track\nDragonscale Boots\n--------\nItem Level: 82\n--------\n35% increased Movement Speed\n+40% to Fire Resistance\n+38% to Cold Resistance\n+12 to Dexterity\n";
+    document.querySelector("#analyze-paste").click();
+    return until(() => !document.querySelector("#item-result").hidden && document.querySelector("#item-result").textContent.length > 100);
+  });
+
+  await step("craft planner", async () => {
+    tab("craft");
+    return until(() => document.querySelector("#c-class").options.length > 5 && document.querySelector("#craft-result").textContent.length > 100);
+  });
+
+  await step("mechanics tab", async () => {
+    tab("mechanics");
+    return until(() => document.querySelector("#mech-select").options.length > 0);
+  });
+
+  await step("opportunities tab", async () => {
+    tab("opps");
+    return until(() => document.querySelector("#opps").children.length > 0);
+  });
+
+  await step("settings tab", async () => {
+    tab("settings");
+    return until(() => /\d+\.\d+\.\d+/.test(document.querySelector("#about-version").textContent));
+  });
+
+  await step("diagnostics", async () => /PoE Companion/.test(await T.core.invoke("diagnostics")));
+
+  await wait(300);
+  await T.event.emit("selftest-done", { ok: errors.length === 0, checks, errors });
+})();

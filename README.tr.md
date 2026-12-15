@@ -1,0 +1,50 @@
+# PoE Companion
+
+[![CI](https://github.com/bulutcan99/POECompanion/actions/workflows/ci.yml/badge.svg)](https://github.com/bulutcan99/POECompanion/actions/workflows/ci.yml)
+[![Sürüm](https://img.shields.io/github/v/release/bulutcan99/POECompanion?include_prereleases)](https://github.com/bulutcan99/POECompanion/releases)
+[![Lisans: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Path of Exile 2 için ücretsiz, açık kaynak craft danışmanı ve fiyat overlay'i.** Oyunda item'ı kopyala, kısayola bas. PoE Companion item satılır mı, craft'a değer mi, sıradaki en mantıklı adım ne, kaça mal olur ve tutma şansı ne, söyler.
+
+<p>
+  <img src="docs/images/item-analysis.jpg" alt="Item analizi: karar, mod tier'ları, sıradaki craft adımları" height="420">
+  <img src="docs/images/craft-planner.jpg" alt="Craft planlayıcı: slot, hedef, base, ilvl ve adım adım rotalar" height="420">
+</p>
+
+[English README](README.md)
+
+## Neden
+Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunun asıl sorusu ise şudur: "Elimdeki bu item ile **şimdi ne yapmalıyım**?" PoE Companion bu soruyu item'a özel cevaplar:
+
+- **Tek satırlık karar:** SAT / CRAFT / DENE / VENDOR, gerekçesiyle.
+- **Mod tablosu:** her modun tier'ı (T2/8), değer aralığındaki yeri (%), hedefe uyup uymadığı. Basit `Ctrl+C` kopyasında da çalışır.
+- **Sıradaki adımlar:** maliyete ve olasılığa göre sıralı. Omen'li Exalt, Abyss kemiği (Desecrate), Perfect Essence, Whittling (silinecek modu kesin hesaplar), taraf omen'li Annul, Reforging, Fracturing. Her adımda canlı fiyat ve isabet başına beklenen maliyet yazar.
+- **Craft rotaları:** her slot için topluluk rehberlerinden derlenmiş ucuz → pahalı rotalar; her biri kaynağıyla. Item'ın hangi adımda olduğunu işaretler.
+- **Craft planlayıcı:** slot, hedef, base ve ilvl seç; hangi modların hangi tier'a kadar gelebildiğini gör.
+- **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
+- **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
+
+## Kurulum
+1. [Releases](https://github.com/bulutcan99/POECompanion/releases) sayfasından `PoECompanion-Setup-<sürüm>.exe` dosyasını indir.
+2. Çalıştır. Yalnızca senin Windows kullanıcına kurulur, yönetici izni gerekmez. Kurulum dosyası henüz kod imzalı değil; Windows SmartScreen uyarırsa **Ek bilgi → Yine de çalıştır**. Her sürüm, indirmeyi doğrulayabilmen için SHA-256 değerini listeler.
+3. Oyunu **Windowed Fullscreen** modunda, istemci dili İngilizce olarak aç. Item'ın üzerine gel, `Ctrl+C` bas (`Ctrl+Alt+C` prefix/suffix bilgisini de kopyalar), sonra `Ctrl+Shift+D`.
+
+Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çıkınca haber verir; **Güncelle**'ye basınca indirir, imzasını doğrular, kurar ve yeniden açılır.
+
+## Güvenli tasarım
+- [GGG'nin üçüncü parti araç politikasına](https://www.pathofexile.com/developer/docs#policy) uyar: oyunun belleğini ya da dosyalarını okumaz, oyuna tuş veya fare girdisi göndermez. Bir kısayol basışı panoyu bir kez okur, o kadar.
+- Yalnızca fiyatlar için [poe.ninja](https://poe.ninja/poe2)'ya ve güncelleme denetimi için GitHub'a bağlanır. Telemetri yok, hesap yok.
+- Trade API'sine istek atmaz; trade aramaları senin tarayıcında açılır.
+
+> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+## Dürüst sınırlar
+- **Olasılıklar ağırlıksızdır.** RePoE'nin 1.0 verisinde gerçek spawn ağırlıkları yok. "3/12", gelebilecek 12 mod ailesinden 3'ünün hedefine uyduğu anlamına gelir. Oyunda yaygın modlar daha sık, nadir olanlar daha seyrek gelir.
+- Rotalar ve bazı essence değerleri topluluk kaynaklıdır; uygulamada `topluluk`, `kurallardan türetildi` veya `doğrulanmadı` diye etiketlenir.
+- Lig mekanikleri (Reforging, Bloodvial) Ayarlar'dan kapatılabilir.
+
+## Dokümanlar
+Kılavuzlar İngilizcedir: [docs/](docs/README.md). Katkı: [CONTRIBUTING.md](CONTRIBUTING.md). Değişiklikler: [CHANGELOG.md](CHANGELOG.md). Uygulamada **Ayarlar → Hakkında → Hata bildir** bir GitHub issue formu açar.
+
+## Lisans
+[MIT](LICENSE). Path of Exile, Grinding Gear Games'in ticari markasıdır.

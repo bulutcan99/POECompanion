@@ -1,8 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Exile Rehber",
-  "version": "0.2.0",
-  "identifier": "dev.exilerehber.app",
+  "productName": "PoE Companion",
+  "mainBinaryName": "PoE Companion",
+  "version": "0.3.0",
+  "identifier": "dev.poecompanion.app",
   "build": {
     "frontendDist": "../ui"
   },
@@ -11,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Exile Rehber",
+        "title": "PoE Companion",
         "width": 560,
         "height": 760,
         "minWidth": 420,
@@ -24,23 +25,48 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data:",
+        "font-src": "'self' data:",
+        "connect-src": "ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "base-uri": "'self'"
+      }
     }
   },
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "icon": ["icons/icon.png", "icons/icon.ico"],
-    "publisher": "Exile Rehber contributors",
-    "shortDescription": "Path of Exile 2 craft danışmanı ve fiyat overlay'i",
-    "longDescription": "Item'ı kopyala, kısayola bas: sat/craft kararı, sıradaki craft adımları, olasılık ve canlı maliyet. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+    "publisher": "PoE Companion contributors",
+    "copyright": "MIT License",
+    "category": "Game",
+    "shortDescription": "Path of Exile 2 crafting advisor and price overlay",
+    "longDescription": "Free, open-source Path of Exile 2 companion: copy an item, press the shortcut, and see whether to sell or craft it, the next craft steps with their odds and live costs. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
     "license": "MIT",
-    "category": "Utility",
+    "licenseFile": "../LICENSE",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.ico", "icons/icon.png"],
+    "createUpdaterArtifacts": true,
     "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
       "nsis": {
-        "languages": ["Turkish", "English"],
-        "displayLanguageSelector": true
+        "installMode": "currentUser",
+        "languages": ["English", "Turkish"],
+        "displayLanguageSelector": true,
+        "sidebarImage": "../build/installerSidebar.bmp",
+        "headerImage": "../build/installerHeader.bmp",
+        "installerIcon": "icons/icon.ico",
+        "startMenuFolder": ""
       }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBFRDJGMDY1M0RGQzMxNkQKUldSdE1mdzlaZkRTRGl1c0NNU2EyVForZUlJZlB4Y04vdnVOYzRvOHJLS080MTRBaDVOcEpwaTAK",
+      "endpoints": ["https://github.com/bulutcan99/POECompanion/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }

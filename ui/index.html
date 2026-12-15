@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Exile Rehber</title>
+  <title>PoE Companion</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header>
-    <div class="brand">Exile Rehber</div>
+    <div class="brand">PoE Companion</div>
     <div id="status" class="status" role="status" data-i18n="loadingPrices">Fiyatlar yükleniyor…</div>
+    <button id="upd-pill" class="pill-btn" hidden data-i18n-title="updTip"></button>
     <button id="refresh" class="icon" data-i18n-title="refresh" title="Fiyatları yenile" aria-label="Fiyatları yenile">⟳</button>
     <button id="hide" class="icon" data-i18n-title="hide" title="Gizle (Esc)" aria-label="Gizle">✕</button>
   </header>
@@ -26,11 +27,16 @@
     <!-- ITEM -->
     <section id="tab-item" class="panel active">
       <div id="item-empty">
+        <div id="whatsnew" class="card" hidden>
+          <h2 id="whatsnew-title"></h2>
+          <div id="whatsnew-body" class="changelog"></div>
+          <button id="whatsnew-done" class="primary" data-i18n="obDone">Anladım</button>
+        </div>
         <div id="onboarding" class="card" hidden>
           <h2 data-i18n="obTitle">Nasıl kullanılır</h2>
           <ol class="steps">
             <li data-i18n-html="ob1">Oyunda item'ın üzerine gel ve <kbd>Ctrl+C</kbd> bas.</li>
-            <li data-i18n-html="ob2">Sonra <kbd id="ob-hotkey">Ctrl+Shift+D</kbd> bas: Exile Rehber açılır.</li>
+            <li data-i18n-html="ob2">Sonra <kbd id="ob-hotkey">Ctrl+Shift+D</kbd> bas: PoE Companion açılır.</li>
             <li data-i18n="ob3">Kararı (sat / craft / vendor) ve sıradaki en iyi adımı maliyetiyle görürsün.</li>
           </ol>
           <p class="muted" data-i18n="obTip">İpucu: Ctrl+Alt+C prefix/suffix bilgisini de kopyalar; sonuç daha kesin olur.</p>
@@ -109,9 +115,19 @@
         <h2 data-i18n="about">Hakkında</h2>
         <p id="about-version" class="muted"></p>
         <p data-i18n="disclaimer">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
-        <p class="muted" data-i18n="privacy">Gizlilik: Exile Rehber hiçbir kullanım verisi göndermez. Yalnızca fiyatlar için poe.ninja'ya bağlanır. Pano yalnızca kısayola bastığında bir kez okunur. Trade linkleri senin tarayıcında açılır.</p>
+        <p class="muted" data-i18n="privacy">Gizlilik: PoE Companion hiçbir kullanım verisi göndermez. Yalnızca fiyatlar için poe.ninja'ya, güncelleme denetimi için GitHub'a bağlanır. Pano yalnızca kısayola bastığında bir kez okunur. Trade linkleri senin tarayıcında açılır.</p>
         <p class="muted" data-i18n="sources">Veri: RePoE (mod ve base), poe.ninja (fiyat), poe2wiki ve topluluk rehberleri (craft rotaları). Olasılıklar mod ailesi sayısına dayanır, oyunun gerçek ağırlıkları değildir.</p>
         <p class="muted mono" id="about-paths"></p>
+        <div class="row-actions">
+          <button id="upd-btn" data-i18n="updCheck">Güncellemeleri denetle</button>
+          <span id="upd-msg" class="muted" role="status"></span>
+        </div>
+        <div class="row-actions">
+          <button id="bug-btn" class="ghost" data-i18n="bugReport">Hata bildir</button>
+          <button id="diag-btn" class="ghost" data-i18n="diagCopy">Tanılamayı kopyala</button>
+          <button id="logdir-btn" class="ghost" data-i18n="logOpen">Log klasörünü aç</button>
+          <button id="src-btn" class="ghost" data-i18n="sourceCode">Kaynak kod</button>
+        </div>
       </div>
     </section>
   </main>

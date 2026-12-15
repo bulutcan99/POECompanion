@@ -1,0 +1,13 @@
+{
+  "name": "poe-companion",
+  "private": true,
+  "description": "Build tooling only: the Tauri CLI used by build-installer.ps1 and the release workflow.",
+  "license": "MIT",
+  "scripts": {
+    "tauri": "tauri",
+    "preview": "node tools/ui-preview/serve.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

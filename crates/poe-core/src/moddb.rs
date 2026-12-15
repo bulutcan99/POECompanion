@@ -6,7 +6,7 @@ use crate::parser::{Affix, ItemMod, ParsedItem};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-const DEFAULT_DB: &str = include_str!("../../data/moddb.json");
+const DEFAULT_DB: &str = include_str!("../../../data/moddb.json");
 
 #[derive(Debug, Deserialize)]
 #[allow(dead_code)]
@@ -165,8 +165,7 @@ impl ModDb {
                 }
             }
         }
-        let mut base_names: Vec<(String, String)> =
-            raw.bases.keys().map(|k| (k.to_lowercase(), k.clone())).collect();
+        let mut base_names: Vec<(String, String)> = raw.bases.keys().map(|k| (k.to_lowercase(), k.clone())).collect();
         // Uzun isim once: "Runemastered Runic Fork" "Runic Fork"tan once denenmeli.
         base_names.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then(a.0.cmp(&b.0)));
         Ok(Self { version: raw.version, groups: raw.groups, bases: raw.bases, base_names, mods: raw.mods, shapes })
@@ -284,18 +283,14 @@ impl ModDb {
             }
             miss
         };
-        let best = cands
-            .iter()
-            .min_by(|a, b| fit(a).partial_cmp(&fit(b)).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(b)))?;
+        let best = cands.iter().min_by(|a, b| fit(a).partial_cmp(&fit(b)).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(b)))?;
         let (side, family) = self.in_group(g, best)?;
         let list = self.family_list(g, side, &family)?;
         let pos = list.iter().position(|x| x == best)?;
         let d = &self.mods[best];
         let tiers = list.len() as u32;
         let tier = tiers - pos as u32;
-        let best_tier_at_ilvl = ilvl.and_then(|lv| {
-            list.iter().rposition(|id| self.mods[id].ilvl <= lv).map(|p| tiers - p as u32)
-        });
+        let best_tier_at_ilvl = ilvl.and_then(|lv| list.iter().rposition(|id| self.mods[id].ilvl <= lv).map(|p| tiers - p as u32));
 
         // Deger yuzdesi
         let parts: Vec<&str> = d.text.split(" / ").collect();

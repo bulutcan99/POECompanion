@@ -6,7 +6,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const BASE: &str = "https://poe.ninja/poe2/api";
-const USER_AGENT: &str = "exile-rehber/0.1 (desktop overlay)";
+const USER_AGENT: &str = concat!("poe-companion/", env!("CARGO_PKG_VERSION"), " (+https://github.com/bulutcan99/POECompanion)");
 
 /// poe.ninja exchange kategorileri.
 pub const CATEGORIES: &[&str] = &[
@@ -53,10 +53,7 @@ impl PriceDb {
         self.entries.values().filter(move |e| e.category == cat)
     }
     pub fn insert(&mut self, name: &str, category: &str, ex: f64) {
-        self.entries.insert(
-            name.to_lowercase(),
-            PriceEntry { name: name.to_string(), category: category.to_string(), ex },
-        );
+        self.entries.insert(name.to_lowercase(), PriceEntry { name: name.to_string(), category: category.to_string(), ex });
     }
 }
 
@@ -71,13 +68,7 @@ pub struct PriceStatus {
 
 impl PriceStatus {
     pub fn from_db(db: &PriceDb, error: Option<String>) -> Self {
-        Self {
-            league: db.league.clone(),
-            updated_unix: db.updated_unix,
-            count: db.entries.len(),
-            divine_in_ex: db.divine_in_ex,
-            error,
-        }
+        Self { league: db.league.clone(), updated_unix: db.updated_unix, count: db.entries.len(), divine_in_ex: db.divine_in_ex, error }
     }
 }
 
@@ -127,21 +118,11 @@ fn now_unix() -> u64 {
 }
 
 async fn get_json<T: for<'de> Deserialize<'de>>(req: reqwest::RequestBuilder) -> Result<T, String> {
-    req.send()
-        .await
-        .and_then(|r| r.error_for_status())
-        .map_err(|e| e.to_string())?
-        .json::<T>()
-        .await
-        .map_err(|e| e.to_string())
+    req.send().await.and_then(|r| r.error_for_status()).map_err(|e| e.to_string())?.json::<T>().await.map_err(|e| e.to_string())
 }
 
 fn merge(db: &mut PriceDb, category: &str, ov: Overview) {
-    let ex_per_primary = if ov.core.primary == "exalted" {
-        1.0
-    } else {
-        ov.core.rates.get("exalted").copied().unwrap_or(0.0)
-    };
+    let ex_per_primary = if ov.core.primary == "exalted" { 1.0 } else { ov.core.rates.get("exalted").copied().unwrap_or(0.0) };
     if ov.core.primary == "divine" && ex_per_primary > 0.0 {
         db.divine_in_ex = ex_per_primary;
     }
@@ -155,22 +136,14 @@ fn merge(db: &mut PriceDb, category: &str, ov: Overview) {
 
 /// poe.ninja'nin fiyat topladigi ligler (ayarlar ekrani icin).
 pub async fn leagues() -> Result<Vec<String>, String> {
-    let client = reqwest::Client::builder()
-        .user_agent(USER_AGENT)
-        .timeout(Duration::from_secs(15))
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = reqwest::Client::builder().user_agent(USER_AGENT).timeout(Duration::from_secs(15)).build().map_err(|e| e.to_string())?;
     let idx: IndexState = get_json(client.get(format!("{BASE}/data/index-state"))).await?;
     Ok(idx.economy_leagues.into_iter().map(|l| l.name).collect())
 }
 
 /// Aktif (softcore) ligi bulur ve tum kategorileri paralel ceker.
 pub async fn fetch_all(league_override: Option<String>) -> Result<PriceDb, String> {
-    let client = reqwest::Client::builder()
-        .user_agent(USER_AGENT)
-        .timeout(Duration::from_secs(20))
-        .build()
-        .map_err(|e| e.to_string())?;
+    let client = reqwest::Client::builder().user_agent(USER_AGENT).timeout(Duration::from_secs(20)).build().map_err(|e| e.to_string())?;
 
     let league = match league_override {
         Some(l) => l,

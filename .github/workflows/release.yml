@@ -1,0 +1,93 @@
+name: Release
+
+# Push a tag like v0.3.0 (or v0.3.1-beta.1). The workflow builds the signed installer and opens a DRAFT
+# GitHub Release with the installer, its .sig file and latest.json. Check the draft, then publish it with
+# publish-release.ps1: installed apps only see published releases.
+# Needs the repository secret TAURI_SIGNING_PRIVATE_KEY (and TAURI_SIGNING_PRIVATE_KEY_PASSWORD if the key has one).
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  release:
+    name: Build and draft release
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the app version
+        shell: pwsh
+        run: |
+          $ver = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $tag = "${{ github.ref_name }}"
+          if ($tag -ne "v$ver") { throw "Tag $tag doesn't match version $ver in src-tauri/tauri.conf.json" }
+          $cargo = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
+          if ($cargo.Matches[0].Groups[1].Value -ne $ver) { throw "Cargo.toml version doesn't match $ver" }
+
+      - name: Rust toolchain (from rust-toolchain.toml)
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Tauri CLI
+        run: npm ci
+
+      - name: Tests
+        run: cargo test --workspace --locked
+
+      - name: Build signed installer
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if (-not $env:TAURI_SIGNING_PRIVATE_KEY) { throw 'Repository secret TAURI_SIGNING_PRIVATE_KEY is not set' }
+          ./build-installer.ps1
+
+      - name: Release notes from CHANGELOG.md
+        shell: pwsh
+        run: |
+          $ver = "${{ github.ref_name }}".TrimStart('v')
+          $base = $ver -replace '-.*$', ''
+          $lines = Get-Content CHANGELOG.md -Encoding UTF8
+          $start = ($lines | Select-String -Pattern "^## $([regex]::Escape($base))\b" | Select-Object -First 1).LineNumber
+          $notes = if ($start) {
+            $rest = $lines[$start..($lines.Count - 1)]
+            $end = ($rest | Select-String -Pattern '^## ' | Select-Object -First 1).LineNumber
+            if ($end) { $rest[0..($end - 2)] } else { $rest }
+          } else { @("PoE Companion $ver") }
+          $notes += '', 'Install: download `PoECompanion-Setup-*.exe` and run it. Installed apps update themselves.'
+          $exe = Get-ChildItem dist -Filter 'PoECompanion-Setup-*.exe' | Select-Object -First 1
+          if ($exe) {
+            $hash = (Get-FileHash $exe.FullName -Algorithm SHA256).Hash.ToLower()
+            $notes += '', ('SHA-256 of {0}: `{1}`' -f $exe.Name, $hash)
+          }
+          $notes += '', '> This product isn''t affiliated with or endorsed by Grinding Gear Games in any way.'
+          Set-Content -Path release-notes.md -Value $notes -Encoding utf8
+
+      - name: Create draft release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $files = @(Get-ChildItem dist -File | Where-Object { $_.Name -like 'PoECompanion-Setup-*' -or $_.Name -eq 'latest.json' } | ForEach-Object FullName)
+          if ($files.Count -ne 3) { throw "Expected 3 release files in dist, found $($files.Count)" }
+          $pre = if ($tag.Contains('-')) { @('--prerelease') } else { @() }
+          $ghArgs = @('release', 'create', $tag) + $files + @('--repo', '${{ github.repository }}', '--draft', '--title', "PoE Companion $tag", '--notes-file', 'release-notes.md') + $pre
+          gh @ghArgs
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed ($LASTEXITCODE)" }

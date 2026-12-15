@@ -7,7 +7,7 @@ use crate::parser::{ParsedItem, Rarity};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
-const TRADE_STATS: &str = include_str!("../../data/trade_stats.json");
+const TRADE_STATS: &str = include_str!("../../../data/trade_stats.json");
 
 pub struct TradeStats {
     /// normallestirilmis metin kalibi -> (genel stat, yerel "(Local)" stat)

@@ -1,0 +1,55 @@
+﻿# Installer wizard images (NSIS 24-bit BMP): left strip 164x314, top header 150x57, plus the small app icon PNGs.
+# Generated from src-tauri\icons\icon.png; re-run if the icon changes.
+Add-Type -AssemblyName System.Drawing
+$dir = $PSScriptRoot
+$iconDir = Join-Path $dir '..\src-tauri\icons'
+$icon = [System.Drawing.Image]::FromFile((Resolve-Path (Join-Path $iconDir 'icon.png')))
+
+function New-Png($size, $file) {
+  $bmp = New-Object System.Drawing.Bitmap $size, $size
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.InterpolationMode = 'HighQualityBicubic'; $g.SmoothingMode = 'AntiAlias'
+  $g.DrawImage($icon, 0, 0, $size, $size)
+  $g.Dispose()
+  $bmp.Save((Join-Path $iconDir $file), [System.Drawing.Imaging.ImageFormat]::Png)
+  $bmp.Dispose()
+}
+New-Png 32 '32x32.png'
+New-Png 128 '128x128.png'
+New-Png 256 '128x128@2x.png'
+
+function New-Art($w, $h, $file, [scriptblock]$draw) {
+  $bmp = New-Object System.Drawing.Bitmap $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.SmoothingMode = 'AntiAlias'; $g.InterpolationMode = 'HighQualityBicubic'; $g.TextRenderingHint = 'AntiAliasGridFit'
+  & $draw $g
+  $g.Dispose()
+  $bmp.Save((Join-Path $dir $file), [System.Drawing.Imaging.ImageFormat]::Bmp)
+  $bmp.Dispose()
+}
+
+$bgTop = [System.Drawing.Color]::FromArgb(20, 18, 16)
+$bgBot = [System.Drawing.Color]::FromArgb(48, 34, 22)
+$gold = [System.Drawing.Color]::FromArgb(214, 168, 92)
+$muted = [System.Drawing.Color]::FromArgb(170, 160, 150)
+
+$sidebar = {
+  param($g)
+  $rect = New-Object System.Drawing.Rectangle 0, 0, 164, 314
+  $br = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, $bgTop, $bgBot, 90
+  $g.FillRectangle($br, $rect)
+  $g.DrawImage($icon, 34, 40, 96, 96)
+  $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'
+  $g.DrawString('PoE', (New-Object System.Drawing.Font 'Segoe UI Semibold', 16), (New-Object System.Drawing.SolidBrush $gold), (New-Object System.Drawing.RectangleF 0, 156, 164, 30), $sf)
+  $g.DrawString('Companion', (New-Object System.Drawing.Font 'Segoe UI', 13), [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, 186, 164, 28), $sf)
+  $g.DrawString("free - open source`ncraft advisor and`nprice overlay", (New-Object System.Drawing.Font 'Segoe UI', 8), (New-Object System.Drawing.SolidBrush $muted), (New-Object System.Drawing.RectangleF 6, 240, 152, 60), $sf)
+}
+New-Art 164 314 'installerSidebar.bmp' $sidebar
+
+New-Art 150 57 'installerHeader.bmp' {
+  param($g)
+  $g.Clear([System.Drawing.Color]::White)
+  $g.DrawImage($icon, 100, 6, 44, 44)
+}
+$icon.Dispose()
+Get-ChildItem $dir -Filter *.bmp | Select-Object Name, Length

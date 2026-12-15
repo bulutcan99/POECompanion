@@ -59,19 +59,13 @@ pub struct ParsedItem {
 
 impl ParsedItem {
     pub fn explicit_mods(&self) -> impl Iterator<Item = &ItemMod> {
-        self.mods.iter().filter(|m| {
-            matches!(
-                m.source,
-                ModSource::Explicit | ModSource::Desecrated | ModSource::Fractured | ModSource::Crafted
-            )
-        })
+        self.mods
+            .iter()
+            .filter(|m| matches!(m.source, ModSource::Explicit | ModSource::Desecrated | ModSource::Fractured | ModSource::Crafted))
     }
 
     pub fn is_gear(&self) -> bool {
-        matches!(
-            self.rarity,
-            Rarity::Normal | Rarity::Magic | Rarity::Rare | Rarity::Unique
-        ) && self.item_level.is_some()
+        matches!(self.rarity, Rarity::Normal | Rarity::Magic | Rarity::Rare | Rarity::Unique) && self.item_level.is_some()
     }
 }
 
@@ -150,11 +144,7 @@ fn parse_advanced_header(line: &str) -> (ModSource, Option<Affix>, Option<u8>, O
     } else {
         None
     };
-    let tier = line
-        .find("Tier:")
-        .or_else(|| line.find("Rank:"))
-        .and_then(|i| first_number(&line[i..]))
-        .and_then(|n| u8::try_from(n).ok());
+    let tier = line.find("Tier:").or_else(|| line.find("Rank:")).and_then(|i| first_number(&line[i..])).and_then(|n| u8::try_from(n).ok());
     let name = line.split('"').nth(1).map(str::to_string).filter(|s| !s.is_empty());
     (source, affix, tier, name)
 }
@@ -176,9 +166,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
         .filter(|s| !s.is_empty())
         .collect();
 
-    let header = sections
-        .first()
-        .ok_or_else(|| "Bos metin: oyunda item'in uzerine gelip Ctrl+C (veya Ctrl+Alt+C) yapin.".to_string())?;
+    let header = sections.first().ok_or_else(|| "Bos metin: oyunda item'in uzerine gelip Ctrl+C (veya Ctrl+Alt+C) yapin.".to_string())?;
 
     let mut item_class = String::new();
     let mut rarity = None;
@@ -192,9 +180,8 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
             names.push(line.to_string());
         }
     }
-    let rarity = rarity.ok_or_else(|| {
-        "Bu bir POE2 item metnine benzemiyor (\"Rarity:\" satiri yok). Ingilizce istemci gerekli.".to_string()
-    })?;
+    let rarity =
+        rarity.ok_or_else(|| "Bu bir POE2 item metnine benzemiyor (\"Rarity:\" satiri yok). Ingilizce istemci gerekli.".to_string())?;
     let (name, base_type) = match names.as_slice() {
         [] => return Err("Item adi bulunamadi.".into()),
         [one] => (one.clone(), one.clone()),
@@ -275,13 +262,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
                         }
                     }
                 }
-                None => item.mods.push(ItemMod {
-                    text,
-                    source: tag.unwrap_or(ModSource::Explicit),
-                    affix: None,
-                    tier: None,
-                    name: None,
-                }),
+                None => item.mods.push(ItemMod { text, source: tag.unwrap_or(ModSource::Explicit), affix: None, tier: None, name: None }),
             }
         }
         if let Some(m) = pending.take() {

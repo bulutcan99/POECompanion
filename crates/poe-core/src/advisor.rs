@@ -101,19 +101,14 @@ pub fn evaluate_recipe(r: &Recipe, db: &PriceDb, stack: Option<u32>, held_item: 
     let line = |q: &data::Qty| RecipeLine { item: q.item.clone(), qty: q.qty, chance: q.chance, unit_ex: db.ex(&q.item) };
     let inputs: Vec<RecipeLine> = r.inputs.iter().map(line).collect();
     let outputs: Vec<RecipeLine> = r.outputs.iter().map(line).collect();
-    let sum = |ls: &[RecipeLine]| -> Option<f64> {
-        ls.iter().map(|l| l.unit_ex.map(|p| p * l.qty * l.chance)).sum()
-    };
+    let sum = |ls: &[RecipeLine]| -> Option<f64> { ls.iter().map(|l| l.unit_ex.map(|p| p * l.qty * l.chance)).sum() };
     let cost = sum(&inputs);
     let value = sum(&outputs);
     let profit = cost.zip(value).map(|(c, v)| v - c);
     let roi = cost.zip(profit).filter(|(c, _)| *c > 0.0).map(|(c, p)| p / c * 100.0);
-    let crafts = held_item.zip(stack).and_then(|(name, n)| {
-        r.inputs
-            .iter()
-            .find(|q| q.item.eq_ignore_ascii_case(name))
-            .map(|q| (n as f64 / q.qty).floor() as u32)
-    });
+    let crafts = held_item
+        .zip(stack)
+        .and_then(|(name, n)| r.inputs.iter().find(|q| q.item.eq_ignore_ascii_case(name)).map(|q| (n as f64 / q.qty).floor() as u32));
     RecipeResult {
         id: r.id.clone(),
         name: r.name.clone(),
@@ -180,8 +175,8 @@ fn slot_of(class: &str) -> Slot {
     } else if has(&["body armour", "helmet", "glove", "boot", "shield", "buckler", "foci", "focus"]) {
         Slot::Armour
     } else if has(&[
-        "bow", "sword", "axe", "mace", "spear", "staff", "staves", "wand", "sceptre", "flail", "claw", "dagger",
-        "talisman", "quiver", "trap",
+        "bow", "sword", "axe", "mace", "spear", "staff", "staves", "wand", "sceptre", "flail", "claw", "dagger", "talisman", "quiver",
+        "trap",
     ]) {
         Slot::Weapon
     } else {
@@ -275,11 +270,29 @@ fn gear_suggestions(item: &ParsedItem, s: &Summary, db: &PriceDb, warnings: &mut
 
     match item.rarity {
         Rarity::Normal => {
-            c.add("Transmute → Magic", "En ucuz başlangıç. Greater/Perfect versiyonlar daha yüksek minimum mod seviyesi verir.".into(), &["Orb of Transmutation"], "dusuk", 40);
+            c.add(
+                "Transmute → Magic",
+                "En ucuz başlangıç. Greater/Perfect versiyonlar daha yüksek minimum mod seviyesi verir.".into(),
+                &["Orb of Transmutation"],
+                "dusuk",
+                40,
+            );
             c.add("Alchemy → Rare (4 mod)", "Tek adımda rare. Base iyiyse hızlı test için.".into(), &["Orb of Alchemy"], "orta", 35);
-            c.add("Essence ile garantili mod", "Base'e uygun Essence, istenen modu garantiler. Essence fiyatlarını Mekanikler → Essence'tan karşılaştır.".into(), &[], "dusuk", 45);
+            c.add(
+                "Essence ile garantili mod",
+                "Base'e uygun Essence, istenen modu garantiler. Essence fiyatlarını Mekanikler → Essence'tan karşılaştır.".into(),
+                &[],
+                "dusuk",
+                45,
+            );
             if ilvl >= 81 {
-                c.add("Yüksek ilvl base", format!("Item level {ilvl}: en yüksek tier modlar açılabilir. Bu base'i ucuz orb'larla harcama."), &[], "dusuk", 50);
+                c.add(
+                    "Yüksek ilvl base",
+                    format!("Item level {ilvl}: en yüksek tier modlar açılabilir. Bu base'i ucuz orb'larla harcama."),
+                    &[],
+                    "dusuk",
+                    50,
+                );
             }
         }
         Rarity::Magic => {
@@ -287,7 +300,13 @@ fn gear_suggestions(item: &ParsedItem, s: &Summary, db: &PriceDb, warnings: &mut
                 c.add("Augmentation", "Boş affix'e bir mod ekler.".into(), &["Orb of Augmentation"], "dusuk", 50);
             }
             let score = if s.good_mods > 0 { 70 } else { 45 };
-            c.add("Regal → Rare", "Magic'i rare yapar ve bir mod ekler. İyi bir mod varsa en verimli sonraki adım.".into(), &["Regal Orb"], "orta", score);
+            c.add(
+                "Regal → Rare",
+                "Magic'i rare yapar ve bir mod ekler. İyi bir mod varsa en verimli sonraki adım.".into(),
+                &["Regal Orb"],
+                "orta",
+                score,
+            );
             if item.advanced && s.good_mods == 0 && s.explicit == 2 {
                 c.add("Harcama, yeniden başla", "İki zayıf mod var. Regal'e değmez, yeni base dene.".into(), &[], "dusuk", 30);
             }
@@ -300,51 +319,126 @@ fn gear_suggestions(item: &ParsedItem, s: &Summary, db: &PriceDb, warnings: &mut
                 c.add("Exalted Orb", format!("{open} boş slot var. Rastgele bir mod ekler."), &["Exalted Orb"], "orta", base_score);
                 if let (Some(p), Some(sf)) = (s.prefixes, s.suffixes) {
                     if p < max && sf >= max {
-                        c.add("Exalt + Sinistral Exaltation", "Suffix'ler dolu: omen ile eklenen mod kesin prefix olur.".into(), &["Exalted Orb", "Omen of Sinistral Exaltation"], "orta", base_score + 10);
+                        c.add(
+                            "Exalt + Sinistral Exaltation",
+                            "Suffix'ler dolu: omen ile eklenen mod kesin prefix olur.".into(),
+                            &["Exalted Orb", "Omen of Sinistral Exaltation"],
+                            "orta",
+                            base_score + 10,
+                        );
                     } else if sf < max && p >= max {
-                        c.add("Exalt + Dextral Exaltation", "Prefix'ler dolu: omen ile eklenen mod kesin suffix olur.".into(), &["Exalted Orb", "Omen of Dextral Exaltation"], "orta", base_score + 10);
+                        c.add(
+                            "Exalt + Dextral Exaltation",
+                            "Prefix'ler dolu: omen ile eklenen mod kesin suffix olur.".into(),
+                            &["Exalted Orb", "Omen of Dextral Exaltation"],
+                            "orta",
+                            base_score + 10,
+                        );
                     }
                 }
                 if open >= 2 && s.good_mods >= 2 {
-                    c.add("Exalt + Greater Exaltation", "İki boş slotu tek seferde doldurur.".into(), &["Exalted Orb", "Omen of Greater Exaltation"], "orta", base_score + 5);
+                    c.add(
+                        "Exalt + Greater Exaltation",
+                        "İki boş slotu tek seferde doldurur.".into(),
+                        &["Exalted Orb", "Omen of Greater Exaltation"],
+                        "orta",
+                        base_score + 5,
+                    );
                 }
                 if let Some(bone) = bone_suffix(slot) {
-                    let tier = if ilvl <= 64 { "Gnawed" } else if s.good_mods >= 2 { "Ancient" } else { "Preserved" };
+                    let tier = if ilvl <= 64 {
+                        "Gnawed"
+                    } else if s.good_mods >= 2 {
+                        "Ancient"
+                    } else {
+                        "Preserved"
+                    };
                     let name = format!("{tier} {bone}");
                     let name = if db.ex(&name).is_some() { name } else { format!("Preserved {bone}") };
-                    c.add("Desecrate (Abyss kemiği)", format!("{name}: boş slota gizli desecrated mod ekler, Well of Souls'ta açılır. Seçim: ilvl {ilvl}, {} iyi mod.", s.good_mods), &[name.as_str()], "orta", base_score - 5);
+                    c.add(
+                        "Desecrate (Abyss kemiği)",
+                        format!(
+                            "{name}: boş slota gizli desecrated mod ekler, Well of Souls'ta açılır. Seçim: ilvl {ilvl}, {} iyi mod.",
+                            s.good_mods
+                        ),
+                        &[name.as_str()],
+                        "orta",
+                        base_score - 5,
+                    );
                 }
             } else {
                 if s.good_mods >= 4 {
-                    c.add("Sat", format!("{} adet T1–T2 mod var ve slot kalmadı. Trade'de fiyat kontrol et.", s.good_mods), &[], "dusuk", 95);
+                    c.add(
+                        "Sat",
+                        format!("{} adet T1–T2 mod var ve slot kalmadı. Trade'de fiyat kontrol et.", s.good_mods),
+                        &[],
+                        "dusuk",
+                        95,
+                    );
                 }
                 if s.bad_mods >= 1 && s.good_mods >= 3 {
-                    c.add("Chaos + Omen of Whittling", "En düşük seviyeli modu siler (genelde en zayıf tier) ve yerine yenisini ekler.".into(), &["Chaos Orb", "Omen of Whittling"], "orta", 75);
+                    c.add(
+                        "Chaos + Omen of Whittling",
+                        "En düşük seviyeli modu siler (genelde en zayıf tier) ve yerine yenisini ekler.".into(),
+                        &["Chaos Orb", "Omen of Whittling"],
+                        "orta",
+                        75,
+                    );
                     if let (Some(p), Some(sf)) = (s.prefixes, s.suffixes) {
                         let ex: Vec<_> = item.explicit_mods().collect();
                         let bad_p = ex.iter().filter(|m| m.affix == Some(Affix::Prefix) && m.tier.is_some_and(|t| t >= 5)).count();
                         let bad_s = ex.iter().filter(|m| m.affix == Some(Affix::Suffix) && m.tier.is_some_and(|t| t >= 5)).count();
                         if bad_p > 0 && p > 0 {
-                            c.add("Annul + Sinistral Annulment", format!("Sadece prefix siler. Kötü prefix silinme şansı: {bad_p}/{p}."), &["Orb of Annulment", "Omen of Sinistral Annulment"], "yuksek", 60 + 20 * bad_p as i32 / p as i32);
+                            c.add(
+                                "Annul + Sinistral Annulment",
+                                format!("Sadece prefix siler. Kötü prefix silinme şansı: {bad_p}/{p}."),
+                                &["Orb of Annulment", "Omen of Sinistral Annulment"],
+                                "yuksek",
+                                60 + 20 * bad_p as i32 / p as i32,
+                            );
                         }
                         if bad_s > 0 && sf > 0 {
-                            c.add("Annul + Dextral Annulment", format!("Sadece suffix siler. Kötü suffix silinme şansı: {bad_s}/{sf}."), &["Orb of Annulment", "Omen of Dextral Annulment"], "yuksek", 60 + 20 * bad_s as i32 / sf as i32);
+                            c.add(
+                                "Annul + Dextral Annulment",
+                                format!("Sadece suffix siler. Kötü suffix silinme şansı: {bad_s}/{sf}."),
+                                &["Orb of Annulment", "Omen of Dextral Annulment"],
+                                "yuksek",
+                                60 + 20 * bad_s as i32 / sf as i32,
+                            );
                         }
                     }
                 }
                 if s.good_mods >= 3 {
-                    c.add("Vaal Orb (kumar)", "Sonucu geri alınamaz. Yalnızca satış değerini kaybetmeyi göze alıyorsan.".into(), &["Vaal Orb"], "yuksek", 20);
+                    c.add(
+                        "Vaal Orb (kumar)",
+                        "Sonucu geri alınamaz. Yalnızca satış değerini kaybetmeyi göze alıyorsan.".into(),
+                        &["Vaal Orb"],
+                        "yuksek",
+                        20,
+                    );
                 }
             }
             if s.good_mods == 1 && s.explicit >= 4 {
-                c.add("Fracturing Orb", format!("Rastgele bir modu kalıcı yapar. İyi modun seçilme şansı 1/{}.", s.explicit), &["Fracturing Orb"], "yuksek", 35);
+                c.add(
+                    "Fracturing Orb",
+                    format!("Rastgele bir modu kalıcı yapar. İyi modun seçilme şansı 1/{}.", s.explicit),
+                    &["Fracturing Orb"],
+                    "yuksek",
+                    35,
+                );
             }
             if item.advanced && s.good_mods == 0 && s.explicit >= 4 {
                 c.add("Vendor / disenchant", "T1–T2 mod yok. Craft maliyetine değmez.".into(), &[], "dusuk", 80);
             }
         }
         Rarity::Unique => {
-            c.add("Fiyat kontrol", "Unique fiyatları trade sitesinden kontrol edilmeli (bu sürümde unique fiyat verisi yok).".into(), &[], "dusuk", 60);
+            c.add(
+                "Fiyat kontrol",
+                "Unique fiyatları trade sitesinden kontrol edilmeli (bu sürümde unique fiyat verisi yok).".into(),
+                &[],
+                "dusuk",
+                60,
+            );
             c.add("Vaal Orb (kumar)", "Corrupt sonucu rastgele. Yalnızca ucuz kopyalarda dene.".into(), &["Vaal Orb"], "yuksek", 20);
         }
         _ => {}
@@ -409,13 +503,8 @@ pub fn analyze(item: ParsedItem, db: &PriceDb, recipes: &[Recipe], mechanics: &[
         Vec::new()
     };
 
-    let trade_url = ex.trade.and_then(|(ts, league)| {
-        if item.is_gear() {
-            crate::trade::search_url(&item, craft.as_ref(), league, ts)
-        } else {
-            None
-        }
-    });
+    let trade_url =
+        ex.trade.and_then(|(ts, league)| if item.is_gear() { crate::trade::search_url(&item, craft.as_ref(), league, ts) } else { None });
     Analysis { item, price, mechanic, summary, suggestions, recipes, warnings, craft, trade_url }
 }
 

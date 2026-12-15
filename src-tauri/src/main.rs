@@ -1,25 +1,22 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod advisor;
-mod craft;
-mod data;
-mod moddb;
-mod parser;
-mod prices;
+mod applog;
+mod selftest;
 mod settings;
-mod trade;
+mod updater;
 
+use poe_core::{advisor, craft, data, moddb, parser, prices, trade};
 use serde::Serialize;
 use settings::Settings;
-use std::io::Write as _;
 use std::path::PathBuf;
 use std::sync::RwLock;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_global_shortcut::{GlobalShortcutExt, Shortcut, ShortcutState};
 
-/// Fiyat yenileme araligi.
+/// How often prices are refreshed from poe.ninja.
 const REFRESH_EVERY: Duration = Duration::from_secs(15 * 60);
+pub const REPO: &str = "https://github.com/bulutcan99/POECompanion";
 
 struct AppState {
     prices: RwLock<prices::PriceDb>,
@@ -33,21 +30,10 @@ struct AppState {
     knowledge: craft::Knowledge,
     trade: trade::TradeStats,
     settings: RwLock<Settings>,
-    /// Kayitli kisayollar: (item, mekanik)
+    /// Registered shortcuts: (item, mechanics)
     hotkeys: RwLock<Option<(Shortcut, Shortcut)>>,
-    /// Son analiz edilen item metni (hedef degistirilince yeniden analiz icin).
+    /// Last analysed item text, so a new target can re-run the analysis.
     last_text: RwLock<Option<String>>,
-    log_path: Option<PathBuf>,
-}
-
-impl AppState {
-    fn log(&self, msg: &str) {
-        let Some(p) = &self.log_path else { return };
-        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) {
-            let ts = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-            let _ = writeln!(f, "{ts} {msg}");
-        }
-    }
 }
 
 #[derive(Clone, Serialize)]
@@ -68,9 +54,7 @@ fn analyze_str(text: &str, archetype: Option<&str>, state: &AppState) -> Result<
 }
 
 fn read_clipboard() -> Result<String, String> {
-    arboard::Clipboard::new()
-        .and_then(|mut c| c.get_text())
-        .map_err(|e| format!("Pano okunamadı: {e}"))
+    arboard::Clipboard::new().and_then(|mut c| c.get_text()).map_err(|e| format!("Pano okunamadı / clipboard unreadable: {e}"))
 }
 
 fn status(state: &AppState) -> prices::PriceStatus {
@@ -88,7 +72,7 @@ fn analyze_clipboard(state: State<'_, AppState>) -> Result<advisor::Analysis, St
     analyze_str(&read_clipboard()?, None, &state)
 }
 
-/// Son item'i baska bir hedefle (archetype) yeniden analiz eder.
+/// Re-analyses the last item against another target (archetype).
 #[tauri::command]
 fn reanalyze(archetype: Option<String>, state: State<'_, AppState>) -> Result<advisor::Analysis, String> {
     let text = state.last_text.read().unwrap().clone().ok_or("Önce bir item analiz edin.")?;
@@ -114,9 +98,7 @@ struct ClassEntry {
     archetypes: Vec<craft::ArchetypeRef>,
 }
 
-/// Craft planlayicisi icin: hedefi olan siniflar, base'leri ve hedefleri.
-#[tauri::command]
-fn craft_classes(state: State<'_, AppState>) -> Vec<ClassEntry> {
+fn class_entries(state: &AppState) -> Vec<ClassEntry> {
     let lang = state.settings.read().unwrap().lang;
     state
         .moddb
@@ -132,6 +114,12 @@ fn craft_classes(state: State<'_, AppState>) -> Vec<ClassEntry> {
             (!archetypes.is_empty()).then_some(ClassEntry { class, bases, archetypes })
         })
         .collect()
+}
+
+/// For the craft planner: classes that have a target, with their bases and targets.
+#[tauri::command]
+fn craft_classes(state: State<'_, AppState>) -> Vec<ClassEntry> {
+    class_entries(&state)
 }
 
 #[tauri::command]
@@ -151,11 +139,43 @@ fn price_status(state: State<'_, AppState>) -> prices::PriceStatus {
 fn data_info(state: State<'_, AppState>) -> serde_json::Value {
     serde_json::json!({
         "data_dir": state.data_dir.as_ref().map(|p| p.display().to_string()),
-        "log_path": state.log_path.as_ref().map(|p| p.display().to_string()),
+        "log_path": applog::path().map(|p| p.display().to_string()),
         "warnings": state.data_warnings,
         "bases": state.moddb.base_count(),
         "version": env!("CARGO_PKG_VERSION"),
+        "repo": REPO,
     })
+}
+
+/// Text for bug reports: versions, Windows, data counts and the last log lines. No paths with the user name.
+#[tauri::command]
+fn diagnostics(state: State<'_, AppState>) -> String {
+    let st = status(&state);
+    let s = state.settings.read().unwrap().clone();
+    let mut out = vec![
+        format!("PoE Companion {}", env!("CARGO_PKG_VERSION")),
+        format!("OS: {} {}", std::env::consts::OS, std::env::consts::ARCH),
+        format!("Language: {:?}, league setting: {:?}", s.lang, s.league),
+        format!("Prices: league={} entries={} error={:?}", st.league, st.count, st.error),
+        format!("Mod DB bases: {}", state.moddb.base_count()),
+        format!("Data warnings: {}", state.data_warnings.len()),
+        String::new(),
+        "Last log lines:".into(),
+    ];
+    out.extend(applog::tail(40));
+    let text = out.join("\n");
+    // hide the Windows user name if a path slipped into a log line
+    match std::env::var("USERNAME") {
+        Ok(u) if !u.is_empty() => text.replace(&u, "<user>"),
+        _ => text,
+    }
+}
+
+#[tauri::command]
+fn open_log_dir(app: AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let dir = applog::path().and_then(|p| p.parent().map(|d| d.to_path_buf())).ok_or("Log klasörü yok.")?;
+    app.opener().open_path(dir.display().to_string(), None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -165,7 +185,7 @@ fn get_settings(state: State<'_, AppState>) -> Settings {
 
 #[tauri::command]
 async fn save_settings(new: Settings, app: AppHandle) -> Result<Settings, String> {
-    // Kisayollari once dogrula; hata varsa hicbir sey degismez.
+    // Validate the shortcuts first; on an error nothing changes.
     let item = settings::parse_hotkey(&new.hotkey_item)?;
     let mech = settings::parse_hotkey(&new.hotkey_mechanics)?;
     if item == mech {
@@ -181,11 +201,53 @@ async fn save_settings(new: Settings, app: AppHandle) -> Result<Settings, String
         settings::save(d, &new)?;
     }
     *state.settings.write().unwrap() = new.clone();
-    state.log("ayarlar kaydedildi");
+    applog::info("settings saved");
     if old.league != new.league {
         do_refresh(&app).await;
     }
     Ok(new)
+}
+
+/// The "What's new" card: returns this version's changelog section once after an install or update.
+#[tauri::command]
+fn whats_new(state: State<'_, AppState>) -> Option<String> {
+    let ver = env!("CARGO_PKG_VERSION");
+    let mut s = state.settings.write().unwrap();
+    if s.last_seen_version == ver {
+        return None;
+    }
+    let first_run = s.last_seen_version.is_empty();
+    s.last_seen_version = ver.to_string();
+    if let Some(d) = &state.data_dir {
+        let _ = settings::save(d, &s);
+    }
+    // a fresh install sees the onboarding card instead
+    (!first_run).then(|| changelog_section(ver)).flatten()
+}
+
+const CHANGELOG: &str = include_str!("../../CHANGELOG.md");
+
+fn changelog_section(ver: &str) -> Option<String> {
+    let head = format!("## {ver}");
+    let mut lines = CHANGELOG.lines().skip_while(|l| !(l.starts_with(&head) && l[head.len()..].chars().next().is_none_or(|c| c == ' ')));
+    lines.next()?;
+    let body: Vec<&str> = lines.take_while(|l| !l.starts_with("## ")).collect();
+    Some(body.join("\n").trim().to_string()).filter(|s| !s.is_empty())
+}
+
+#[tauri::command]
+fn update_status(app: AppHandle) -> updater::UpdateStatus {
+    updater::status(&app)
+}
+
+#[tauri::command]
+async fn check_update(app: AppHandle) -> updater::UpdateStatus {
+    updater::check(&app).await
+}
+
+#[tauri::command]
+async fn install_update(app: AppHandle) -> Result<(), String> {
+    updater::install(&app).await
 }
 
 #[tauri::command]
@@ -198,10 +260,15 @@ async fn refresh_prices(app: AppHandle) -> prices::PriceStatus {
     do_refresh(&app).await
 }
 
-/// Yalnizca resmi trade sitesi ve poe.ninja linklerini tarayicida acar.
+/// Opens only the official trade site, poe.ninja, the wiki and this project's GitHub pages in the browser.
 #[tauri::command]
 fn open_link(url: String, app: AppHandle) -> Result<(), String> {
-    let allowed = ["https://www.pathofexile.com/trade2/", "https://poe.ninja/", "https://www.poe2wiki.net/", "https://github.com/"];
+    let allowed = [
+        "https://www.pathofexile.com/trade2/",
+        "https://poe.ninja/",
+        "https://www.poe2wiki.net/",
+        "https://github.com/bulutcan99/POECompanion",
+    ];
     if !allowed.iter().any(|p| url.starts_with(p)) {
         return Err("Bu adres açılamaz.".into());
     }
@@ -233,12 +300,12 @@ async fn do_refresh(app: &AppHandle) -> prices::PriceStatus {
             if let Some(p) = cache_path(app) {
                 let _ = prices::save_cache(&p, &db);
             }
-            state.log(&format!("fiyatlar guncellendi: {} ({} kalem)", db.league, db.entries.len()));
+            applog::info(&format!("prices updated: {} ({} entries)", db.league, db.entries.len()));
             *state.prices.write().unwrap() = db;
             *state.last_error.write().unwrap() = None;
         }
         Err(e) => {
-            state.log(&format!("fiyat hatasi: {e}"));
+            applog::warn(&format!("price refresh failed: {e}"));
             *state.last_error.write().unwrap() = Some(e);
         }
     }
@@ -255,7 +322,7 @@ fn show_main(app: &AppHandle) {
     }
 }
 
-/// Item kisayolu: oyunda Ctrl+C ile kopyalanan item'i panodan BIR KEZ okuyup analiz eder.
+/// Item shortcut: reads the item copied in game (Ctrl+C) from the clipboard ONCE and analyses it.
 fn on_item_hotkey(app: &AppHandle) {
     let state = app.state::<AppState>();
     let ev = match read_clipboard().and_then(|t| analyze_str(&t, None, &state)) {
@@ -281,7 +348,7 @@ fn register_hotkeys(app: &AppHandle, item: Shortcut, mech: Shortcut) -> Result<(
         }
     }
     if !errors.is_empty() {
-        // Eski kisayollari geri yukle
+        // put the old shortcuts back
         let _ = gs.unregister(item);
         let _ = gs.unregister(mech);
         if let Some((a, b)) = prev {
@@ -295,8 +362,13 @@ fn register_hotkeys(app: &AppHandle, item: Shortcut, mech: Shortcut) -> Result<(
 }
 
 fn main() {
+    let selftest = std::env::var("PC_SELFTEST").ok();
     tauri::Builder::default()
+        // a second start brings the open window forward instead of opening another copy
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, shortcut, event| {
@@ -314,21 +386,17 @@ fn main() {
                 })
                 .build(),
         )
-        .setup(|app| {
-            // Kullanici veri klasoru: recipes.json / mechanics.json koyarak varsayilanlari ezebilir.
-            let data_dir = app.path().app_config_dir().ok();
+        .setup(move |app| {
+            // User data folder: recipes.json / mechanics.json placed here override the built-in ones.
+            let data_dir = match std::env::var("PC_USERDATA") {
+                Ok(d) => Some(PathBuf::from(d)),
+                Err(_) => app.path().app_config_dir().ok(),
+            };
             if let Some(d) = &data_dir {
                 let _ = std::fs::create_dir_all(d);
             }
-            let log_path = app.path().app_log_dir().ok().and_then(|d| {
-                std::fs::create_dir_all(&d).ok()?;
-                let p = d.join("exile-rehber.log");
-                // Buyuyen log'u sinirla
-                if std::fs::metadata(&p).map(|m| m.len() > 1_000_000).unwrap_or(false) {
-                    let _ = std::fs::remove_file(&p);
-                }
-                Some(p)
-            });
+            applog::init(app.path().app_log_dir().ok());
+            applog::info(&format!("started v{}", env!("CARGO_PKG_VERSION")));
             let (recipes, w1) = data::load_recipes(data_dir.as_deref());
             let (mechanics, w2) = data::load_mechanics(data_dir.as_deref());
             let (families, w3) = data::load_families(data_dir.as_deref());
@@ -341,13 +409,17 @@ fn main() {
                 let _ = w.set_always_on_top(settings.always_on_top);
             }
             let (hk_item, hk_mech) = (settings.hotkey_item.clone(), settings.hotkey_mechanics.clone());
+            let warnings: Vec<String> = [w1, w2, w3].into_iter().flatten().collect();
+            for w in &warnings {
+                applog::warn(w);
+            }
             app.manage(AppState {
                 prices: RwLock::new(cached),
                 last_error: RwLock::new(None),
                 recipes,
                 families,
                 mechanics,
-                data_warnings: [w1, w2, w3].into_iter().flatten().collect(),
+                data_warnings: warnings,
                 data_dir,
                 moddb,
                 knowledge,
@@ -355,21 +427,23 @@ fn main() {
                 settings: RwLock::new(settings),
                 hotkeys: RwLock::new(None),
                 last_text: RwLock::new(None),
-                log_path,
             });
-            let state = app.state::<AppState>();
-            state.log(&format!("basladi v{}", env!("CARGO_PKG_VERSION")));
+            updater::init(app.handle());
 
-            // Kayitli kisayollar gecersizse varsayilana don.
+            if let Some(out) = &selftest {
+                selftest::run(app.handle().clone(), PathBuf::from(out));
+                return Ok(());
+            }
+
+            // Fall back to the defaults when the saved shortcuts can't be registered.
             let handle = app.handle().clone();
             let parsed = settings::parse_hotkey(&hk_item).and_then(|a| settings::parse_hotkey(&hk_mech).map(|b| (a, b)));
-            let res = parsed.and_then(|(a, b)| register_hotkeys(&handle, a, b));
-            if let Err(e) = res {
-                state.log(&format!("kisayol hatasi: {e}"));
+            if let Err(e) = parsed.and_then(|(a, b)| register_hotkeys(&handle, a, b)) {
+                applog::warn(&format!("shortcut error: {e}"));
                 let d = Settings::default();
                 if let (Ok(a), Ok(b)) = (settings::parse_hotkey(&d.hotkey_item), settings::parse_hotkey(&d.hotkey_mechanics)) {
                     if let Err(e2) = register_hotkeys(&handle, a, b) {
-                        state.log(&format!("varsayilan kisayol da kaydedilemedi: {e2}"));
+                        applog::error(&format!("default shortcuts failed too: {e2}"));
                     }
                 }
             }
@@ -392,13 +466,30 @@ fn main() {
             plan_base,
             price_status,
             data_info,
+            diagnostics,
+            open_log_dir,
             get_settings,
             save_settings,
+            whats_new,
+            update_status,
+            check_update,
+            install_update,
             list_leagues,
             refresh_prices,
             open_link,
             hide_window
         ])
         .run(tauri::generate_context!())
-        .expect("uygulama başlatılamadı");
+        .expect("failed to start PoE Companion");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn changelog_has_this_version() {
+        let s = changelog_section(env!("CARGO_PKG_VERSION")).expect("CHANGELOG.md needs a section for this version");
+        assert!(s.len() > 20);
+    }
 }

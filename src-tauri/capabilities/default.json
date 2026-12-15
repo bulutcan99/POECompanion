@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Ana pencere izinleri",
+  "description": "Main window: core events and app commands only; links go through the open_link command's allowlist.",
   "windows": ["main"],
   "permissions": ["core:default"]
 }

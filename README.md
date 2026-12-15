@@ -1,108 +1,63 @@
-# Exile Rehber
+# PoE Companion
 
-**Path of Exile 2 (1.0) için craft danışmanı ve fiyat overlay'i.** Item'ı kopyala, kısayola bas. Exile Rehber şunları söyler: item satılır mı, craft'a değer mi, sıradaki en mantıklı adım ne, kaça mal olur, tutma şansı ne.
+[![CI](https://github.com/bulutcan99/POECompanion/actions/workflows/ci.yml/badge.svg)](https://github.com/bulutcan99/POECompanion/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/bulutcan99/POECompanion?include_prereleases)](https://github.com/bulutcan99/POECompanion/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%2F11-lightgrey)
 
-[English below](#english)
+A free, open-source (MIT) **crafting advisor and price overlay for Path of Exile 2**. Copy an item in game, press a shortcut, and it tells you whether to sell it or craft it, what the best next step is, what that step costs and how likely it is to hit.
 
-## Neden
+<p>
+  <img src="docs/images/item-analysis.jpg" alt="Item analysis: verdict, mod tiers and rolls, next craft steps with odds" height="420">
+  <img src="docs/images/craft-planner.jpg" alt="Craft planner: slot, goal, base and item level with step-by-step routes" height="420">
+</p>
 
-Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Ama yeni oyuncunun asıl sorusu şudur: "Elimdeki bu item ile **şimdi ne yapmalıyım**?" Exile Rehber bu soruyu item'a özel cevaplar:
+**English and Turkish** are built in: **Settings → Language**. [Türkçe README](README.tr.md)
 
-- **Tek satırlık karar:** SAT / CRAFT / DENE / VENDOR
-- **Mod tablosu:** her modun tier'ı (T2/8), değer aralığındaki yeri (%), hedefe uyup uymadığı. Basit `Ctrl+C` kopyasında da çalışır.
-- **Sıradaki adımlar:** maliyete ve olasılığa göre sıralı. Omen'li Exalt, Abyss kemiği (Desecrate), Perfect Essence + Crystallisation, Whittling (silinecek modu kesin hesaplar), taraf omen'li Annul, Reforging, Fracturing. Her adımda canlı fiyat ve "isabet başına beklenen maliyet" yazar.
-- **Craft rotaları:** her slot için topluluk rehberlerinden derlenmiş ucuz → pahalı rotalar. Item'ın şu an hangi adımda olduğunu işaretler.
-- **Craft planlayıcı:** slot, base ve ilvl seç. O ilvl'da hangi modların hangi tier'a kadar gelebildiğini ve rotaları gör.
-- **Trade'de ara:** item'ın iyi modlarıyla filtrelenmiş resmi trade aramasını tarayıcında açar.
-- **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
-- Türkçe ve İngilizce arayüz, değiştirilebilir kısayollar, lig seçimi.
+## Why
+Price-check overlays show what an item is worth and list its mods. A new player's real question is different: *"What should I do with this item **now**?"* PoE Companion answers that for the item in your hand:
 
-## Kullanım
+| | |
+|---|---|
+| **One-line verdict** | SELL / CRAFT / TRY / VENDOR, with the reason. |
+| **Mod table** | Each mod's tier (T2/8), where its roll sits in the range, and whether it fits your goal. Works with a plain `Ctrl+C` copy. |
+| **Next steps** | Ranked by cost and odds: omen exalts, Abyss bones (desecrate), perfect essences, Whittling (it works out which mod goes), side-omen annuls, Reforging, Fracturing. Each step shows live prices and the expected cost per hit. |
+| **Craft routes** | Cheap-to-expensive routes per slot from community guides, each with its source, and the step your item is on. |
+| **Craft planner** | Pick a slot, goal, base and item level: see which mods can roll and up to which tier. |
+| **Trade search** | Opens the official trade site with your item's good mods filled in. |
+| **Mechanics and profits** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
 
-1. Oyunu **Windowed Fullscreen** modunda aç; istemci dili İngilizce olmalı.
-2. Item'ın üzerine gel, `Ctrl+C` bas. `Ctrl+Alt+C` prefix/suffix bilgisini de kopyalar, sonuç daha kesin olur.
-3. `Ctrl+Shift+D` bas. Mekanikler sekmesi için `Ctrl+Shift+A`. İkisi de Ayarlar'dan değiştirilebilir.
+## Get it
+1. Download `PoECompanion-Setup-<version>.exe` from [Releases](https://github.com/bulutcan99/POECompanion/releases).
+2. Run it. It installs for your Windows user, no admin rights needed. The installer isn't code-signed yet, so Windows SmartScreen may warn you: **More info → Run anyway**. Each release lists the installer's SHA-256 if you want to check the download.
+3. Play in **Windowed Fullscreen** with the game client in English. Hover an item, press `Ctrl+C` (`Ctrl+Alt+C` also copies prefix/suffix info), then `Ctrl+Shift+D`.
 
-## Güvenilirlik ve sınırlar
+Updates are one click: the app checks GitHub Releases, tells you when a new version is out, and when you click **Update** it downloads it, checks its signature, installs it and reopens.
 
-- Mod verisi [RePoE](https://github.com/repoe-fork/poe2) (oyun dosyalarından çıkarılmış), fiyatlar [poe.ninja](https://poe.ninja/poe2) kaynaklıdır.
-- **Olasılıklar ağırlıksızdır.** RePoE 1.0 verisinde gerçek spawn ağırlıkları yok. "3/12" şu demektir: gelebilecek 12 mod ailesinden 3'ü hedefinize uyuyor. Oyunda yaygın modlar daha sık gelir, nadir olanlar daha seyrek.
-- Rotalar ve bazı essence değerleri topluluk kaynaklıdır. Arayüzde `topluluk`, `kurallardan türetildi` veya `doğrulanmadı` diye etiketlenir.
-- Lig mekanikleri (Reforging, Bloodvial) Ayarlar'dan kapatılabilir.
-
-## Gizlilik ve GGG kuralları
-
-- Telemetri yok. Uygulama yalnızca poe.ninja'ya (fiyat) bağlanır.
-- Pano **yalnızca kısayola bastığında, bir kez** okunur. Oyuna tuş göndermez, belleği ya da oyun dosyalarını okumaz.
-- Trade API'sine istek atmaz; trade linki senin tarayıcında açılır.
-
-> This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
-
-## Geliştirme
-
-Gereken: Rust (MSVC araç zinciri) ve WebView2 (Windows 11'de kurulu gelir).
-
-```powershell
-cd src-tauri
-cargo run           # geliştirme
-cargo test          # testler
-cargo install tauri-cli --version "^2"
-cargo tauri build   # NSIS kurulum dosyası
-```
-
-> **LNK1104 / uzun yol hatası:** Proje yolu uzunsa linker başarısız olur. Projeyi kısa bir yola taşıyın ya da `$env:CARGO_TARGET_DIR = "C:\t\exile"` ayarlayın.
-
-Arayüzü Tauri derlemeden denemek için [tools/ui-preview](tools/ui-preview/README.md) bölümüne bakın.
-
-### Veriyi güncellemek
-
-| Dosya | İçerik | Nasıl güncellenir |
-|---|---|---|
-| `data/moddb.json` | Base'ler, modlar, tier'lar (RePoE) | `tools/update-moddb.ps1 -Commit <sha> -Version <x.y.z>` |
-| `data/trade_stats.json` | Trade stat id'leri | aynı betik |
-| `data/archetypes.json` | Slot başına hedefler (hangi mod aileleri değerli) | elle |
-| `data/essences.json` | Essence → mod eşlemesi | elle |
-| `data/routes.json` | Craft rotaları | elle; `source` alanına kaynak yazın |
-| `data/recipes.json`, `recipe_families.json` | Currency dönüşümleri | elle |
-| `data/mechanics.json` | Mekanik ödül tier'ları | elle |
-
-`cargo test`, archetype ve essence dosyalarındaki tüm aile adlarının `moddb.json` içinde gerçekten bulunduğunu doğrular. `recipes.json`, `recipe_families.json` ve `mechanics.json` derlemeden de değiştirilebilir: aynı adlı dosyayı `%APPDATA%\dev.exilerehber.app\` klasörüne koyun.
-
-### Yapı
-
-```
-src-tauri/src/parser.rs    Ctrl+C / Ctrl+Alt+C metin çözücü
-src-tauri/src/moddb.rs     mod veritabanı: base bulma, mod → tier tanıma, açık aileler
-src-tauri/src/craft.rs     craft motoru: karar, sıradaki adımlar, olasılık, rotalar, planlayıcı
-src-tauri/src/trade.rs     trade arama linki
-src-tauri/src/prices.rs    poe.ninja + önbellek
-src-tauri/src/advisor.rs   analiz birleştirici, dönüşüm kârı
-src-tauri/src/settings.rs  ayarlar, kısayol çözümü
-src-tauri/src/main.rs      Tauri komutları, global kısayollar, log
-ui/                        arayüz (HTML/CSS/JS, i18n.js)
-tools/                     veri üretici ve arayüz önizlemesi
-```
-
-Log dosyası ve veri klasörünün yolu Ayarlar → Hakkında bölümünde yazar.
-
-## Lisans
-
-[MIT](LICENSE). Path of Exile, Grinding Gear Games'in ticari markasıdır.
-
----
-
-## English
-
-**A crafting advisor and price overlay for Path of Exile 2 (1.0).** Copy an item and press the hotkey. Exile Rehber tells you whether to sell it or craft it, what the best next step is, what that step costs and how likely it is to hit.
-
-- **One-line verdict:** SELL / CRAFT / TRY / VENDOR.
-- **Mod table:** each mod's tier, its roll within the range, and whether it fits your goal. Works with a plain `Ctrl+C` copy.
-- **Next steps:** ranked by cost and odds. Each step shows live prices and the expected cost per hit.
-- **Craft routes:** cheap-to-expensive routes per slot, with the item's current step marked.
-- **Planner:** pick a slot, base and item level to see which mods can roll and at which tiers.
-- **Trade search:** opens a filtered official trade search in your browser.
-- Turkish and English UI, rebindable hotkeys, league selection.
-
-Odds are **unweighted**, because RePoE's 1.0 export has no real spawn weights. "3/12" means 3 of the 12 mod families that can roll fit your goal. There is no telemetry. The clipboard is read once per hotkey press. The app never sends keys to the game and never reads game memory or game files.
+## Safe by design
+- It follows [GGG's third-party tool policy](https://www.pathofexile.com/developer/docs#policy): it never reads game memory or game files and never sends keys or mouse input to the game. One shortcut press reads the clipboard once; that's all.
+- It goes online only for prices from [poe.ninja](https://poe.ninja/poe2) and update checks on GitHub Releases. No telemetry, no account.
+- It never calls the trade API; trade searches open in your own browser.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+More: [Privacy and safety](docs/privacy-and-safety.md).
+
+## Honest limits
+- **Odds are unweighted.** RePoE's 1.0 export has no real spawn weights, so "3/12" means 3 of the 12 mod families that can roll fit your goal. Common mods roll more often in game, rare ones less.
+- Routes and some essence values come from community guides and are labelled `community`, `derived from rules` or `unverified` in the app.
+- League mechanics (Reforging, Bloodvial) can be turned off in Settings.
+
+## Documentation
+- [Getting started](docs/getting-started.md): install, shortcuts, settings, updates
+- [Craft advisor](docs/craft-advisor.md): how verdicts, steps, odds and routes are worked out
+- [Privacy and safety](docs/privacy-and-safety.md)
+- [FAQ and troubleshooting](docs/faq.md)
+- [Development](docs/development.md): building, testing, data updates, releasing
+- [Architecture](docs/architecture.md)
+
+## Contributing
+Bug reports, craft data fixes, translations and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). In the app, **Settings → About → Report a bug** opens an issue. Security issues: [SECURITY.md](SECURITY.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+
+## License and credits
+MIT. Mod data from [RePoE](https://github.com/repoe-fork/poe2), prices from [poe.ninja](https://poe.ninja/poe2), craft knowledge from [poe2wiki.net](https://www.poe2wiki.net) and community guides (each route names its source). Built with [Tauri](https://tauri.app). Details: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Path of Exile is a trademark of Grinding Gear Games.

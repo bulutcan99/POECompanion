@@ -1,6 +1,6 @@
 //! Kullanici ayarlari: uygulama yapilandirma klasorunde `settings.json`.
 
-use crate::craft::Lang;
+use poe_core::craft::Lang;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
@@ -18,18 +18,29 @@ pub struct Settings {
     pub hotkey_mechanics: String,
     pub always_on_top: bool,
     pub onboarded: bool,
+    /// The version whose "What's new" card was shown; empty on a fresh install.
+    pub last_seen_version: String,
+}
+
+/// Turkish when Windows is set to Turkish, English otherwise.
+pub fn system_lang() -> Lang {
+    match sys_locale::get_locale() {
+        Some(l) if l.to_lowercase().starts_with("tr") => Lang::Tr,
+        _ => Lang::En,
+    }
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            lang: Lang::Tr,
+            lang: system_lang(),
             league: String::new(),
             league_mechanics: true,
             hotkey_item: "Ctrl+Shift+D".into(),
             hotkey_mechanics: "Ctrl+Shift+A".into(),
             always_on_top: true,
             onboarded: false,
+            last_seen_version: String::new(),
         }
     }
 }
@@ -39,10 +50,7 @@ pub fn path(dir: &Path) -> PathBuf {
 }
 
 pub fn load(dir: Option<&Path>) -> Settings {
-    dir.map(path)
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .and_then(|s| serde_json::from_str(&s).ok())
-        .unwrap_or_default()
+    dir.map(path).and_then(|p| std::fs::read_to_string(p).ok()).and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default()
 }
 
 pub fn save(dir: &Path, s: &Settings) -> Result<(), String> {

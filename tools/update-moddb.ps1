@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $work = Join-Path ([IO.Path]::GetTempPath()) "repoe-$Commit"
 New-Item -ItemType Directory -Force $work | Out-Null
-$ua = 'exile-rehber-moddb-gen (+https://github.com/)'
+$ua = 'poe-companion-moddb-gen (+https://github.com/)'
 
 foreach ($f in 'mods.min.json', 'mods_by_base.min.json', 'base_items.min.json') {
     $dest = Join-Path $work $f

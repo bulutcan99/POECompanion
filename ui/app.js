@@ -145,7 +145,7 @@ function renderSteps(steps) {
   return steps
     .map((s, i) => {
       const odds = s.odds
-        ? `<span class="odds"><strong>${pct(s.odds.p)}</strong> <span class="muted">(${s.odds.hit}/${s.odds.of})</span></span>`
+        ? `<span class="odds" title="${esc(s.odds.weighted ? T("oddsWeightedTip") : T("oddsEqualTip"))}"><strong>${pct(s.odds.p)}</strong> <span class="muted">${s.odds.weighted ? T("oddsWeighted") : `(${s.odds.hit}/${s.odds.of})`}</span></span>`
         : "";
       const cost = s.uses.length
         ? `<div class="meta">${s.uses.map(esc).join(" + ")} · ${s.cost_ex == null ? T("missingPrice") : `<strong>${fmtEx(s.cost_ex)}</strong> ${T("perTry")}`}${s.expected_ex != null && s.odds && s.odds.p < 1 ? ` · ≈ ${fmtEx(s.expected_ex)} ${T("expected")}` : ""}</div>`

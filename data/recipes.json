@@ -7,7 +7,7 @@
     "how": "300 splinter → Revelatory Wombgift; Wombgift'i Genesis Tree'de doğur → Breachstone.",
     "note": "Genesis Tree'deki doğurma maliyeti (varsa) hesaba katılmadı.",
     "verified": true,
-    "source": "https://www.poe2wiki.net/wiki/Revelatory_Wombgift"
+    "source": "https://poe2db.tw/us/Breach_Splinter"
   },
   {
     "id": "simulacrum",
@@ -16,7 +16,7 @@
     "outputs": [{ "item": "Simulacrum", "qty": 1 }],
     "how": "300 splinter'ı birleştir.",
     "verified": true,
-    "source": "https://www.poe2wiki.net/wiki/Simulacrum_Splinter"
+    "source": "https://poe2db.tw/us/Simulacrum_Splinter"
   },
   {
     "id": "artificer-shard",
@@ -25,7 +25,7 @@
     "outputs": [{ "item": "Artificer's Orb", "qty": 1 }],
     "how": "10 shard'lık yığın otomatik orb olur.",
     "verified": true,
-    "source": "https://www.poe2wiki.net/wiki/Artificer%27s_Shard"
+    "source": "https://poe2db.tw/us/Artificers_Shard"
   },
   {
     "id": "regal-shard",
@@ -34,7 +34,7 @@
     "outputs": [{ "item": "Regal Orb", "qty": 1 }],
     "how": "10 shard'lık yığın otomatik orb olur.",
     "verified": true,
-    "source": "https://www.poe2wiki.net/wiki/Regal_Shard"
+    "source": "https://poe2db.tw/us/Regal_Shard"
   },
   {
     "id": "chance-shard",
@@ -43,6 +43,15 @@
     "outputs": [{ "item": "Orb of Chance", "qty": 1 }],
     "how": "10 shard'lık yığın otomatik orb olur.",
     "verified": true,
-    "source": "https://www.poe2wiki.net/wiki/Chance_Shard"
+    "source": "https://poe2db.tw/us/Chance_Shard"
+  },
+  {
+    "id": "transmutation-shard",
+    "name": "Transmutation Shard → Orb of Transmutation",
+    "inputs": [{ "item": "Transmutation Shard", "qty": 10 }],
+    "outputs": [{ "item": "Orb of Transmutation", "qty": 1 }],
+    "how": "10 shard'lık yığın otomatik orb olur.",
+    "verified": true,
+    "source": "https://poe2db.tw/us/Transmutation_Shard"
   }
 ]

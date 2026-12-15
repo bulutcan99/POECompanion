@@ -11,7 +11,7 @@
       "income": {"tr": "Kaynaktaki tek bir oyuncu testi: 200 gold'a satılan bir body armour, Orb of Alchemy atıldıktan sonra ~1.400 gold'a satıldı. Saatlik rakam yok.", "en": "One player test from the source: a body armour that vendored for ~200 gold sold for ~1,400 gold after an Orb of Alchemy. No per-hour figure."},
       "requires": [
         {"tr": "Campaign'de ilerleyen herhangi bir karakter", "en": "Any character progressing through the campaign"},
-        {"tr": "Gold'u kullanmak için Currency Exchange erişimi (kampanyanın ilerleyen act'lerinde açılır)", "en": "Currency Exchange access to use the gold (unlocks in later campaign acts)"}
+        {"tr": "Gold'u kullanmak için Currency Exchange erişimi (Act 4: Kingsmarch'ta Ange'nin Hostile Takeover quest'ini bitir)", "en": "Currency Exchange access to use the gold (Act 4: finish Ange's Hostile Takeover quest in Kingsmarch)"}
       ],
       "steps": [
         {"tr": "Rare item'ları, özellikle body armour, bow, crossbow ve wand'ları topla; bunlar vendor'da en çok gold'u veriyor.", "en": "Pick up rare items, especially body armours, bows, crossbows and wands, which vendor for the most gold."},
@@ -29,6 +29,7 @@
       ],
       "price_keys": ["Orb of Transmutation", "Regal Orb", "Orb of Alchemy", "Orb of Augmentation"],
       "sources": [
+        {"title": "games.gg - How to unlock Currency Exchange and trade (1.0), 12 Dec 2026", "url": "https://games.gg/path-of-exile-2/guides/path-of-exile-2-how-to-unlock-currency-exchange-and-trade/"},
         {"title": "ConquestCapped - PoE 2 Early Currency Farm (1.0, updated 13 Dec 2026)", "url": "https://conquestcapped.com/guides/path-of-exile-2/early-currency-farm/"},
         {"title": "IGGM - PoE 2 1.0 Currency Farming Guide", "url": "https://www.iggm.com/news/poe-2-1-0-currency-farming-guide"}
       ],
@@ -56,10 +57,12 @@
         {"tr": "6 modifier'lı veya Vaal-corrupted Waystone'lar kırılgan karakterde: revive kalmaz, tek ölüm map'i bitirir.", "en": "6-mod or Vaal-corrupted Waystones on a fragile character: no revives, one death ends the map."},
         {"tr": "Waystone'ları toplam sayıya göre değil, kullanılabilir tier'a göre takip et.", "en": "Track Waystones by useful tier, not total count."},
         {"tr": "Core tree bitmeden ağır farm'a başlamak ve mekanikler arasında zıplamak.", "en": "Farming hard before the core tree is done, and hopping between mechanics."},
-        {"tr": "Kaynaklar tablet sayısında çelişiyor (bir kaynak şehir başına 3 tablet ve %25 daha zayıf etki diyor); oyunda kontrol et.", "en": "Sources conflict on tablet limits (one says 3 per city with 25% weaker effects); verify in game."}
+        {"tr": "Tablet'ler 1.0'da hâlâ var (Maxroll ve AllThings.How'a göre her biri 10 kullanımlık, en fazla 4 mod). Bir kaynak şehir başına 3 tablet ve %25 daha zayıf etki diyor; baktığımız başka hiçbir 1.0 kaynağı böyle bir limit ya da ceza doğrulamıyor, oyunda kontrol et.", "en": "Tablets still exist in 1.0 (10 uses each per Maxroll and AllThings.How, up to 4 mods). One source claims 3 tablets per city with 25% weaker effects; no other 1.0 source we checked confirms a cap or penalty, so verify in game."}
       ],
       "price_keys": ["Orb of Alchemy", "Exalted Orb", "Orb of Transmutation", "Waystone (Tier 15)"],
       "sources": [
+        {"title": "AllThings.How - PoE2 Endgame Guide (1.0), 12 Dec 2026", "url": "https://allthings.how/path-of-exile-2-atlas-endgame-guide/"},
+        {"title": "Maxroll - Atlas Tips and Tricks (1.0)", "url": "https://maxroll.gg/poe2/getting-started/atlas-tips-and-tricks"},
         {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"},
         {"title": "AOEAH - PoE 2 1.0 Atlas Tree & Map Farming Strategies (14 Dec 2026)", "url": "https://www.aoeah.com/news/4955--poe-2-10-atlas-tree--map-farming-strategies-conquerors-of-wraeclast"},
         {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
@@ -267,7 +270,7 @@
       ],
       "steps": [
         {"tr": "En iyi Waystone'larını boss map'lerine sakla.", "en": "Save your best Waystones for boss maps."},
-        {"tr": "Citadel boss'larını kes: Weathered, Ancient ve Faded Crisis Fragment düşer.", "en": "Kill Citadel bosses for Weathered, Ancient and Faded Crisis Fragments."},
+        {"tr": "Citadel boss'larını kes, Crisis Fragment düşer: Iron (Geonor) → Ancient, Copper (Jamanra) → Faded, Stone (Doryani) → Weathered.", "en": "Kill Citadel bosses for Crisis Fragments: Iron (Geonor) → Ancient, Copper (Jamanra) → Faded, Stone (Doryani) → Weathered."},
         {"tr": "Patriarch ve Matriarch Halls'tan Origin Spark ve Origin Cradle al.", "en": "Run Patriarch and Matriarch Halls for Origin Spark and Origin Cradle."},
         {"tr": "Fragment'ları Currency Exchange'de sat ya da bir kısmını tut (geçmiş liglerde değer kazanıyorlardı).", "en": "Sell fragments on the Currency Exchange or hold a slice (they gained value in past leagues)."}
       ],
@@ -278,6 +281,7 @@
       ],
       "price_keys": ["Weathered Crisis Fragment", "Ancient Crisis Fragment", "Faded Crisis Fragment", "Origin Spark", "Origin Cradle"],
       "sources": [
+        {"title": "poe2db - Citadel (game data: Iron/Copper/Stone fragments)", "url": "https://poe2db.tw/us/Citadel"},
         {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
         {"title": "ConquestCapped - How to Farm Divine Orbs in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-currency-farming/"},
         {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},

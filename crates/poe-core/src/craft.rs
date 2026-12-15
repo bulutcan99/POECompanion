@@ -1,8 +1,9 @@
 //! Craft motoru: item'in mevcut durumunu (moddb ile tanimlanmis modlar) okuyup
 //! secilen hedefe (archetype) gore sonraki adimlari, isabet oranlarini ve maliyetleri cikarir.
 //!
-//! Olasiliklar mod AILESI sayisina dayanir: RePoE 1.0 verisinde gercek agirliklar yok (0/1),
-//! bu yuzden "k/N aile" esit agirlik varsayimidir ve arayuzde boyle etiketlenir.
+//! Olasiliklar mod agirliklarina dayanir: oyun dosyalarinda agirlik yok, bu yuzden Craft of Exile'in
+//! topluluk olcumleri (data/weights.json, tools/coe-weights) kullanilir. Agirligi bilinmeyen base'lerde
+//! "k/N aile" esit agirlik varsayimina duser ve arayuz bunu ayri etiketler.
 
 use crate::moddb::{Base, ModDb, ModInfo};
 use crate::parser::{ModSource, ParsedItem, Rarity};
@@ -321,6 +322,11 @@ pub struct Odds {
     pub of: u32,
     /// 0-1
     pub p: f64,
+    /// p comes from spawn weights (Craft of Exile), not from counting families.
+    pub weighted: bool,
+    /// Wanted and total weight, kept to combine the two sides.
+    #[serde(skip)]
+    pub w: Option<(f64, f64)>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -583,7 +589,14 @@ impl Ctx<'_> {
             return None;
         }
         let hit = fams.iter().filter(|f| st.wanted(&f.family)).count() as u32;
-        Some(Odds { hit, of, p: hit as f64 / of as f64 })
+        // with spawn weights: wanted weight / weight of every family that can still roll
+        let total: Option<u32> = fams.iter().map(|f| f.weight).sum();
+        if let Some(total) = total.filter(|t| *t > 0) {
+            let want: u32 = fams.iter().filter(|f| st.wanted(&f.family)).filter_map(|f| f.weight).sum();
+            let w = (want as f64, total as f64);
+            return Some(Odds { hit, of, p: w.0 / w.1, weighted: true, w: Some(w) });
+        }
+        Some(Odds { hit, of, p: hit as f64 / of as f64, weighted: false, w: None })
     }
 
     /// Iki tarafin birlesik olasiligi (rastgele exalt/augment/regal).
@@ -594,13 +607,25 @@ impl Ctx<'_> {
             (Some(a), Some(b)) => {
                 let hit = a.hit + b.hit;
                 let of = a.of + b.of;
-                Some(Odds { hit, of, p: hit as f64 / of as f64 })
+                if let (Some(x), Some(y)) = (a.w, b.w) {
+                    let w = (x.0 + y.0, x.1 + y.1);
+                    return Some(Odds { hit, of, p: w.0 / w.1, weighted: true, w: Some(w) });
+                }
+                Some(Odds { hit, of, p: hit as f64 / of as f64, weighted: false, w: None })
             }
             (x, None) | (None, x) => x,
         }
     }
 
     fn fmt_odds(&self, o: &Odds) -> String {
+        if o.weighted {
+            let pct = o.p * 100.0;
+            return t(
+                self.lang,
+                &format!("Hedefe uyan aile: {}/{} · ağırlıklı şans ~%{pct:.0}", o.hit, o.of),
+                &format!("Target families: {}/{} · weighted chance ~{pct:.0}%", o.hit, o.of),
+            );
+        }
         t(self.lang, &format!("Hedefe uyan aile: {}/{}", o.hit, o.of), &format!("Target families: {}/{}", o.hit, o.of))
     }
 }
@@ -1167,7 +1192,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         if let Some(o) = side_omen {
                             uses.push(o);
                         }
-                        let excl = if st.ilvl >= 65 && b != "Cranium" {
+                        // Sceptre'lerde ozel (exclusive) desecrated mod yok.
+                        let excl = if st.ilvl >= 65 && b != "Cranium" && class != "Sceptre" {
                             t(lang, " ilvl 65+: seçeneklerden biri özel (exclusive) mod.", " ilvl 65+: one option is an exclusive mod.")
                         } else {
                             String::new()
@@ -1241,7 +1267,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 let on: Vec<&ModEval> = st.on_side(side).filter(|m| m.source != ModSource::Fractured).collect();
                 let bad = on.iter().filter(|m| State::junk(m)).count() as u32;
                 if bad > 0 && !on.is_empty() && keepers >= 2 {
-                    let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64 };
+                    let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64, weighted: false, w: None };
                     let sname = if side == "prefix" { "prefix" } else { "suffix" };
                     cx.step(
                         &mut out,
@@ -1271,7 +1297,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         "Removes only the desecrated mod; you can desecrate again afterwards.",
                     ),
                     &["Orb of Annulment", "Omen of Light"],
-                    Some(Odds { hit: 1, of: 1, p: 1.0 }),
+                    Some(Odds { hit: 1, of: 1, p: 1.0, weighted: false, w: None }),
                     "dusuk",
                     None,
                     65,
@@ -1299,7 +1325,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 st.mods.iter().filter(|m| m.source != ModSource::Desecrated && m.source != ModSource::Fractured).collect();
             let top = fracturable.iter().filter(|m| m.relevance == Relevance::Core && m.grade == Some(Grade::Great)).count() as u32;
             if !st.fractured && fracturable.len() >= 4 && top >= 1 {
-                let o = Odds { hit: top, of: fracturable.len() as u32, p: top as f64 / fracturable.len() as f64 };
+                let o = Odds { hit: top, of: fracturable.len() as u32, p: top as f64 / fracturable.len() as f64, weighted: false, w: None };
                 cx.step(
                     &mut out,
                     t(lang, "Fracturing Orb", "Fracturing Orb"),
@@ -1376,7 +1402,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
 fn two_shots(o: &Odds) -> Odds {
     // Transmute + Augment: iki bagimsiz atis (yaklasik)
     let p = 1.0 - (1.0 - o.p) * (1.0 - o.p);
-    Odds { hit: o.hit, of: o.of, p }
+    Odds { hit: o.hit, of: o.of, p, weighted: o.weighted, w: None }
 }
 
 fn blood_for(class: &str, k: &Knowledge) -> Option<&'static str> {
@@ -1461,7 +1487,7 @@ fn essence_steps(st: &State, after: &State, cx: &Ctx, out: &mut Vec<Step>, perfe
                     name.to_string(),
                     detail,
                     &[name.as_str()],
-                    Some(Odds { hit: 1, of: 1, p: 1.0 }),
+                    Some(Odds { hit: 1, of: 1, p: 1.0, weighted: false, w: None }),
                     "dusuk",
                     None,
                     50 + 10 * rel,
@@ -1500,7 +1526,7 @@ fn essence_steps(st: &State, after: &State, cx: &Ctx, out: &mut Vec<Step>, perfe
             continue;
         }
         let omen = if remove_side == "prefix" { "Omen of Sinistral Crystallisation" } else { "Omen of Dextral Crystallisation" };
-        let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64 };
+        let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64, weighted: false, w: None };
         let warn = (!verified).then(|| {
             t(
                 lang,

@@ -7,9 +7,11 @@
       "id": "unlock-atlas-doryani",
       "stage": "start",
       "title": {"tr": "Atlas'ı aç: Vaal Ziggurat'ta Doryani ile konuş", "en": "Unlock the Atlas: talk to Doryani in the Vaal Ziggurat"},
-      "detail": {"tr": "Tüm Act'leri ve 3 Interlude'u bitirdikten sonra Vaal Ziggurat'a gir ve Doryani ile konuş; Map Device açılır. Bu genelde 65. level civarında olur. Waystone'lar Act 5-6'dan itibaren düşmeye başlar, onları sakla.", "en": "After finishing all Acts and the 3 Interludes, enter the Vaal Ziggurat and talk to Doryani to unlock the Map Device. This usually happens around level 65. Waystones start dropping from Acts 5-6, so keep them."},
+      "detail": {"tr": "Kampanyayı bitirdikten sonra (Act 6, Beast ile biter; 1.0'da Interlude'lar kaldırıldı) World Map'ten Ziggurat Refuge'a git ve Doryani ile konuş; Map Device açılır. Waystone'lar Act 5-6'dan itibaren düşmeye başlar, onları sakla.", "en": "After finishing the campaign (Act 6, ending with the Beast; 1.0 removed the Interludes), quick-travel to the Ziggurat Refuge and talk to Doryani to unlock the Map Device. Waystones start dropping from Acts 5-6, so keep them."},
       "ready_when": null,
       "sources": [
+        {"title": "AllThings.How - PoE2 Endgame Guide (1.0), 12 Dec 2026", "url": "https://allthings.how/path-of-exile-2-atlas-endgame-guide/"},
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
         {"title": "Maxroll - Atlas of Worlds and Mapping (updated for 1.0)", "url": "https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping"},
         {"title": "ConquestCapped - PoE 2 Endgame Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/endgame/"}
       ],
@@ -79,9 +81,10 @@
       "id": "use-tablets",
       "stage": "early",
       "title": {"tr": "Tablet'leri biriktirme, kullan", "en": "Use your Tablets, don't hoard them"},
-      "detail": {"tr": "Tablet'ler map açarken Map Device'a eklenir (ör. Breach Tablet map'e Breach ekler), en fazla 4 mod alır ve kendini besler: bir mekaniğin tablet'ini kullandıkça o mekaniğin tablet'i daha çok düşer. Maxroll'a göre her tablet'in 10 charge'ı var ve modları stack'lenir. Genel loot için Brimming/Teeming/Collector's prefix'li tablet'ler, tier tırmanmak için Overseer Tablet öneriliyor.", "en": "Tablets go into the Map Device when opening a map (e.g. a Breach Tablet adds Breach), have up to 4 mods and are self-reinforcing: using a mechanic's tablets makes more of them drop. Maxroll says each tablet has 10 charges and their mods stack. For general loot, Brimming/Teeming/Collector's prefix tablets are suggested; for climbing tiers, an Overseer Tablet."},
+      "detail": {"tr": "Tablet'ler map açarken Map Device'a eklenir (ör. Breach Tablet map'e Breach ekler), en fazla 4 mod alır ve kendini besler: bir mekaniğin tablet'ini kullandıkça o mekaniğin tablet'i daha çok düşer. Maxroll ve AllThings.How'a göre her tablet'in 10 kullanımı (charge) var; Maxroll modlarının stack'lendiğini söylüyor. Genel loot için Brimming/Teeming/Collector's prefix'li tablet'ler, tier tırmanmak için Overseer Tablet öneriliyor.", "en": "Tablets go into the Map Device when opening a map (e.g. a Breach Tablet adds Breach), have up to 4 mods and are self-reinforcing: using a mechanic's tablets makes more of them drop. Maxroll and AllThings.How both say each tablet has 10 uses (charges); Maxroll adds that their mods stack. For general loot, Brimming/Teeming/Collector's prefix tablets are suggested; for climbing tiers, an Overseer Tablet."},
       "ready_when": null,
       "sources": [
+        {"title": "AllThings.How - PoE2 Endgame Guide (1.0), 12 Dec 2026", "url": "https://allthings.how/path-of-exile-2-atlas-endgame-guide/"},
         {"title": "Maxroll - Atlas Tips and Tricks (1.0)", "url": "https://maxroll.gg/poe2/getting-started/atlas-tips-and-tricks"},
         {"title": "ConquestCapped - Precursor Towers (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/precursor-towers/"},
         {"title": "ConquestCapped - PoE 2 Endgame Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/endgame/"}
@@ -95,11 +98,13 @@
       "detail": {"tr": "1.0'da core Atlas tree 75 point'le tamamen dolar ve point'ler sadece Fortress içindeki ikonlu map'lerden ve quest objective'lerinden gelir. ConquestCapped'in league start sırası: Fellow Outcasts, Serle's Legacy, Energised Runes, Eons of Domination, Edict's Aftermath, Multi-Dimensional Lattice, Eons of Escalation, Scattered Relics, Seasonal Blessing, Eons of Contamination. Bunlar Waystone notable'ları, Overseer/Irradiated tablet'ler ve daha çok Rogue Exile, Essence, Shrine ve Summoning Circle verir. Atlas tree'yi Ctrl-U ile açarsın.", "en": "In 1.0 the core Atlas tree fills at 75 points, and points come only from icon maps inside the Fortress and quest objectives. ConquestCapped's league-start order: Fellow Outcasts, Serle's Legacy, Energised Runes, Eons of Domination, Edict's Aftermath, Multi-Dimensional Lattice, Eons of Escalation, Scattered Relics, Seasonal Blessing, Eons of Contamination. These give Waystone notables, Overseer/Irradiated tablets and more Rogue Exiles, Essences, Shrines and Summoning Circles. Open the Atlas tree with Ctrl-U."},
       "ready_when": null,
       "sources": [
+        {"title": "PoE Vault - Patch 1.0 Rebuilds the Atlas Tree", "url": "https://www.poe-vault.com/poe2/news/path-of-exile-2-patch-1-0-rebuilds-the-atlas-tree-and-changes-endgame-progression"},
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
         {"title": "ConquestCapped - PoE 2 Atlas Tree Guide 1.0", "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-tree/"},
         {"title": "ConquestCapped - Patch Notes 1.0", "url": "https://conquestcapped.com/guides/path-of-exile-2/patch-notes-1-0/"},
         {"title": "Maxroll - Atlas Tips and Tricks (1.0)", "url": "https://maxroll.gg/poe2/getting-started/atlas-tips-and-tricks"}
       ],
-      "confidence": "high"
+      "confidence": "medium"
     },
     {
       "id": "ancient-gateway-burning-monolith",
@@ -202,9 +207,11 @@
       "id": "fill-core-tree",
       "stage": "late",
       "title": {"tr": "Fortress icon map'leriyle core tree'yi 75'e tamamla", "en": "Fill the core tree to 75 with Fortress icon maps"},
-      "detail": {"tr": "Fortress içindeki Ancient modifier'lı icon map'ler (duvardaki tower'lar dahil) sonunda Precursor Relay ile point verir; tooltip'te sayısı yazar, genelde map başına ~3. Gereğinden çok point var, yani build'inin kaldıramayacağı modlu Fortress map'lerini atlayabilirsin. Eski 'Fortress map'lerini otomatik tamamlama' sistemi 1.0'da kaldırıldı.", "en": "Ancient-modifier icon maps inside the Fortress (including towers on its walls) end with a Precursor Relay that grants points; the tooltip shows the count, usually about 3 per map. There are more points than needed, so you can skip Fortress maps with mods your build can't handle. The old system that auto-completed Fortress maps was removed in 1.0."},
+      "detail": {"tr": "Fortress içindeki Ancient modifier'lı icon map'ler (duvardaki tower'lar dahil) sonunda Precursor Relay ile point verir; kaç point verdiği tooltip'te yazar. Kaynaklar tipik sayıda çelişiyor (ConquestCapped: map başına ~3, AllThings.How: Ancient modifier'lı area başına 1), o yüzden tooltip'e güven. Resmi 1.0 patch notes'a göre gereğinden çok point var, yani build'inin kaldıramayacağı modlu Fortress map'lerini atlayabilirsin. Eski 'Fortress map'lerini otomatik tamamlama' sistemi 1.0'da kaldırıldı. Maxroll'un Atlas sayfası hâlâ 70 point yazıyor ama resmi 1.0 notları 75 diyor.", "en": "Ancient-modifier icon maps inside the Fortress (including towers on its walls) end with a Precursor Relay that grants points; the tooltip shows how many. Sources disagree on the typical amount (ConquestCapped: about 3 per map; AllThings.How: 1 per Ancient-modifier area), so trust the tooltip. The official 1.0 notes say there are far more points than needed, so you can skip Fortress maps with mods your build can't handle. The old system that auto-completed Fortress maps was removed in 1.0. Maxroll's Atlas page still says 70 points, but the official 1.0 notes say 75."},
       "ready_when": null,
       "sources": [
+        {"title": "AllThings.How - PoE2 Endgame Guide (1.0), 12 Dec 2026", "url": "https://allthings.how/path-of-exile-2-atlas-endgame-guide/"},
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
         {"title": "ConquestCapped - PoE 2 Atlas Tree Guide 1.0", "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-tree/"},
         {"title": "PoE Vault - Patch 1.0 Rebuilds the Atlas Tree", "url": "https://www.poe-vault.com/poe2/news/path-of-exile-2-patch-1-0-rebuilds-the-atlas-tree-and-changes-endgame-progression"},
         {"title": "Maxroll - Atlas of Worlds and Mapping (updated for 1.0)", "url": "https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping"}
@@ -226,9 +233,11 @@
       "id": "find-citadels",
       "stage": "late",
       "title": {"tr": "Üç Citadel'i bul ve Crisis Fragment topla", "en": "Find the three Citadels and collect Crisis Fragments"},
-      "detail": {"tr": "Iron (Count Geonor, mavi ışın), Copper (Jamanra, turuncu ışın) ve Stone (Doryani, kırmızı ışın) Citadel'leri sisle gizli, sabit yerlerde. Precursor Tower'lar ışınları gösterir; tek yöne keşfet. Düz turuncu ışınlar Citadel değil, Halls'a ait. T15+ Waystone gerekir, area level 80. Her Citadel boss'u kendi Crisis Fragment'ını garanti düşürür ve tek ölümde map kaybolmaz.", "en": "The Iron (Count Geonor, blue beam), Copper (Jamanra, orange beam) and Stone (Doryani, red beam) Citadels sit at fixed, fogged locations. Precursor Towers reveal the beams; explore in one direction. Smooth orange beams belong to the Halls, not Citadels. A T15+ Waystone is required, area level 80. Each Citadel boss always drops its own Crisis Fragment, and one death does not lose the map."},
+      "detail": {"tr": "Iron (Count Geonor, mavi ışın), Copper (Jamanra, turuncu ışın) ve Stone (Doryani, kırmızı ışın) Citadel'leri sisle gizli, sabit yerlerde. Precursor Tower'lar ışınları gösterir; tek yöne keşfet. Düz turuncu ışınlar Citadel değil, Halls'a ait. T15+ Waystone gerekir, area level 80. Her Citadel boss'u kendi Crisis Fragment'ını garanti düşürür (Iron → Ancient, Copper → Faded, Stone → Weathered) ve tek ölümde map kaybolmaz.", "en": "The Iron (Count Geonor, blue beam), Copper (Jamanra, orange beam) and Stone (Doryani, red beam) Citadels sit at fixed, fogged locations. Precursor Towers reveal the beams; explore in one direction. Smooth orange beams belong to the Halls, not Citadels. A T15+ Waystone is required, area level 80. Each Citadel boss always drops its own Crisis Fragment (Iron → Ancient, Copper → Faded, Stone → Weathered), and one death does not lose the map."},
       "ready_when": {"tr": "Geonor için cold, Jamanra için lightning, Doryani için fire+lightning resist capli; Thawing/Dousing/Silver Charm'ın var.", "en": "Cold res for Geonor, lightning for Jamanra, fire+lightning for Doryani are capped; you carry Thawing/Dousing/Silver Charms."},
       "sources": [
+        {"title": "AllThings.How - PoE2 Endgame Guide (1.0), 12 Dec 2026", "url": "https://allthings.how/path-of-exile-2-atlas-endgame-guide/"},
+        {"title": "poe2db - Citadel (game data: Iron/Copper/Stone fragments)", "url": "https://poe2db.tw/us/Citadel"},
         {"title": "ConquestCapped - Citadels (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/citadels/"}
       ],
       "confidence": "high"
@@ -277,6 +286,7 @@
       "detail": {"tr": "Her Crisis Fragment'tan birini (Ancient, Faded, Weathered) Fortress'taki Burning Monolith'e koy: Mysterious Obelisk'ı geçip Sealed Passageway'e yürü, fragment'ları aktive et, asansörle in. Bu versiyon area level 82, sadece 2 revive, item level 84 drop, garanti unique ve lineage support şansı var. Waystone drop chance ne kadar yüksekse Citadel boss'ları o kadar ekstra fragment düşürür.", "en": "Place one of each Crisis Fragment (Ancient, Faded, Weathered) in the Burning Monolith in the Fortress: walk past the Mysterious Obelisk to the Sealed Passageway, activate the fragments and take the elevator down. This version is area level 82, only 2 revives, item level 84 drops, a guaranteed unique and a chance at lineage supports. Higher Waystone drop chance makes Citadel bosses drop extra fragments."},
       "ready_when": {"tr": "Citadel boss'larını rahat kesiyorsun ve tüm resist'lerin capli.", "en": "You kill Citadel bosses comfortably and all resists are capped."},
       "sources": [
+        {"title": "poe2db - Citadel (game data: Iron/Copper/Stone fragments)", "url": "https://poe2db.tw/us/Citadel"},
         {"title": "ConquestCapped - Citadels (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/citadels/"},
         {"title": "ConquestCapped - Pinnacle Bosses (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/pinnacle-bosses/"}
       ],
@@ -289,6 +299,7 @@
       "detail": {"tr": "Seçtiğin mekaniğin pinnacle'ına git. 1.0'da league pinnacle'ları kill başına o mekaniğin tree'si için 3 Atlas point verir (önceden 6); Expedition hariç (Aberration kill başına 6). Detaylar 'bosses' bölümünde.", "en": "Go for your chosen mechanic's pinnacle. In 1.0 league pinnacles give 3 Atlas points for that mechanic's tree per kill (down from 6); Expedition is unaffected (6 per Aberration kill). Details in the 'bosses' section."},
       "ready_when": {"tr": "O mekaniğin quest map'lerini bitirdin ve tree'sine yatırım yaptın.", "en": "You finished that mechanic's questline maps and invested in its tree."},
       "sources": [
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
         {"title": "ConquestCapped - Pinnacle Bosses (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/pinnacle-bosses/"},
         {"title": "ConquestCapped - PoE 2 Atlas Tree Guide 1.0", "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-tree/"},
         {"title": "PoE Vault - Patch 1.0 Rebuilds the Atlas Tree", "url": "https://www.poe-vault.com/poe2/news/path-of-exile-2-patch-1-0-rebuilds-the-atlas-tree-and-changes-endgame-progression"}
@@ -299,9 +310,11 @@
       "id": "uber-arbiter-of-divinity",
       "stage": "pinnacle",
       "title": {"tr": "Tekrarlanabilir Arbiter of Divinity (Origin Spark + Origin Cradle)", "en": "Repeatable Arbiter of Divinity (Origin Spark + Origin Cradle)"},
-      "detail": {"tr": "Patriarch/Matriarch Halls'tan düşen Origin Spark ve Origin Cradle ile Arbiter of Divinity'ye tekrar girersin. Fortress boss'larının uber versiyonları oyundaki en zor dövüşler olarak anılıyor. 1.0'da Crisis Fragment'ları, Origin Cradle ve Origin Spark artık Tablet modifier'ına bağlı değil, sadece Waystone'un found chance'ine bağlı.", "en": "Origin Spark and Origin Cradle from the Patriarch/Matriarch Halls let you re-enter the Arbiter of Divinity. The uber versions of the Fortress bosses are described as the toughest fights in the game. In 1.0 Crisis Fragments, Origin Cradle and Origin Spark no longer depend on the Tablet modifier, only on the Waystone's found chance."},
+      "detail": {"tr": "Patriarch/Matriarch Halls'tan düşen Origin Spark ve Origin Cradle ile Arbiter of Divinity'ye tekrar girersin; poe2db'deki item metnine göre ikisi Tower of Origins içinde birleştiriliyor (bir de tower'ın tepesine götürülen Origin Core item'ı var). Fortress boss'larının uber versiyonları oyundaki en zor dövüşler olarak anılıyor. 1.0'da Crisis Fragment'ları, Origin Cradle ve Origin Spark artık Tablet modifier'ına bağlı değil, sadece Waystone'un found chance'ine bağlı.", "en": "Origin Spark and Origin Cradle from the Patriarch/Matriarch Halls let you re-enter the Arbiter of Divinity; per their poe2db item text they are combined inside the Tower of Origins (an Origin Core item, taken to the tower's apex, also exists). The uber versions of the Fortress bosses are described as the toughest fights in the game. In 1.0 Crisis Fragments, Origin Cradle and Origin Spark no longer depend on the Tablet modifier, only on the Waystone's found chance."},
       "ready_when": {"tr": "Tekrarlanabilir Arbiter of Ash'i rahat kesiyorsun.", "en": "You kill the repeatable Arbiter of Ash comfortably."},
       "sources": [
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
+        {"title": "poe2db - Origin Spark (item text)", "url": "https://poe2db.tw/us/Origin_Spark"},
         {"title": "ConquestCapped - Pinnacle Bosses (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/pinnacle-bosses/"},
         {"title": "ConquestCapped - Citadels (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/citadels/"},
         {"title": "Kami Labs - PoE2 1.0 Endgame: the Atlas Tree Takes 75 Points", "url": "https://kami-labs.fr/en/path-of-exile-2/fin-de-jeu-path-of-exile-2-arbre-atlas/"}
@@ -326,6 +339,7 @@
       "title": {"tr": "Core tree sonunda tamamen dolar, sıra sadece hızı etkiler", "en": "The core tree ends up full; order only affects speed"},
       "detail": {"tr": "1.0'da core tree 75 point'le dolar ve gereğinden fazla point kaynağı var. Harcanan point geri alınmaz (refund yok), ama choice node'ların seçeneğini istediğin zaman ücretsiz değiştirebilirsin. Kötü sıra sana sadece zaman kaybettirir. Zorluk artıran node'lar artık multi-choice, yani opsiyonel.", "en": "In 1.0 the core tree fills at 75 points and there are more point sources than needed. Spent points are not refunded, but choice nodes can switch options for free at any time. A bad order only costs time. Difficulty-increasing nodes are now multi-choice, i.e. optional."},
       "sources": [
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
         {"title": "ConquestCapped - PoE 2 Atlas Tree Guide 1.0", "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-tree/"},
         {"title": "PoE Vault - Patch 1.0 Rebuilds the Atlas Tree", "url": "https://www.poe-vault.com/poe2/news/path-of-exile-2-patch-1-0-rebuilds-the-atlas-tree-and-changes-endgame-progression"}
       ]
@@ -379,12 +393,12 @@
   "map_mods_to_avoid": [
     {
       "mod": "-#% maximum Player Resistances",
-      "why": {"tr": "Max resist'ini düşürür, yani 75%'e capli olsan bile daha fazla elemental hasar yersin. En çok Pack Size/Drop Chance veren suffix ama build'in kaldıramıyorsa alma. (Kaynak 0.5.5 / 0.2 dönemi, 1.0 için doğrulanmadı.)", "en": "Lowers your max resistances, so you take more elemental damage even when capped at 75%. It pays the most Pack Size/Drop Chance, but skip it if your build can't handle it. (Source is 0.5.5 / 0.2 era, not verified for 1.0.)"},
+      "why": {"tr": "Max resist'ini düşürür, yani 75%'e capli olsan bile daha fazla elemental hasar yersin. En çok Pack Size/Drop Chance veren suffix ama build'in kaldıramıyorsa alma. (poe2db'nin güncel Waystone mod listesinde hâlâ var.)", "en": "Lowers your max resistances, so you take more elemental damage even when capped at 75%. It pays the most Pack Size/Drop Chance, but skip it if your build can't handle it. (Still in poe2db's current Waystone modifier list.)"},
       "danger": "deadly"
     },
     {
       "mod": "Players have #% less Recovery Rate of Life and Energy Shield",
-      "why": {"tr": "Life/ES recovery'ni (leech, regen, flask) ciddi kısar; recovery'ye dayalı build'ler için tehlikeli. (Kaynak 0.5.5 / 0.2 dönemi, 1.0 için doğrulanmadı.)", "en": "Heavily cuts Life/ES recovery (leech, regen, flasks); dangerous for recovery-based builds. (Source is 0.5.5 / 0.2 era, not verified for 1.0.)"},
+      "why": {"tr": "Life/ES recovery'ni (leech, regen, flask) ciddi kısar; recovery'ye dayalı build'ler için tehlikeli. (poe2db'nin güncel Waystone mod listesinde hâlâ var.)", "en": "Heavily cuts Life/ES recovery (leech, regen, flasks); dangerous for recovery-based builds. (Still in poe2db's current Waystone modifier list.)"},
       "danger": "deadly"
     },
     {
@@ -404,7 +418,7 @@
     },
     {
       "mod": "Monster Damage Penetrates #% Elemental Resistances",
-      "why": {"tr": "Resist'ini fiilen düşürür, elemental hasar daha çok vurur. (Kaynak 0.2 dönemi Maxroll, arşivlenmiş.)", "en": "Effectively lowers your resists so elemental hits land harder. (Source is archived 0.2-era Maxroll.)"},
+      "why": {"tr": "Resist'ini fiilen düşürür, elemental hasar daha çok vurur. (poe2db'nin güncel Waystone mod listesinde hâlâ var.)", "en": "Effectively lowers your resists so elemental hits land harder. (Still in poe2db's current Waystone modifier list.)"},
       "danger": "hard"
     },
     {
@@ -414,7 +428,7 @@
     },
     {
       "mod": "Players gain #% reduced Flask Charges",
-      "why": {"tr": "Flask'larına güvenen build'ler kriz anında boş kalır. (Kaynak 0.2 dönemi Maxroll, arşivlenmiş.)", "en": "Flask-reliant builds run dry in emergencies. (Source is archived 0.2-era Maxroll.)"},
+      "why": {"tr": "Flask'larına güvenen build'ler kriz anında boş kalır. (poe2db'nin güncel Waystone mod listesinde hâlâ var.)", "en": "Flask-reliant builds run dry in emergencies. (Still in poe2db's current Waystone modifier list.)"},
       "danger": "hard"
     },
     {
@@ -424,7 +438,7 @@
     },
     {
       "mod": "Players have #% less Cooldown Recovery Rate",
-      "why": {"tr": "Cooldown'lu skill'lerine (ör. mobility, buff) dayanan build'leri yavaşlatır. (Kaynak 0.2 dönemi Maxroll, arşivlenmiş.)", "en": "Slows builds relying on cooldown skills (e.g. mobility, buffs). (Source is archived 0.2-era Maxroll.)"},
+      "why": {"tr": "Cooldown'lu skill'lerine (ör. mobility, buff) dayanan build'leri yavaşlatır. (poe2db'nin güncel Waystone mod listesinde hâlâ var.)", "en": "Slows builds relying on cooldown skills (e.g. mobility, buffs). (Still in poe2db's current Waystone modifier list.)"},
       "danger": "annoying"
     },
     {
@@ -492,22 +506,24 @@
       "fragments": ["Ancient Crisis Fragment", "Faded Crisis Fragment", "Weathered Crisis Fragment"],
       "tips": [
         {"tr": "İlk versiyonu sınırsız revive'la mekanik öğrenmek için kullan.", "en": "Use the first version with unlimited revives to learn mechanics."},
-        {"tr": "Waystone drop chance'i yüksek Citadel koşuları ekstra fragment getirir; 1.0'da Tablet modifier'ı stack'lemek artık işe yaramıyor.", "en": "Citadel runs with high Waystone drop chance yield extra fragments; in 1.0 stacking the Tablet modifier no longer helps."}
+        {"tr": "Hangi Citadel neyi düşürür: Iron (Geonor) → Ancient, Copper (Jamanra) → Faded, Stone (Doryani) → Weathered. Waystone drop chance'i yüksek Citadel koşuları ekstra fragment getirir; 1.0'da Tablet modifier'ı stack'lemek artık işe yaramıyor.", "en": "Which Citadel drops what: Iron (Geonor) → Ancient, Copper (Jamanra) → Faded, Stone (Doryani) → Weathered. Citadel runs with high Waystone drop chance yield extra fragments; in 1.0 stacking the Tablet modifier no longer helps."}
       ],
       "sources": [
+        {"title": "poe2db - Citadel (game data: Iron/Copper/Stone fragments)", "url": "https://poe2db.tw/us/Citadel"},
         {"title": "ConquestCapped - Citadels (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/citadels/"},
         {"title": "Kami Labs - PoE2 1.0 Endgame", "url": "https://kami-labs.fr/en/path-of-exile-2/fin-de-jeu-path-of-exile-2-arbre-atlas/"}
       ]
     },
     {
       "name": "Arbiter of Divinity",
-      "how_to_reach": {"tr": "Arbiter of Ash'ten sonra Fortress'ın merkezinde; ilk dövüş zayıf versiyon. Tekrar girmek için Patriarch ve Matriarch Halls'tan düşen Origin Spark ve Origin Cradle gerekir.", "en": "In the Fortress centre after the Arbiter of Ash; the first fight is a weaker version. Re-entry needs the Origin Spark and Origin Cradle dropped in the Patriarch and Matriarch Halls."},
+      "how_to_reach": {"tr": "Arbiter of Ash'ten sonra Fortress'ın merkezinde; ilk dövüş zayıf versiyon. Tekrar girmek için Patriarch ve Matriarch Halls'tan düşen Origin Spark ve Origin Cradle gerekir; Tower of Origins içinde birleştirilirler (poe2db).", "en": "In the Fortress centre after the Arbiter of Ash; the first fight is a weaker version. Re-entry needs the Origin Spark and Origin Cradle dropped in the Patriarch and Matriarch Halls; they are combined inside the Tower of Origins (poe2db)."},
       "fragments": ["Origin Spark", "Origin Cradle"],
       "tips": [
         {"tr": "Halls'ta tek ölüm map'i kaybettirir; Halls'a az modlu ve tam hazır gir.", "en": "One death in the Halls loses the map; enter with few mods and fully prepared."},
         {"tr": "Uber Fortress boss'ları oyundaki en zor dövüşler olarak anılıyor, en son hedefin olsun.", "en": "The uber Fortress bosses are described as the toughest fights in the game; make them your last goal."}
       ],
       "sources": [
+        {"title": "poe2db - Origin Spark (item text)", "url": "https://poe2db.tw/us/Origin_Spark"},
         {"title": "ConquestCapped - Pinnacle Bosses (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/pinnacle-bosses/"},
         {"title": "ConquestCapped - Citadels (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/citadels/"},
         {"title": "Maxroll - Atlas of Worlds and Mapping (updated for 1.0)", "url": "https://maxroll.gg/poe2/resources/atlas-of-worlds-and-mapping"}
@@ -575,12 +591,13 @@
     },
     {
       "name": "The Trialmaster (Trial of Chaos)",
-      "how_to_reach": {"tr": "Trial of Chaos'ta round 10 boss'larından üç Fate topla. Ödül Atlas point değil, Ascendancy point.", "en": "Collect three Fates from the round 10 Trial of Chaos bosses. The reward is Ascendancy points, not Atlas points."},
-      "fragments": ["Fate (x3; exact item names not confirmed for 1.0)"],
+      "how_to_reach": {"tr": "Trial of Chaos'ta round 10 boss'larından üç Fate topla (Cowardly, Deadly, Victorious Fate). Ödül Atlas point değil, Ascendancy point.", "en": "Collect the three Fates (Cowardly, Deadly and Victorious Fate) from the round 10 Trial of Chaos bosses. The reward is Ascendancy points, not Atlas points."},
+      "fragments": ["Cowardly Fate", "Deadly Fate", "Victorious Fate"],
       "tips": [
         {"tr": "Atlas ilerlemesinin parçası değil ama endgame'de de devam ediyor.", "en": "Not part of Atlas progression, but Trials continue in the endgame."}
       ],
       "sources": [
+        {"title": "poe2db - Deadly Fate (Trialmaster key)", "url": "https://poe2db.tw/us/Deadly_Fate"},
         {"title": "ConquestCapped - Pinnacle Bosses (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/pinnacle-bosses/"}
       ]
     },

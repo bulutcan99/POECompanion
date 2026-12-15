@@ -63,8 +63,8 @@
       "status": "community",
       "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
       "name": { "tr": "+Büyü seviyeli wand (~70–110 Ex)", "en": "+Spell level wand (~70–110 Ex)" },
-      "base": { "tr": "ilvl 81+ wand (T1 elemental seviye için).", "en": "ilvl 81+ wand (for top tagged levels)." },
-      "min_ilvl": 81,
+      "base": { "tr": "ilvl 75+ wand (+4 etiketli büyü seviyesi için; +3 tüm büyüler ilvl 60'ta).", "en": "ilvl 75+ wand (for +4 tagged spell levels; +3 to all spells comes at ilvl 60)." },
+      "min_ilvl": 75,
       "steps": [
         { "stage": "base", "text": { "tr": "Greater Transmute + Greater Augment: iyi bir SUFFIX (cast speed gibi) ara. En fazla 1 prefix bırak.", "en": "Greater Transmute + Greater Augment for a good SUFFIX such as cast speed. Keep at most 1 prefix." }, "uses": [{ "item": "Greater Orb of Transmutation" }, { "item": "Greater Orb of Augmentation" }], "tries": 4 },
         { "stage": "magic", "text": { "tr": "Regal Orb (essence DEĞİL): crafted slot Perfect Essence için boş kalsın.", "en": "Regal Orb (NOT an essence): keep the crafted slot free for the Perfect Essence." }, "uses": [{ "item": "Regal Orb" }] },
@@ -100,7 +100,7 @@
       "steps": [
         { "stage": "magic", "text": { "tr": "Greater Essence of Command (müttefik hasarı) ile rare.", "en": "Greater Essence of Command (allies' damage) to go rare." }, "uses": [{ "item": "Greater Essence of Command" }] },
         { "stage": "fill", "text": { "tr": "Exalt + taraf omen'leri ile +minion seviyesi ve spirit hedefle.", "en": "Exalt with side omens, aiming for +minion levels and spirit." }, "uses": [{ "item": "Exalted Orb", "qty": 3 }] },
-        { "stage": "finish", "text": { "tr": "Lüks: +4 minion sceptre'yi Divine ile maksimuma çek, sonra Omen of Sanctification + Divine (~%20 ile +5). Item değiştirilemez olur.", "en": "Luxury: Divine a +4 minion sceptre to max, then Omen of Sanctification + Divine (~20% for +5). The item becomes unmodifiable." }, "uses": [{ "item": "Divine Orb", "qty": 2 }, { "item": "Omen of Sanctification" }] }
+        { "stage": "finish", "text": { "tr": "Lüks: +4 minion sceptre'deki diğer modları Divine ile iyi değerlere çek, sonra Omen of Sanctification + Divine: her mod değeri 0.78–1.22 ile çarpılır (+4 minion +5 olabilir, diğer modlar düşebilir). Item değiştirilemez olur.", "en": "Luxury: Divine the other mods on a +4 minion sceptre to good rolls, then Omen of Sanctification + Divine: every mod value is multiplied by 0.78–1.22 (+4 minion can become +5, other mods can drop). The item becomes unmodifiable." }, "uses": [{ "item": "Divine Orb", "qty": 2 }, { "item": "Omen of Sanctification" }] }
       ]
     },
     {
@@ -117,7 +117,7 @@
         { "stage": "magic", "text": { "tr": "Greater Essence of the Body (+100–119 life) veya Ruin (chaos direnci) ile rare.", "en": "Greater Essence of the Body (+100–119 life) or Ruin (chaos res) to go rare." }, "uses": [{ "item": "Greater Essence of the Body" }] },
         { "stage": "fill", "text": { "tr": "Açık tarafı Sinistral/Dextral Exaltation + Exalt ile doldur.", "en": "Fill the open side with Sinistral/Dextral Exaltation + Exalt." }, "uses": [{ "item": "Omen of Dextral Exaltation", "qty": 2 }, { "item": "Exalted Orb", "qty": 2 }] },
         { "stage": "desecrate", "text": { "tr": "Preserved/Ancient Rib + Necromancy. Body armour'da özel desecrated prefix yok; özel mod için suffix'e uygula. Abyssal Echoes ile aç.", "en": "Preserved/Ancient Rib + Necromancy. Body armour has no exclusive desecrated prefixes, so desecrate a suffix for exclusives. Reveal with Abyssal Echoes." }, "uses": [{ "item": "Preserved Rib" }, { "item": "Omen of Dextral Necromancy" }] },
-        { "stage": "finish", "text": { "tr": "Artificer's Orb ×2, Armourer's Scrap %20 (1.0'da üst sınır %50, Vaal Infuser ile).", "en": "Artificer's Orb ×2, Armourer's Scrap to 20% (1.0 cap is 50% via Vaal Infusers)." }, "uses": [{ "item": "Artificer's Orb", "qty": 2 }, { "item": "Armourer's Scrap", "qty": 4 }] }
+        { "stage": "finish", "text": { "tr": "Artificer's Orb ×2, Armourer's Scrap %20. İstersen Vaal Armourer's Infuser ile +%10'a kadar fazlası (corrupt olma şansı var). 1.0'da quality üst sınırı %50.", "en": "Artificer's Orb ×2, Armourer's Scrap to 20%. Optionally a Vaal Armourer's Infuser for up to +10% more (chance to corrupt). The 1.0 quality cap is 50%." }, "uses": [{ "item": "Artificer's Orb", "qty": 2 }, { "item": "Armourer's Scrap", "qty": 4 }] }
       ]
     },
     {
@@ -159,11 +159,24 @@
       "archetypes": ["boots-ms"],
       "budget": "mid",
       "status": "unverified",
-      "source": "https://www.poe2wiki.net/wiki/Essence_of_Hysteria",
+      "source": "https://poe2db.tw/us/Essence_of_Hysteria",
       "name": { "tr": "Hysteria ile hareket hızı ekleme", "en": "Add movement speed with Hysteria" },
       "base": { "tr": "İyi suffix'leri olan ama hareket hızı olmayan rare bot.", "en": "Rare boots with good suffixes but no movement speed." },
       "steps": [
         { "stage": "fix", "text": { "tr": "Omen of Sinistral Crystallisation + Essence of Hysteria: bir PREFIX siler, %30 hareket hızı (prefix) ekler. Crafted slotu kullanır.", "en": "Omen of Sinistral Crystallisation + Essence of Hysteria: removes a PREFIX, adds 30% movement speed (prefix). Uses the crafted slot." }, "uses": [{ "item": "Omen of Sinistral Crystallisation" }, { "item": "Essence of Hysteria" }], "warn": { "tr": "Bazı rehberler Dextral diyor; 1.0 verisinde hareket hızı prefix. Omen'i buna göre seç.", "en": "Some guides say Dextral; in 1.0 data movement speed is a prefix. Pick the omen accordingly." } }
+      ]
+    },
+    {
+      "id": "flux-resist-fix",
+      "classes": ["@armour", "@shield", "@jewellery"],
+      "archetypes": ["armour-life-res", "armour-es", "boots-ms", "ring-res", "belt-flask"],
+      "budget": "low",
+      "status": "community",
+      "source": "https://www.exiledbench.com/blog/poe2-1-0-crafting-changes",
+      "name": { "tr": "Flux ile direnç türü düzeltme (1.0)", "en": "Fix resist types with a Flux (1.0)" },
+      "base": { "tr": "Fazla aynı direnç ya da eksik chaos direnci olan magic/rare item.", "en": "Magic/rare item with a doubled-up resist or missing chaos resistance." },
+      "steps": [
+        { "stage": "fix", "text": { "tr": "Chilling/Blazing/Crackling Flux: rastgele bir başka elemental direnç modunu eşdeğer soğuk/ateş/yıldırım direncine çevirir. Void Flux: rastgele bir elemental direnci eşdeğer chaos direncine çevirir. 1.0'da tek modu değiştirir, aynı türden ikinci mod yaratamaz.", "en": "Chilling/Blazing/Crackling Flux turns a random other elemental resist mod into the equivalent cold/fire/lightning resist. Void Flux turns a random elemental resist into the equivalent chaos resist. In 1.0 it changes one mod and can't create a second mod of the same type." }, "uses": [{ "item": "Void Flux" }], "warn": { "tr": "Item'da birden fazla uygun direnç varsa hangisinin değişeceği rastgele.", "en": "If several resist mods qualify, which one changes is random." } }
       ]
     },
     {
@@ -226,7 +239,7 @@
       "base": { "tr": "ilvl 82 kemer: life + 2 direnç, bir çöp prefix ve bir çöp suffix.", "en": "ilvl 82 belt: life + 2 resists, one junk prefix and one junk suffix." },
       "min_ilvl": 65,
       "steps": [
-        { "stage": "fix", "text": { "tr": "Çöp prefix'e Incurable Hide, çöp suffix'e Bloodvial of Sevira (yalnızca suffix). Varric'in Reforging Bench'inde tek seferde reforge. +1 Charm Slot ~1/9.", "en": "Incurable Hide on the junk prefix, Bloodvial of Sevira on the junk suffix (suffix only). Reforge once at Varric's Reforging Bench. +1 Charm Slot is about 1/9." }, "uses": [{ "item": "Incurable Hide" }, { "item": "Bloodvial of Sevira" }], "warn": { "tr": "Item başına tek reforge. Forgemaster's Bench değil, Varric'in Reforging Bench'i.", "en": "One reforge per item. Use Varric's Reforging Bench, not the Forgemaster's Bench." } }
+        { "stage": "fix", "text": { "tr": "Çöp prefix'e Incurable Hide, çöp suffix'e Bloodvial of Sevira (yalnızca suffix). Varric'in Reforging Bench'inde tek seferde reforge. +1 Charm Slot: ağırlıklar bilinmiyor, eşit sayılırsa ~1/8–1/9.", "en": "Incurable Hide on the junk prefix, Bloodvial of Sevira on the junk suffix (suffix only). Reforge once at Varric's Reforging Bench. +1 Charm Slot: weights are unknown, roughly 1/8–1/9 if equal." }, "uses": [{ "item": "Incurable Hide" }, { "item": "Bloodvial of Sevira" }], "warn": { "tr": "Item başına tek reforge. Forgemaster's Bench değil, Varric'in Reforging Bench'i.", "en": "One reforge per item. Use Varric's Reforging Bench, not the Forgemaster's Bench." } }
       ]
     },
     {
@@ -253,7 +266,7 @@
       "status": "derived",
       "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
       "name": { "tr": "Quiver", "en": "Quiver" },
-      "base": { "tr": "Yüksek ilvl quiver. 1.0'da quiver'da düz elemental mod yok.", "en": "High ilvl quiver. In 1.0 quivers no longer roll flat elemental damage." },
+      "base": { "tr": "Yüksek ilvl quiver. 1.0'da quiver modları küçültüldü; düz fiziksel/elemental hasar prefix'leri hâlâ var.", "en": "High ilvl quiver. Quiver mods were reduced in 1.0; flat physical/elemental damage prefixes still roll." },
       "steps": [
         { "stage": "magic", "text": { "tr": "Greater Essence of Battle (accuracy) veya Regal.", "en": "Greater Essence of Battle (accuracy) or Regal." }, "uses": [{ "item": "Greater Essence of Battle" }] },
         { "stage": "fill", "text": { "tr": "Exalt + taraf omen'leri: bow hasarı, attack speed, +projectile seviyesi.", "en": "Exalt + side omens: bow damage, attack speed, +projectile levels." }, "uses": [{ "item": "Exalted Orb", "qty": 3 }] },
@@ -270,7 +283,7 @@
       "name": { "tr": "Reforging ile bitirme (Conquerors ligi)", "en": "Finish with Reforging (Conquerors league)" },
       "base": { "tr": "1–2 çöp modu olan, neredeyse bitmiş, fractured olmayan rare.", "en": "A nearly finished, unfractured rare with 1–2 junk mods." },
       "steps": [
-        { "stage": "fix", "text": { "tr": "TÜM çöp modları tek seferde işaretle (Forgemark: silah Iron, zırh/kemer Hide, takı Gold; Greater mod seviyesi 35+, Perfect 50+). İstersen bir suffix'e Bloodvial. Varric'in Reforging Bench'inde reforge: her işaret rastgele FRACTURED mod olur.", "en": "Mark ALL junk mods in one pass (Forgemarks: Iron for weapons, Hide for armour/belts, Gold for jewellery; Greater mod level 35+, Perfect 50+). Optionally a Bloodvial on one suffix. Reforge at Varric's Reforging Bench: each mark becomes a random FRACTURED mod." }, "uses": [], "warn": { "tr": "Item başına tek reforge; fractured item tekrar işaretlenemez. Önce Fracturing Orb kullanma.", "en": "One reforge per item; a fractured item cannot be marked again. Don't use a Fracturing Orb first." } }
+        { "stage": "fix", "text": { "tr": "TÜM çöp modları tek seferde işaretle (Forgemark: silah Iron, zırh/kemer Hide, takı Gold; düz Forgemark en fazla ilvl 64 item'a, Greater mod seviyesi 35+, Perfect 50+). İstersen bir suffix'e Bloodvial. Varric'in Reforging Bench'inde reforge: her işaret rastgele FRACTURED mod olur.", "en": "Mark ALL junk mods in one pass (Forgemarks: Iron for weapons, Hide for armour/belts, Gold for jewellery; basic Forgemarks only on items up to ilvl 64, Greater mod level 35+, Perfect 50+). Optionally a Bloodvial on one suffix. Reforge at Varric's Reforging Bench: each mark becomes a random FRACTURED mod." }, "uses": [], "warn": { "tr": "Item başına tek reforge; fractured item tekrar işaretlenemez. Önce Fracturing Orb kullanma.", "en": "One reforge per item; a fractured item cannot be marked again. Don't use a Fracturing Orb first." } }
       ]
     },
     {

@@ -46,7 +46,7 @@ Updates are one click: the app checks GitHub Releases, tells you when a new vers
 More: [Privacy and safety](docs/privacy-and-safety.md).
 
 ## Honest limits
-- **Odds are unweighted.** RePoE's 1.0 export has no real spawn weights, so "3/12" means 3 of the 12 mod families that can roll fit your goal. Common mods roll more often in game, rare ones less.
+- **Odds rest on community weights.** PoE2's game files have no mod spawn weights. The odds use the weights [Craft of Exile](https://www.craftofexile.com/weightings) publishes, which the community measured with recombinators (and estimated from trade listings for bases that can't be recombined). They are good estimates, not game data. Bases without known weights fall back to counting mod families ("3/12").
 - Routes and some essence values come from community guides and are labelled `community`, `derived from rules` or `unverified` in the app.
 - League mechanics (Reforging, Bloodvial) can be turned off in Settings.
 

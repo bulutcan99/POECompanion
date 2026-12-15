@@ -41,7 +41,7 @@ Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çık
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 ## Dürüst sınırlar
-- **Olasılıklar ağırlıksızdır.** RePoE'nin 1.0 verisinde gerçek spawn ağırlıkları yok. "3/12", gelebilecek 12 mod ailesinden 3'ünün hedefine uyduğu anlamına gelir. Oyunda yaygın modlar daha sık, nadir olanlar daha seyrek gelir.
+- **Olasılıklar topluluk ağırlıklarına dayanır.** PoE2'nin oyun dosyalarında mod spawn ağırlıkları yok. Olasılıklar, [Craft of Exile](https://www.craftofexile.com/weightings)'ın yayınladığı ağırlıkları kullanır; bunları topluluk recombinator deneyleriyle ölçtü (recombine edilemeyen base'lerde trade ilanlarından tahmin etti). İyi tahminlerdir, oyun verisi değildir. Ağırlığı bilinmeyen base'lerde mod ailesi sayısına ("3/12") düşülür.
 - Rotalar ve bazı essence değerleri topluluk kaynaklıdır; uygulamada `topluluk`, `kurallardan türetildi` veya `doğrulanmadı` diye etiketlenir.
 - Lig mekanikleri (Reforging, Bloodvial) Ayarlar'dan kapatılabilir.
 

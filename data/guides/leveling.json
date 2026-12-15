@@ -46,7 +46,7 @@
       "bosses": [
         {"name": "Rudja, the Dread Engineer", "tip": {"tr": "Fire (flamethrower), poison gas ve bombalar. Ruby Charm ya da fazladan Fire Resistance dövüşü çok kolaylaştırır.", "en": "Fire (flamethrower), poison gas and grenades. A Ruby Charm or extra Fire Resistance makes the fight much easier."}},
         {"name": "Balbala, the Traitor", "tip": {"tr": "Physical, fire ve chaos vurur, arkana teleport olur ve takip eden alevli hançerler atar; birkaç level üstünde gir.", "en": "Uses physical, fire and chaos, teleports behind you and throws tracking flaming daggers; be a few levels above the zone."}},
-        {"name": "Rattlecage (Trial of the Sekhemas)", "tip": {"tr": "Honour mekaniği yavaş ya da çok hit yiyen build'leri zorlar. Tekrar deneyebilirsin, Relic takmak yardım eder. 1.0'da Ward'a gelen hasar da Honour kaybettiriyor.", "en": "The Honour mechanic is harder for slow or easily-hit builds. You can retry and equipped Relics help. In 1.0, damage to Ward also costs Honour."}},
+        {"name": "Rattlecage (Trial of the Sekhemas)", "tip": {"tr": "Honour mekaniği yavaş ya da çok hit yiyen build'leri zorlar. Tekrar deneyebilirsin, Relic takmak yardım eder. 1.0'da Ward'a gelen hasar da Honour kaybettiriyor. 1.0'da Rattlecage ilk kesişte bir Uncut Spirit Gem düşürüyor.", "en": "The Honour mechanic is harder for slow or easily-hit builds. You can retry and equipped Relics help. In 1.0, damage to Ward also costs Honour, and Rattlecage drops an Uncut Spirit Gem on the first kill."}},
         {"name": "Jamanra, the Abomination", "tip": {"tr": "Arena çapındaki fırtınada Asala'nın kalkanının hemen arkasında dur; portallar arenayı bölünce en geniş bölümde kal. Lightning Resistance en çok işe yarar.", "en": "During the arena-wide storm stand right behind Asala's shield; when portals split the arena stay in the largest section. Lightning Resistance helps most."}},
         {"name": "Tor Gul, the Defiler", "tip": {"tr": "Fire + poison. Nefesinin bakmadığı tarafa sürekli hareket et.", "en": "Fire and poison. Keep moving to the side his breath isn't facing."}}
       ],
@@ -82,12 +82,13 @@
       ],
       "notes": [
         {"tr": "Act 3'te resistance penalty -20%.", "en": "Act 3 resistance penalty: -20%."},
-        {"tr": "Kaynaklar çelişiyor: Maxroll Servi (Venom Vial) seçiminin geri alınamaz olduğunu söylüyor, ConquestCapped 1.0'da Passive Skill ekranından değiştirilebildiğini yazıyor. Emin değilsen build'ine uygun olanı seç.", "en": "Sources conflict: Maxroll says the Servi (Venom Vial) choice is irreversible, ConquestCapped says in 1.0 it can be changed on the Passive Skill screen. Pick the one that fits your build if unsure."},
+        {"tr": "Hâlâ net değil: ConquestCapped (1.0) Servi (Venom Vial) seçiminin Passive Skill ekranından değiştirilebildiğini söylüyor. Maxroll'un 1.0 permanent stats sayfası ise (Act 2 relic ve Goddess of Justice'in aksine) değiştirme seçeneğinden hiç bahsetmiyor, Aralık 2025'e kadarki resmi forum konuları seçimin kilitli olduğunu söylüyor ve bunu değiştiren bir patch note bulamadık. Kalıcıymış gibi düşün ve build'ine uyanı seç.", "en": "Still unsettled: ConquestCapped (1.0) says the Servi (Venom Vial) choice can be changed on the Passive Skill screen. Maxroll's 1.0 permanent-stats page lists no swap option for it (unlike the Act 2 relic and Goddess of Justice), official forum threads up to Dec 2025 report it as locked, and we found no patch note changing that. Treat it as permanent and pick the one that fits your build."},
         {"tr": "Utzaal'daki Eye of Winter caster'ları için cold resistance ya da Sapphire Charm taşı.", "en": "Carry cold resistance or a Sapphire Charm for Utzaal, where Eye of Winter casters hurt."},
         {"tr": "Değiştiremeyeceğin bir item'i corruption altar'ında kullanma, item yok olabilir.", "en": "Don't use the corruption altar on an item you can't replace; a bad result can destroy it."},
         {"tr": "Lesser Jeweller's Orb'u tutacağın bir skill'e kullan, endgame'e kadar support socket kıt.", "en": "Use Lesser Jeweller's Orbs on a skill you'll keep; support sockets are scarce until endgame."}
       ],
       "sources": [
+        {"title": "Official forum - Venom Draught choice (Dec 2025)", "url": "https://www.pathofexile.com/forum/view-thread/3886826"},
         {"title": "ConquestCapped - PoE 2 Act 3 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-3/"},
         {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
         {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
@@ -113,10 +114,11 @@
       "notes": [
         {"tr": "Act 4'te resistance penalty -30%.", "en": "Act 4 resistance penalty: -30%."},
         {"tr": "Adalar çoğu sırayla yapılabilir; Maxroll Ngakanu ve Arastas'ı en sona bırakmanı öneriyor.", "en": "Islands can be done in most orders; Maxroll says to do Ngakanu and Arastas last."},
-        {"tr": "Whakapanu Island'daki Singing Caverns boss'unu yen ve hideout'u Ange için temizle: trade erişimi.", "en": "Beat the Singing Caverns boss on Whakapanu Island and clear the hideout for Ange to unlock trading access."},
+        {"tr": "Whakapanu Island'daki Singing Caverns boss'unu (Diamora) yen ve Shoreline hideout'unu Ange için temizle (Hostile Takeover quest'i): hideout'un ve Currency Exchange açılır.", "en": "Beat the Singing Caverns boss (Diamora) on Whakapanu Island and clear the Shoreline hideout for Ange (Hostile Takeover quest): this unlocks your hideout and the Currency Exchange."},
         {"tr": "Gear geride kaldıysa Arastas ve Ngakanu dükkanlarına bak.", "en": "Visit the Arastas and Ngakanu shops if your gear falls behind."}
       ],
       "sources": [
+        {"title": "games.gg - How to unlock Currency Exchange and trade (1.0), 12 Dec 2026", "url": "https://games.gg/path-of-exile-2/guides/path-of-exile-2-how-to-unlock-currency-exchange-and-trade/"},
         {"title": "ConquestCapped - PoE 2 Act 4 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-4/"},
         {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
         {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
@@ -164,10 +166,11 @@
       "notes": [
         {"tr": "Act 6'da resistance penalty -50%, endgame map'lerde -60% (ConquestCapped).", "en": "Act 6 resistance penalty -50%, endgame maps -60% (ConquestCapped)."},
         {"tr": "Act 6 sadece 4 passive point verir; Spirit ya da resistance yok.", "en": "Act 6 gives only 4 passive points; no Spirit or resistances."},
-        {"tr": "1.0'da Interlude'lar kaldırıldı, içerikleri oyunun başka yerlerine taşındı. Cruel difficulty de artık yok.", "en": "In 1.0 the Interludes were removed and their content moved elsewhere. Cruel difficulty is also gone."},
+        {"tr": "1.0'da Interlude'lar kaldırıldı, içerikleri oyunun başka yerlerine taşındı. (Cruel difficulty zaten 0.3.0'da kaldırılmıştı.)", "en": "In 1.0 the Interludes were removed and their content moved elsewhere. (Cruel difficulty was already removed in 0.3.0.)"},
         {"tr": "Kampanya toplamı (Maxroll 1.0 act listesi): 24 passive point (her act 4), +100 Spirit (30+30+40), +10% Cold/Lightning/Fire Resistance, +20 Life, +5% Life, +5% Mana ve Act 4 tattoo'larından +5% resistance/attribute seçimleri.", "en": "Campaign totals (Maxroll 1.0 act list): 24 passive points (4 per act), +100 Spirit (30+30+40), +10% Cold/Lightning/Fire Resistance, +20 Life, +5% Life, +5% Mana, plus +5% resistance/attribute choices from the Act 4 tattoos."}
       ],
       "sources": [
+        {"title": "poe2db - Version 0.3.0 patch notes (Cruel removed)", "url": "https://poe2db.tw/us/Version_0.3.0"},
         {"title": "ConquestCapped - PoE 2 Act 6 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-6/"},
         {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
         {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"}
@@ -260,8 +263,9 @@
     },
     {
       "title": {"tr": "Respec ne zaman", "en": "When to respec"},
-      "detail": {"tr": "Passive point'leri Hooded One'da gold ile geri alabilirsin; sık respec yapmazsan ucuz kalır. Bazı guide'lar planlı respec öneriyor (ör. Spirit Walker minion'a ilk trial sonrası level 22 civarı, yaklaşık 5-7k gold). Flexible attribute passive'leri az gold'a değişir; Act 2 relic, Act 4 Goddess of Justice, tattoo ve Shark Fin seçimleri sonradan değiştirilebilir.", "en": "Refund passive points for gold at the Hooded One; it stays cheap if you don't respec constantly. Some guides plan a respec (e.g. Spirit Walker to minions around level 22 after the first trial, roughly 5-7k gold). Flexible attribute passives cost little gold to change; Act 2 relic, Act 4 Goddess of Justice, tattoo and Shark Fin choices can be changed later."},
+      "detail": {"tr": "Passive point'leri Hooded One'da gold ile geri alabilirsin; sık respec yapmazsan ucuz kalır. Bazı guide'lar planlı respec öneriyor (ör. Spirit Walker minion'a ilk trial sonrası level 22 civarı, yaklaşık 5-7k gold). Flexible attribute passive'leri az gold'a değişir; Act 2 relic ve Act 4 Goddess of Justice seçimlerini istediğin zaman altar'da değiştirebilirsin (Maxroll 1.0). ConquestCapped tattoo ve Shark Fin seçimlerinin de Passive Skill ekranından değiştirilebildiğini söylüyor; Maxroll bundan bahsetmiyor.", "en": "Refund passive points for gold at the Hooded One; it stays cheap if you don't respec constantly. Some guides plan a respec (e.g. Spirit Walker to minions around level 22 after the first trial, roughly 5-7k gold). Flexible attribute passives cost little gold to change; the Act 2 relic and Act 4 Goddess of Justice choices can be swapped at their altar any time (Maxroll 1.0). ConquestCapped says the tattoo and Shark Fin choices can also be changed on the Passive Skill screen; Maxroll doesn't mention that."},
       "sources": [
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
         {"title": "ConquestCapped - Beginner Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-beginner-guide/"},
         {"title": "Maxroll - Minion Army Spirit Walker (1.0)", "url": "https://maxroll.gg/poe2/build-guides/minion-army-spirit-walker-build-guide"},
         {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
@@ -363,9 +367,10 @@
       "main_skill": "Freezing Trap + Concussive Trap",
       "playstyle": {"tr": "Hedefi Freezing Trap ile dondur, donmuşken Concussive Trap at. Shroud, Freezing Mark, Frost Bomb, Elemental Weakness destek. Level 1-5 yavaş, level 6'da combo tamamlanıyor.", "en": "Freeze the target with Freezing Trap, then throw Concussive Traps while it's frozen. Shroud, Freezing Mark, Frost Bomb and Elemental Weakness support. Levels 1-5 are slow; the combo comes online at level 6."},
       "budget": "low",
-      "why": {"tr": "Basit combo, level 6'dan itibaren güçlü boss hasarı, SSF dostu (herhangi bir element'te tek rare trap kampanyayı taşır). Shadow 1.0'da yeni class; ConquestCapped trap'leri en güçlü launch arketipi diyor (S tier).", "en": "Simple combo, strong boss damage from level 6, SSF-friendly (one rare trap of any element carries the campaign). Shadow is new in 1.0; ConquestCapped calls traps the strongest launch archetype (S tier)."},
+      "why": {"tr": "Basit combo, level 6'dan itibaren güçlü boss hasarı, SSF dostu (herhangi bir element'te tek rare trap kampanyayı taşır). Shadow 1.0'da yeni class; ConquestCapped trap'leri en güçlü launch arketipi diyor (S tier). Maxroll'un 1.0 starter listesinde (13 Aralık) yok; Metabot'a göre (15 Aralık) Infiltrator trade league'de en çok oynanan 2. ascendancy (~%12.3).", "en": "Simple combo, strong boss damage from level 6, SSF-friendly (one rare trap of any element carries the campaign). Shadow is new in 1.0; ConquestCapped calls traps the strongest launch archetype (S tier). It is not on Maxroll's 1.0 starter list (13 Dec); Metabot (15 Dec) shows Infiltrator as the second most played trade-league ascendancy (~12.3%)."},
       "guide": {"title": "ConquestCapped - Trap Infiltrator Build (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/trap-infiltrator-build/"},
       "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0, 2026-12-13)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
         {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"},
         {"title": "Metabot - PoE 2 Meta (Infiltrator among most played 1.0 ascendancies)", "url": "https://metabot.gg/en/path-of-exile-2/meta"}
       ],
@@ -460,9 +465,10 @@
       "main_skill": "Charged Slash (leveling) -> Cyclone",
       "playstyle": {"tr": "Two-handed sword build. Kampanya ve boss'larda Charged Slash + Bloodied Blade; gerekli itemler gelince Cyclone'a geç. Blood Magic'e kadar mana sorunu var.", "en": "Two-handed sword build. Charged Slash + Bloodied Blade for campaign and bosses; switch to Cyclone once you have the required items. Mana is a problem until Blood Magic."},
       "budget": "low",
-      "why": {"tr": "Başlamak için unique gerekmiyor, kampanya ve erken map'leri rare'ler taşıyor (SSF'ye uygun). Duelist 1.0'da yeni; Metabot'a göre Master at Arms 1.0 ladder'ında en çok oynanan ascendancy (~%15.6, tarih belirtilmemiş). ConquestCapped henüz tier vermedi.", "en": "No unique needed to start; rares carry the campaign and early maps (SSF-friendly). Duelist is new in 1.0; Metabot reports Master at Arms as the most played 1.0 ladder ascendancy (~15.6%, undated snapshot). ConquestCapped has not rated it yet."},
+      "why": {"tr": "Başlamak için unique gerekmiyor, kampanya ve erken map'leri rare'ler taşıyor (SSF'ye uygun). Duelist 1.0'da yeni; Metabot'a göre (15 Aralık 2026) Master at Arms 1.0 trade league'inde en çok oynanan ascendancy (~%18.8). Popülerlik starter puanı değildir: Maxroll'un 1.0 starter listesinde (13 Aralık) yok, ConquestCapped de henüz tier vermedi.", "en": "No unique needed to start; rares carry the campaign and early maps (SSF-friendly). Duelist is new in 1.0; Metabot (15 Dec 2026) shows Master at Arms as the most played 1.0 trade-league ascendancy (~18.8%). Popularity is not a starter rating: it is not on Maxroll's 1.0 starter list (13 Dec) and ConquestCapped has not rated it yet."},
       "guide": {"title": "ConquestCapped - Cyclone Master at Arms (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/cyclone-master-at-arms-build/"},
       "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0, 2026-12-13)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
         {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"},
         {"title": "Metabot - PoE 2 Meta 1.0", "url": "https://metabot.gg/en/path-of-exile-2/meta"}
       ],

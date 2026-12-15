@@ -7,6 +7,18 @@ use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 const DEFAULT_DB: &str = include_str!("../../../data/moddb.json");
+/// Mod spawn weights from Craft of Exile (tools/coe-weights). Estimates; PoE2's game files have none.
+const DEFAULT_WEIGHTS: &str = include_str!("../../../data/weights.json");
+
+#[derive(Deserialize)]
+struct RawWeights {
+    groups: HashMap<String, RawWeightGroup>,
+}
+
+#[derive(Deserialize)]
+struct RawWeightGroup {
+    weights: HashMap<String, u32>,
+}
 
 #[derive(Debug, Deserialize)]
 #[allow(dead_code)]
@@ -76,6 +88,10 @@ pub struct FamilyOption {
     pub tiers: u32,
     /// En iyi tier'in gerektirdigi item level.
     pub top_ilvl: u32,
+    /// Spawn weight of the whole family at this item level (all reachable tiers); None when unknown.
+    pub weight: Option<u32>,
+    /// Spawn weight of the best reachable tier alone.
+    pub top_weight: Option<u32>,
 }
 
 #[allow(dead_code)]
@@ -87,6 +103,8 @@ pub struct ModDb {
     mods: HashMap<String, ModDef>,
     /// metin kalibi -> (mod id, hibrit parca indeksi)
     shapes: HashMap<String, Vec<(String, usize)>>,
+    /// group index -> mod id -> spawn weight
+    weights: HashMap<usize, HashMap<String, u32>>,
 }
 
 /// Bir satirin "kalibi": sayilar `#` olur, araliklar degerleriyle birlikte doner.
@@ -150,7 +168,21 @@ fn side_of(a: Affix) -> &'static str {
 
 impl ModDb {
     pub fn load_default() -> Result<Self, String> {
-        Self::from_json(DEFAULT_DB)
+        let mut db = Self::from_json(DEFAULT_DB)?;
+        db.set_weights(DEFAULT_WEIGHTS)?;
+        Ok(db)
+    }
+
+    /// Loads spawn weights (data/weights.json format).
+    pub fn set_weights(&mut self, s: &str) -> Result<(), String> {
+        let raw: RawWeights = serde_json::from_str(s).map_err(|e| format!("weights.json: {e}"))?;
+        self.weights = raw.groups.into_iter().filter_map(|(k, g)| k.parse().ok().map(|k| (k, g.weights))).collect();
+        Ok(())
+    }
+
+    /// Does this base's group have known weights?
+    pub fn has_weights(&self, base: &Base) -> bool {
+        self.weights.get(&base.group).is_some_and(|w| !w.is_empty())
     }
 
     pub fn from_json(s: &str) -> Result<Self, String> {
@@ -168,7 +200,7 @@ impl ModDb {
         let mut base_names: Vec<(String, String)> = raw.bases.keys().map(|k| (k.to_lowercase(), k.clone())).collect();
         // Uzun isim once: "Runemastered Runic Fork" "Runic Fork"tan once denenmeli.
         base_names.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then(a.0.cmp(&b.0)));
-        Ok(Self { version: raw.version, groups: raw.groups, bases: raw.bases, base_names, mods: raw.mods, shapes })
+        Ok(Self { version: raw.version, groups: raw.groups, bases: raw.bases, base_names, mods: raw.mods, shapes, weights: HashMap::new() })
     }
 
     pub fn base_count(&self) -> usize {
@@ -330,6 +362,10 @@ impl ModDb {
             let Some(p) = list.iter().rposition(|id| self.mods[id].ilvl <= ilvl) else { continue };
             let d = &self.mods[&list[p]];
             let tiers = list.len() as u32;
+            let w = self.weights.get(&base.group);
+            let reach = &list[..=p];
+            let weight = w.and_then(|w| reach.iter().map(|id| w.get(id).copied()).sum::<Option<u32>>());
+            let top_weight = w.and_then(|w| w.get(&list[p]).copied());
             out.push(FamilyOption {
                 family: fam.clone(),
                 affix: side.to_string(),
@@ -337,6 +373,8 @@ impl ModDb {
                 best_tier: tiers - p as u32,
                 tiers,
                 top_ilvl: self.mods[list.last().unwrap()].ilvl,
+                weight,
+                top_weight,
             });
         }
         out.sort_by(|a, b| a.family.cmp(&b.family));
@@ -462,5 +500,42 @@ mod tests {
         let life_high = high.iter().find(|f| f.family == "IncreasedLife").unwrap();
         assert!(life_low.best_tier > life_high.best_tier);
         assert_eq!(life_high.best_tier, 1);
+    }
+}
+
+#[cfg(test)]
+mod weight_tests {
+    use super::*;
+
+    /// Prints the weighted chance for a fixed scenario, to compare with the Craft of Exile simulator by hand.
+    #[test]
+    #[ignore]
+    fn print_exalt_odds_for_coe_check() {
+        let db = ModDb::load_default().unwrap();
+        let base = db.base_by_name("Dragonscale Boots").unwrap();
+        let present: HashSet<String> = ["IncreasedLife".to_string(), "FireResistance".to_string()].into();
+        let mut total = 0u32;
+        let mut ms = 0u32;
+        for side in ["prefix", "suffix"] {
+            for f in db.open_families(base, 82, side, &present) {
+                let w = f.weight.unwrap_or(0);
+                total += w;
+                if f.family == "MovementVelocity" {
+                    ms = w;
+                }
+                println!("{side} {} w={w}", f.family);
+            }
+        }
+        println!("movement speed: {ms}/{total} = {:.2}%", 100.0 * ms as f64 / total as f64);
+    }
+
+    #[test]
+    fn weights_load_for_common_bases() {
+        let db = ModDb::load_default().unwrap();
+        for name in ["Dragonscale Boots", "Warmonger Bow", "Amethyst Ring"] {
+            let base = db.base_by_name(name).unwrap_or_else(|| panic!("{name}"));
+            assert!(db.has_weights(base), "{name} has no weights");
+            assert!(db.families(base, 82).iter().all(|f| f.weight.is_some()), "{name}: a family without weight");
+        }
     }
 }

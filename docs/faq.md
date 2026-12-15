@@ -17,7 +17,7 @@ The game client must be in English. Copy with `Ctrl+C` while hovering the item (
 poe.ninja may be down or blocked on your network. The app keeps using the last prices it saved and retries every 15 minutes; press ⟳ to retry now. Check the league in Settings.
 
 **The odds look too high or too low.**
-They're unweighted family counts (see [Craft advisor](craft-advisor.md#5-next-steps-and-odds)). Rare, high-tier mods roll less often than the count suggests.
+They use mod spawn weights from [Craft of Exile](https://www.craftofexile.com/weightings), measured by the community; see [Craft advisor](craft-advisor.md#5-next-steps-and-odds). They're good estimates, not game data. For the few bases without known weights the app shows a family count such as `3/12` instead.
 
 **How do I report a bug?**
 Settings → About → **Report a bug** opens a GitHub issue form with your version filled in. **Copy diagnostics** and paste it into the form; add the item text if it's about an item.

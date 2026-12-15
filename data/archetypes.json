@@ -34,7 +34,7 @@
       "name": { "tr": "Hareket hızı + direnç + life", "en": "Movement speed + resists + life" },
       "core": ["MovementVelocity"],
       "want": ["IncreasedLife", "@resist", "@defence", "Dexterity", "Strength", "Intelligence"],
-      "note": { "tr": "%35 hareket hızı ilvl 82 ister; %30 için kaynaklar 65 ve 70 arasında çelişiyor.", "en": "35% movement speed needs ilvl 82; sources disagree whether 30% needs 65 or 70." }
+      "note": { "tr": "Hareket hızı: %25 ilvl 46, %30 ilvl 65, %35 ilvl 82 ister (1.0 oyun verisi).", "en": "Movement speed: 25% needs ilvl 46, 30% needs ilvl 65, 35% needs ilvl 82 (1.0 game data)." }
     },
     {
       "id": "armour-life-res",
@@ -62,7 +62,7 @@
       "classes": ["Helmet"],
       "name": { "tr": "Minion başlığı", "en": "Minion helmet" },
       "core": ["GlobalIncreaseMinionSpellSkillGemLevel"],
-      "want": ["IncreasedLife", "LocalEnergyShieldPercent", "LocalIncreasedEnergyShieldAndLife", "@resist", "Intelligence", "BaseSpirit"]
+      "want": ["IncreasedLife", "LocalEnergyShieldPercent", "LocalIncreasedEnergyShieldAndLife", "@resist", "Intelligence"]
     },
     {
       "id": "ring-res",

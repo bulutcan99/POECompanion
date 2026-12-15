@@ -48,6 +48,11 @@ pub struct PriceInfo {
     pub unit_div: Option<f64>,
     pub stack_ex: Option<f64>,
     pub category: String,
+    /// uniques: poe.ninja listing count, and whether its line has this item's base and corruption
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub listings: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exact: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -432,13 +437,21 @@ fn gear_suggestions(item: &ParsedItem, s: &Summary, db: &PriceDb, warnings: &mut
             }
         }
         Rarity::Unique => {
-            c.add(
-                "Fiyat kontrol",
-                "Unique fiyatları trade sitesinden kontrol edilmeli (bu sürümde unique fiyat verisi yok).".into(),
-                &[],
-                "dusuk",
-                60,
-            );
+            let known = db.unique(&item.name, &item.base_type, item.corrupted);
+            let text = match known {
+                Some((u, true)) if u.listings >= 5 => {
+                    format!("poe.ninja: ~{:.0} ex ({} ilan). Roll'ları iyiyse trade'de daha yükseğe bakılabilir.", u.ex, u.listings)
+                }
+                Some((u, true)) => {
+                    format!("poe.ninja: ~{:.0} ex ama yalnızca {} ilan var; fiyatı trade sitesinden doğrula.", u.ex, u.listings)
+                }
+                Some((u, false)) => format!(
+                    "poe.ninja'da bu base/corruption için satır yok; en yakın satır ~{:.0} ex ({} ilan, {}). Trade sitesinden doğrula.",
+                    u.ex, u.listings, u.base
+                ),
+                None => "poe.ninja'da bu unique'in fiyatı yok; trade sitesinden kontrol et.".into(),
+            };
+            c.add("Fiyat kontrol", text, &[], "dusuk", 60);
             c.add("Vaal Orb (kumar)", "Corrupt sonucu rastgele. Yalnızca ucuz kopyalarda dene.".into(), &["Vaal Orb"], "yuksek", 20);
         }
         _ => {}
@@ -467,6 +480,21 @@ pub fn analyze(item: ParsedItem, db: &PriceDb, recipes: &[Recipe], mechanics: &[
         unit_div: (db.divine_in_ex > 0.0).then(|| e.ex / db.divine_in_ex),
         stack_ex: item.stack_size.map(|n| n as f64 * e.ex),
         category: e.category.clone(),
+        listings: None,
+        exact: None,
+    });
+    // uniques: poe.ninja's stash listings by name, base and corruption
+    let price = price.or_else(|| {
+        (item.rarity == Rarity::Unique).then(|| db.unique(&item.name, &item.base_type, item.corrupted)).flatten().map(|(u, exact)| {
+            PriceInfo {
+                unit_ex: u.ex,
+                unit_div: (db.divine_in_ex > 0.0).then(|| u.ex / db.divine_in_ex),
+                stack_ex: None,
+                category: "Unique".into(),
+                listings: Some(u.listings),
+                exact: Some(exact),
+            }
+        })
     });
     let mechanic = entry.and_then(|e| {
         data::mechanic_for_category(mechanics, &e.category).map(|m| {
@@ -524,6 +552,38 @@ mod tests {
         db.insert("Ancient Jawbone", "Abyss", 340.0);
         db.insert("Preserved Rib", "Abyss", 12.0);
         db
+    }
+
+    #[test]
+    fn unique_gets_poe_ninja_price() {
+        let mut db = db();
+        db.uniques.insert(
+            "alpha's howl".into(),
+            vec![crate::prices::UniquePrice {
+                name: "Alpha's Howl".into(),
+                base: "Plumed Cap".into(),
+                corrupted: false,
+                ex: 900.0,
+                listings: 294,
+            }],
+        );
+        let it = parse(
+            "Item Class: Helmets
+Rarity: Unique
+Alpha's Howl
+Plumed Cap
+--------
+Item Level: 80
+--------
++2 to Level of all Minion Skills
+",
+        )
+        .unwrap();
+        let a = analyze(it, &db, &[], &[], &NO_EXTRAS);
+        let p = a.price.expect("unique price");
+        assert_eq!((p.unit_ex, p.listings, p.exact), (900.0, Some(294), Some(true)));
+        assert!((p.unit_div.unwrap() - 900.0 / 170.0).abs() < 1e-9);
+        assert!(a.suggestions.iter().any(|s| s.detail.contains("~900 ex (294 ilan)")), "{:?}", a.suggestions);
     }
 
     #[test]

@@ -24,6 +24,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Next steps** | Ranked by cost and odds: omen exalts, Abyss bones (desecrate), perfect essences, Whittling (it works out which mod goes), side-omen annuls, Reforging, Fracturing. Each step shows live prices and the expected cost per hit. |
 | **Craft routes** | Cheap-to-expensive routes per slot from community guides, each with its source, and the step your item is on. |
 | **Craft planner** | Pick a slot, goal, base and item level: see which mods can roll and up to which tier. |
+| **Unique prices** | poe.ninja's price for the unique you copied, matched by base (e.g. Runemastered) and corruption, with its listing count. |
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |
 | **Mechanics and profits** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
 | **Guide** | What experienced players know, in four parts: making currency, an endgame roadmap you tick off, leveling and beginner builds, and loot (what to pick up, what makes a rare valuable). Sourced, for PoE2 1.0. |
@@ -46,7 +47,7 @@ Updates are one click: the app checks GitHub Releases, tells you when a new vers
 More: [Privacy and safety](docs/privacy-and-safety.md).
 
 ## Honest limits
-- **Odds rest on community weights.** PoE2's game files have no mod spawn weights. The odds use the weights [Craft of Exile](https://www.craftofexile.com/weightings) publishes, which the community measured with recombinators (and estimated from trade listings for bases that can't be recombined). They are good estimates, not game data. Bases without known weights fall back to counting mod families ("3/12").
+- **Odds rest on community weights.** PoE2's game files have no mod spawn weights. The odds use the weights [Craft of Exile](https://www.craftofexile.com/weightings) publishes, which the community measured with recombinators (and estimated from trade listings for bases that can't be recombined). Bases without known weights (including swords, axes, claws, daggers, flails and STR/DEX/INT armour) fall back to counting mod families ("3/12"). They are good estimates, not game data. Bases without known weights fall back to counting mod families ("3/12").
 - Routes and some essence values come from community guides and are labelled `community`, `derived from rules` or `unverified` in the app.
 - League mechanics (Reforging, Bloodvial) can be turned off in Settings.
 

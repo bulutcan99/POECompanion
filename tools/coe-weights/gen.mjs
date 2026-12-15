@@ -67,6 +67,7 @@ for (const gi of Object.keys(db.groups)) {
 const siblingsOf = (gi) => [...new Set(Object.keys(db.groups).filter((o) => o !== gi && db.groups[o].class === db.groups[gi].class).map((o) => coeBaseOf[o]).filter(Boolean))];
 map.coeOnly = {};
 stats.borrowed = [];
+stats.placeholder = [];
 
 for (const [gi, g] of Object.entries(db.groups)) {
   const coeBase = coeBaseOf[gi];
@@ -146,8 +147,19 @@ for (const [gi, g] of Object.entries(db.groups)) {
       .sort();
     if (hit.length) blocks[fam] = hit;
   }
+  // Craft of Exile has no measured weights for some bases (one- and two-handed swords and axes, claws, daggers,
+  // flails, its hidden STR/DEX/INT armour): every tier is 1, the same placeholder PoE2's game files give every mod.
+  // Summed per family those would count tiers, which is worse than counting families, so such groups get no weights
+  // (the advisor then shows plain family counts) but keep their mod groups and tag blocks.
+  const own = Object.entries(out).filter(([id]) => !borrowed[db.mods[id]?.family]);
+  const placeholder = own.length > 0 && own.every(([, w]) => w === 1);
+  if (placeholder) {
+    stats.placeholder.push(`${gi} ${g.class}`);
+    for (const k of Object.keys(out)) delete out[k];
+  }
   groups[gi] = { coe_base: baseName.get(coeBase) ?? `${g.class} (Craft of Exile base ${coeBase}, hidden on its site)`, weights: out, modgroups: mgOut, blocks };
-  if (Object.keys(borrowed).length) groups[gi].borrowed = borrowed;
+  if (Object.keys(borrowed).length && !placeholder) groups[gi].borrowed = borrowed;
+  if (placeholder) groups[gi].placeholder = true;
 }
 
 const result = {
@@ -160,5 +172,6 @@ const result = {
 writeFileSync(root + "data/weights.json", JSON.stringify(result));
 if (process.env.COE_MAP) writeFileSync(process.env.COE_MAP, JSON.stringify(map));
 console.log(`groups ${stats.groups}/${Object.keys(db.groups).length}, mods matched ${stats.matched}/${stats.mods} (${((100 * stats.matched) / stats.mods).toFixed(1)}%)`);
+if (stats.placeholder.length) console.log("no measured weights (placeholder 1s), left unweighted:", stats.placeholder.join(", "));
 if (stats.borrowed.length) console.log("weights from another base of the class:", stats.borrowed.join("; "));
 if (stats.noBase.length) console.log("no Craft of Exile base:", stats.noBase.join(", "));

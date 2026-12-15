@@ -1348,8 +1348,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                             let names = p.iter().map(|(m, _)| m.text.lines().next().unwrap_or("")).collect::<Vec<_>>().join("; ");
                             t(
                                 lang,
-                                &format!("{b}: {} Bloodforged moddan biri, her biri ~%{each:.0} (oyun verisi): {names}.", p.len()),
-                                &format!("{b}: one of {} Bloodforged mods, ~{each:.0}% each (game data): {names}.", p.len()),
+                                &format!("{b}: {} Bloodforged moddan biri (hangileri gelebilir: oyun verisi; ağırlıklar bilinmediği için eşit varsayıldı, her biri ~%{each:.0}): {names}.", p.len()),
+                                &format!("{b}: one of {} Bloodforged mods (which ones: game data; weights unknown, assumed equal, ~{each:.0}% each): {names}.", p.len()),
                             )
                         })
                         .unwrap_or_default();
@@ -1446,7 +1446,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
         }
     }
 
-    // Reforging Bench: 3 failed items of this base become 1 new random item of the same base
+    // Forgemaster's Bench (called Reforging Bench before 1.0): 3 failed items of this base become 1 new random item of
+    // the same base
     if matches!(st.rarity, Rarity::Magic | Rarity::Rare) && !st.fractured {
         let keepers = st.mods.iter().filter(|m| State::keeper(m)).count();
         if keepers <= 1 {
@@ -1454,7 +1455,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 let pct = o.p * 100.0;
                 cx.step(
                     &mut out,
-                    t(lang, "Reforging Bench: 3 başarısız base → 1 yeni", "Reforging Bench: 3 failed bases → 1 new"),
+                    t(lang, "Forgemaster's Bench: 3 başarısız base → 1 yeni", "Forgemaster's Bench: 3 failed bases → 1 new"),
                     t(
                         lang,
                         &format!("Aynı base ve rarity'den 3 item koy, aynı base'in rastgele, identify edilmemiş bir item'ı çıkar. Yeni item'ın işlemeye değer çıkma şansı (hedefin ana modu ve toplam 2 hedef mod) ~%{pct:.0} (ağırlıklarla tam hesap; rare 4 modla çıkar varsayımı)."),
@@ -1478,8 +1479,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
     out
 }
 
-/// Reforging Bench (3 items of one base and rarity -> 1 random unidentified item of that base and rarity, maxroll's
-/// Reforging Bench guide): the chance the new item is worth working on (a core mod of the goal and two target mods in
+/// Forgemaster's Bench (3 items of one base and rarity -> 1 random unidentified item of that base and rarity; maxroll's
+/// guide still calls it by its pre-1.0 name, Reforging Bench): the chance the new item is worth working on (a core mod of the goal and two target mods in
 /// all), computed exactly over every weighted order of a fresh roll. Assumes a rare comes out with 4 mods (a 3-mod rare comes out with 4) and a magic item with 2.
 fn bench_reforge_odds(st: &State, cx: &Ctx) -> Option<Odds> {
     if st.want.is_empty() {
@@ -1969,7 +1970,7 @@ Item Level: 82
         )
         .unwrap();
         let r = report(&it, Some("boots-ms"), &f.cx()).unwrap();
-        let s = r.steps.iter().find(|s| s.title.contains("Reforging Bench")).expect("reforging bench step");
+        let s = r.steps.iter().find(|s| s.title.contains("Forgemaster's Bench")).expect("forgemaster's bench step");
         let o = s.odds.as_ref().unwrap();
         // exact enumeration in tools (Node, same weights and block rules) gives 0.2161
         assert!(o.weighted && (o.p - 0.2161).abs() < 0.001, "{o:?}");
@@ -1989,7 +1990,7 @@ Item Level: 82
         .unwrap();
         let t0 = std::time::Instant::now();
         let r = report(&bow, Some("martial-phys"), &f.cx()).unwrap();
-        assert!(r.steps.iter().any(|s| s.title.contains("Reforging Bench")));
+        assert!(r.steps.iter().any(|s| s.title.contains("Forgemaster's Bench")));
         assert!(t0.elapsed().as_millis() < 3000, "{:?}", t0.elapsed());
     }
 

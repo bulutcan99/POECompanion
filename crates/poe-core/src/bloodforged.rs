@@ -1,8 +1,8 @@
 //! Bloodforged mods (Conquerors of Wraeclast): what a Bloodvial mark becomes at the Reforging Bench.
 //!
 //! From the game files (`data/bloodforged.json`, built by `tools/bloodforged/gen.mjs` from RePoE). A mod spawns on an
-//! item when the first of its spawn tags that the base carries has a weight above 0. Every Bloodforged mod in 1.0 has
-//! weight 1, so the mods an item can roll are equally likely.
+//! item when the first of its spawn tags that the base carries has a weight above 0. The weights themselves are hidden:
+//! PoE2's game files give every mod weight 1, so the mods an item can roll are assumed equally likely.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;

@@ -3,8 +3,8 @@
 //
 //   node tools/bloodforged/gen.mjs [mods.json]
 //
-// Each mod spawns on the items whose base tags its spawn weights allow (first matching tag wins, as in the game);
-// in 1.0 every one has weight 1, so all mods an item can roll are equally likely. Craft of Exile's 1.0 data lists
+// Each mod spawns on the items whose base tags its spawn weights allow (first matching tag wins, as in the game). The
+// weights themselves are hidden (PoE2's game files give every mod 1), so the advisor assumes them equal. Craft of Exile's 1.0 data lists
 // the bow, quarterstaff, body armour, gloves, boots, sceptre and belt ones on every item class; the game files don't.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

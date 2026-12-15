@@ -2,10 +2,18 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.5.2 (2026-12-16)
+- **Bench names fixed:** the 3 → 1 bench (essences, runes, catalysts, soul cores, emotions, 3 items of one base) is the **Forgemaster's Bench** in Act 3. The 1.0 patch notes renamed it from Reforging Bench, and "Reforging Bench" now means only Varric's Forgemark bench. 0.5.1 had this backwards (maxroll's guide still uses the old name).
+- **Essences:** 3 of the same essence give 1 random essence (rarely a Greater), not the next tier. The Opportunities tab no longer shows Lesser → normal or normal → Greater essence profits that don't exist.
+- **Odds no longer pretend to be weighted where nothing is known:** Craft of Exile has only placeholder weights (every tier 1) for swords, axes, claws, daggers, flails and STR/DEX/INT armour, so those bases now show plain family counts ("3/12") instead of odds that counted tiers.
+- **Unique prices:** a copied unique now shows poe.ninja's price for its base (plain or Runemastered) and corruption, with the listing count, and a warning when listings are few or no line matches.
+- **About:** the data sources and privacy texts mention Craft of Exile weights and the optional AI assistant.
+- **Bloodvials:** the chance of each Bloodforged mod is now labelled as assumed equal; the game files say which mods can come, not how likely each is.
+
 ## 0.5.1 (2026-12-16)
 - **Craft engine checked against Craft of Exile on 2,100 random items over every base.** Fixes from it: mods that share a mod group (chill, freeze and shock duration; spell level lines) or block each other by tag (one element's line on caster weapons) no longer show up together; Greater and Perfect currency count only tiers at their minimum modifier level, so their odds differ from a normal orb; Chaos + Omen of Whittling counts the odds after the removal, so a full item gets odds too.
 - **All 2,100 Craft of Exile checks now match** (150 couldn't run before: Craft of Exile's page can't open its STR/DEX/INT armour bases and breaks on daggers; the checker now works around both). Every mod in our database now has a weight: the STR/DEX/INT gloves' Critical Hit Chance was missing because Craft of Exile has a different mod there.
-- **Bloodvials:** the reforge step lists the Bloodforged mods a Bloodvial can give on that item and the chance of each, from the game files (all equal). No Bloodvial is suggested on claws, axes, flails, shields or foci, which have none. The "+1 Charm Slot" belt route now shows 1/8 instead of "unknown".
+- **Bloodvials:** the reforge step lists the Bloodforged mods a Bloodvial can give on that item (from the game files' spawn tags) and the chance of each, assumed equal because the real weights are hidden. No Bloodvial is suggested on claws, axes, flails, shields or foci, which have none. The "+1 Charm Slot" belt route now shows it is one of 8 possible mods.
 - **Forgemark reforge odds:** the reforge step now shows the exact chance that at least one new fractured mod is a target mod (each mark rolls on its own side, Greater 35+ / Perfect 50+). Rules checked against the game text and Craft of Exile's 1.0 data: plain Forgemarks up to item level 64, Upgrading ones up to 35, Bloodvials suffix only and from item level 65, Bloodvial of Komaki on weapons only (not quivers).
 - **Reforging Bench:** for a failed rare or magic item the advisor now suggests reforging three of the same base, with the exact chance the new item is worth working on.
 - **Bench recipes:** the 3 → 1 catalyst, soul core and essence recipes are on the Reforging Bench, not the Forgemaster's Bench; catalyst and soul core are now confirmed for 1.0.

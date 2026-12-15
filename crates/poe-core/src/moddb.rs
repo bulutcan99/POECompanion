@@ -437,7 +437,7 @@ impl ModDb {
     }
 
     /// Every family that can roll on an empty item of this base, with what it shuts out once on the item: its own mod
-    /// groups (taken) and the families it tag-blocks. For exact multi-roll odds (Reforging Bench, Alchemy).
+    /// groups (taken) and the families it tag-blocks. For exact multi-roll odds (Forgemaster's Bench, Alchemy).
     pub fn roll_pool(&self, base: &Base, ilvl: u32) -> Vec<PoolFamily> {
         let mg = self.modgroups.get(&base.group);
         let bl = self.blocks.get(&base.group);

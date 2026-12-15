@@ -259,7 +259,8 @@ function renderAnalysis(a) {
   if (a.price || a.mechanic) {
     const m = a.mechanic;
     html += `<div class="card"><h2>${T("value")}</h2>
-      ${a.price ? `<div class="row"><span class="big">${fmtEx(a.price.unit_ex)}</span><span class="muted">${esc(a.price.category)} · ${T("perUnit")}</span></div>` : ""}
+      ${a.price ? `<div class="row"><span class="big">${fmtEx(a.price.unit_ex)}</span><span class="muted">${esc(a.price.category)} · ${a.price.listings != null ? T("listings")(a.price.listings) : T("perUnit")}</span></div>` : ""}
+      ${a.price?.listings != null && (a.price.exact === false || a.price.listings < 5) ? `<div class="meta">${T(a.price.exact === false ? "uniqueInexact" : "uniqueThin")}</div>` : ""}
       ${a.price?.stack_ex != null ? `<div class="row"><span>${T("stackTotal")}</span><strong>${fmtEx(a.price.stack_ex)}</strong></div>` : ""}
       ${m ? `<div class="row gap-top"><span>${esc(m.mechanic)}${m.tier ? ` · <strong>${esc(m.tier)}</strong>` : ""}</span><span class="vt ${m.value_tier}">${m.value_tier}</span></div>
         ${m.notes.map((n) => `<div class="meta">${esc(n)}</div>`).join("")}

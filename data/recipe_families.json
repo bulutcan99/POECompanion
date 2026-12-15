@@ -1,25 +1,25 @@
 [
   {
     "id": "essence-lesser",
-    "kind": "upgrade",
-    "name": "Lesser → normal Essence",
-    "from": "Lesser Essence of {x}",
-    "to": "Essence of {x}",
-    "how": "Reforging Bench: aynı tipten 3 Lesser Essence → 1 Essence.",
-    "verified": true,
-    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
+    "kind": "random",
+    "name": "3 Lesser Essence → rastgele Lesser Essence",
+    "input": "Lesser Essence of {x}",
+    "pool": "Lesser Essence of *",
+    "how": "Forgemaster's Bench: aynı essence'tan 3 Lesser Essence → 1 rastgele Lesser Essence (aynısı da çıkabilir; çok nadiren Greater).",
+    "note": "maxroll: aynı essence'tan 3 tane → 1 rastgele essence, çok küçük bir ihtimalle Greater. Sonucun tier'ı ve ağırlıkları rehberde yok; aynı tier'dan eşit olasılık varsayıldı. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
+    "verified": false,
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
   {
     "id": "essence-normal",
-    "kind": "upgrade",
-    "name": "Essence → Greater Essence",
-    "from": "Essence of {x}",
-    "to": "Greater Essence of {x}",
-    "how": "Reforging Bench: aynı tipten 3 Essence → 1 Greater Essence.",
-    "verified": true,
-    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
+    "kind": "random",
+    "name": "3 Essence → rastgele Essence",
+    "input": "Essence of {x}",
+    "pool": "Essence of *",
+    "how": "Forgemaster's Bench: aynı essence'tan 3 Essence → 1 rastgele Essence (aynısı da çıkabilir; çok nadiren Greater).",
+    "note": "maxroll: aynı essence'tan 3 tane → 1 rastgele essence, çok küçük bir ihtimalle Greater. Sonucun tier'ı ve ağırlıkları rehberde yok; aynı tier'dan eşit olasılık varsayıldı. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
+    "verified": false,
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
   {
     "id": "essence-greater",
@@ -27,8 +27,8 @@
     "name": "3 Greater Essence → rastgele Greater Essence",
     "input": "Greater Essence of {x}",
     "pool": "Greater Essence of *",
-    "how": "Reforging Bench: aynı tipten 3 Greater Essence → 1 rastgele Greater Essence (aynısı da çıkabilir).",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı.",
+    "how": "Forgemaster's Bench: aynı tipten 3 Greater Essence → 1 rastgele Greater Essence (aynısı da çıkabilir).",
+    "note": "maxroll: aynı essence'tan 3 tane → 1 rastgele essence, çok küçük bir ihtimalle Greater. Sonucun tier'ı ve ağırlıkları rehberde yok; aynı tier'dan eşit olasılık varsayıldı. Greater/Perfect için rehber ayrıca bir şey söylemiyor; oyunda kontrol et. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
     "verified": false,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
@@ -38,8 +38,8 @@
     "name": "3 Perfect Essence → rastgele Perfect Essence",
     "input": "Perfect Essence of {x}",
     "pool": "Perfect Essence of *",
-    "how": "Reforging Bench: aynı tipten 3 Perfect Essence → 1 rastgele Perfect Essence (aynısı da çıkabilir).",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı.",
+    "how": "Forgemaster's Bench: aynı tipten 3 Perfect Essence → 1 rastgele Perfect Essence (aynısı da çıkabilir).",
+    "note": "maxroll: aynı essence'tan 3 tane → 1 rastgele essence, çok küçük bir ihtimalle Greater. Sonucun tier'ı ve ağırlıkları rehberde yok; aynı tier'dan eşit olasılık varsayıldı. Greater/Perfect için rehber ayrıca bir şey söylemiyor; oyunda kontrol et. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
     "verified": false,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
@@ -49,10 +49,10 @@
     "name": "Lesser Rune → Rune",
     "from": "Lesser {x} Rune",
     "to": "{x} Rune",
-    "how": "Reforging Bench: aynı tipten 3 Lesser Rune → 1 Rune.",
+    "how": "Forgemaster's Bench: aynı tipten 3 Lesser Rune → 1 Rune.",
     "verified": true,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
+    "note": "maxroll: aynı rune'dan 3 Lesser → 1 normal, 3 normal → 1 Greater. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı)."
   },
   {
     "id": "rune-normal",
@@ -60,10 +60,10 @@
     "name": "Rune → Greater Rune",
     "from": "{x} Rune",
     "to": "Greater {x} Rune",
-    "how": "Reforging Bench: aynı tipten 3 Rune → 1 Greater Rune.",
+    "how": "Forgemaster's Bench: aynı tipten 3 Rune → 1 Greater Rune.",
     "verified": true,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
+    "note": "maxroll: aynı rune'dan 3 Lesser → 1 normal, 3 normal → 1 Greater. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı)."
   },
   {
     "id": "liquid-emotion",
@@ -81,10 +81,10 @@
       "Concentrated Liquid Suffering",
       "Concentrated Liquid Isolation"
     ],
-    "how": "Reforging Bench: aynı tipten 3 Liquid Emotion → 1 tier üstü (en üst: Concentrated Liquid Isolation; Potent ve Ancient emotion'lar birleşmez).",
+    "how": "Forgemaster's Bench: aynı tipten 3 Liquid Emotion → 1 tier üstü (en üst: Concentrated Liquid Isolation; Potent ve Ancient emotion'lar birleşmez).",
     "verified": true,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
+    "note": "maxroll: aynı emotion'dan 3 tane → 1 tane bir üst tier. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı)."
   },
   {
     "id": "catalyst",
@@ -95,8 +95,8 @@
     "exclude": [
       "Refined *"
     ],
-    "how": "Reforging Bench: aynı tipten 3 Catalyst → 1 rastgele Catalyst.",
-    "note": "maxroll'un 1.0 Reforging Bench rehberi doğruluyor: aynı tipten 3 Catalyst → 1 rastgele Catalyst. Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
+    "how": "Forgemaster's Bench: aynı tipten 3 Catalyst → 1 rastgele Catalyst.",
+    "note": "maxroll: aynı catalyst'ten 3 tane → 1 rastgele catalyst. Ağırlıklar bilinmiyor; eşit olasılık varsayıldı. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
     "verified": true,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
@@ -106,8 +106,8 @@
     "name": "3 Refined Catalyst → rastgele Refined Catalyst",
     "input": "Refined {x} Catalyst",
     "pool": "Refined * Catalyst",
-    "how": "Reforging Bench: aynı tipten 3 Refined Catalyst → 1 rastgele Refined Catalyst.",
-    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı.",
+    "how": "Forgemaster's Bench: aynı tipten 3 Refined Catalyst → 1 rastgele Refined Catalyst.",
+    "note": "maxroll normal catalyst'ler için 3 → 1 rastgele kuralını veriyor, Refined için bir şey söylemiyor; oyunda kontrol et. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
     "verified": false,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
@@ -117,8 +117,8 @@
     "name": "3 Soul Core → rastgele Soul Core",
     "input": "Soul Core of {x}",
     "pool": "Soul Core of *",
-    "how": "Reforging Bench: aynı tipten 3 normal Soul Core → 1 rastgele normal Soul Core.",
-    "note": "maxroll'un 1.0 Reforging Bench rehberi doğruluyor: aynı tipten 3 Soul Core → 1 rastgele Soul Core. Attribute Soul Core'ları reforge edilemeyebilir (rehber bunu olası bir hata olarak anıyor). Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
+    "how": "Forgemaster's Bench: aynı tipten 3 normal Soul Core → 1 rastgele normal Soul Core.",
+    "note": "maxroll: aynı Soul Core'dan 3 tane → 1 rastgele Soul Core. Attribute Soul Core'ları reforge edilemeyebilir (rehber bunu olası bir hata olarak anıyor). Ağırlıklar bilinmiyor; eşit olasılık varsayıldı. Act 3'teki Forgemaster's Bench'te (1.0'dan önce adı Reforging Bench'ti; 1.0 yama notu: \"The Reforging Bench has been renamed to the Forgemaster's Bench\". Bugün Reforging Bench, Varric'in Forgemark tezgâhı).",
     "verified": true,
     "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   }

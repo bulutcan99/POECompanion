@@ -21,6 +21,7 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Sıradaki adımlar:** maliyete ve olasılığa göre sıralı. Omen'li Exalt, Abyss kemiği (Desecrate), Perfect Essence, Whittling (silinecek modu kesin hesaplar), taraf omen'li Annul, Reforging, Fracturing. Her adımda canlı fiyat ve isabet başına beklenen maliyet yazar.
 - **Craft rotaları:** her slot için topluluk rehberlerinden derlenmiş ucuz → pahalı rotalar; her biri kaynağıyla. Item'ın hangi adımda olduğunu işaretler.
 - **Craft planlayıcı:** slot, hedef, base ve ilvl seç; hangi modların hangi tier'a kadar gelebildiğini gör.
+- **Unique fiyatı:** kopyaladığın unique'in poe.ninja fiyatı; base (ör. Runemastered) ve corruption'a göre eşleşir, ilan sayısıyla birlikte.
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
 - **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
 - **Rehber:** deneyimli oyuncuların bildikleri, dört bölümde: para kazanma, işaretleyerek ilerlediğin endgame yol haritası, leveling ve yeni başlayana uygun buildler, loot (neyi toplamalı, rare'i ne değerli yapar). PoE2 1.0 için, kaynaklı.
@@ -41,7 +42,7 @@ Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çık
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
 ## Dürüst sınırlar
-- **Olasılıklar topluluk ağırlıklarına dayanır.** PoE2'nin oyun dosyalarında mod spawn ağırlıkları yok. Olasılıklar, [Craft of Exile](https://www.craftofexile.com/weightings)'ın yayınladığı ağırlıkları kullanır; bunları topluluk recombinator deneyleriyle ölçtü (recombine edilemeyen base'lerde trade ilanlarından tahmin etti). İyi tahminlerdir, oyun verisi değildir. Ağırlığı bilinmeyen base'lerde mod ailesi sayısına ("3/12") düşülür.
+- **Olasılıklar topluluk ağırlıklarına dayanır.** PoE2'nin oyun dosyalarında mod spawn ağırlıkları yok. Olasılıklar, [Craft of Exile](https://www.craftofexile.com/weightings)'ın yayınladığı ağırlıkları kullanır; bunları topluluk recombinator deneyleriyle ölçtü (recombine edilemeyen base'lerde trade ilanlarından tahmin etti). İyi tahminlerdir, oyun verisi değildir. Ağırlığı bilinmeyen base'lerde (kılıç, balta, pençe, hançer, flail ve STR/DEX/INT zırhlar dahil) mod ailesi sayısına ("3/12") düşülür.
 - Rotalar ve bazı essence değerleri topluluk kaynaklıdır; uygulamada `topluluk`, `kurallardan türetildi` veya `doğrulanmadı` diye etiketlenir.
 - Lig mekanikleri (Reforging, Bloodvial) Ayarlar'dan kapatılabilir.
 

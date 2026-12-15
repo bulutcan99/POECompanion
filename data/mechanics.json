@@ -59,7 +59,7 @@
       { "match": "Breachstone", "tier": "Breachstone", "rank": 3, "note": "Atlas'ta Breach Stronghold açar." },
       { "match": "Refined *", "tier": "Refined catalyst (jewel)", "rank": 2, "note": "Jewel'a uygulanır." },
       { "match": "* Catalyst", "tier": "Catalyst (ring/amulet)", "rank": 2, "note": "Ring veya amulet'e uygulanır." },
-      { "match": "* Catalyst", "note": "Aynı tipten 3 tane Reforging Bench'te rastgele 1 catalyst'e döner (maxroll 1.0 rehberi)." }
+      { "match": "* Catalyst", "note": "Aynı tipten 3 tane Forgemaster's Bench'te rastgele 1 catalyst'e döner (maxroll 1.0 rehberi; tezgâhın eski adı Reforging Bench)." }
     ]
   },
   {
@@ -92,23 +92,23 @@
   {
     "id": "essence",
     "name": "Essence",
-    "summary": "Lesser / normal / Greater essence Magic item'ı Rare'e yükseltir ve garantili mod ekler. Perfect ve özel essence'lar Rare item'dan rastgele bir mod silip garantili mod ekler. Forgemaster's Bench'te aynı tipten 3 Lesser → 1 normal, 3 normal → 1 Greater olur.",
+    "summary": "Lesser / normal / Greater essence Magic item'ı Rare'e yükseltir ve garantili mod ekler. Perfect ve özel essence'lar Rare item'dan rastgele bir mod silip garantili mod ekler. Forgemaster's Bench'te aynı essence'tan 3 tane → 1 rastgele essence (çok nadiren Greater; maxroll 1.0 rehberi).",
     "ninja_types": ["Essences"],
     "verified": true,
     "source": "https://conquestcapped.com/guides/path-of-exile-2/essences/",
     "rules": [
-      { "match": "Lesser Essence *", "tier": "Lesser", "rank": 1, "note": "Magic → Rare + garantili mod. 3 tane → normal Essence." },
+      { "match": "Lesser Essence *", "tier": "Lesser", "rank": 1, "note": "Magic → Rare + garantili mod. 3 tane → rastgele essence (Forgemaster's Bench)." },
       { "match": "Greater Essence *", "tier": "Greater", "rank": 3, "note": "Magic → Rare + garantili mod." },
-      { "match": "Greater Essence *", "note": "3 tane → rastgele Greater Essence: Reforging Bench'te (Forgemaster's değil). maxroll 1.0 rehberi essence'lar için 3 → 1 rastgeleyi doğruluyor, Greater için ayrıca söylemiyor; oyunda kontrol et.", "verified": false },
+      { "match": "Greater Essence *", "note": "3 tane → rastgele Greater Essence: Forgemaster's Bench'te (eski adı Reforging Bench). maxroll 1.0 rehberi essence'lar için 3 → 1 rastgeleyi doğruluyor, Greater için ayrıca söylemiyor; oyunda kontrol et.", "verified": false },
       { "match": "Perfect Essence *", "tier": "Perfect", "rank": 4, "note": "Rare'den rastgele mod siler, garantili mod ekler." },
-      { "match": "Perfect Essence *", "note": "3 tane → rastgele Perfect Essence: Reforging Bench'te (Forgemaster's değil). maxroll 1.0 rehberi essence'lar için 3 → 1 rastgeleyi doğruluyor, Perfect için ayrıca söylemiyor; oyunda kontrol et.", "verified": false },
+      { "match": "Perfect Essence *", "note": "3 tane → rastgele Perfect Essence: Forgemaster's Bench'te (eski adı Reforging Bench). maxroll 1.0 rehberi essence'lar için 3 → 1 rastgeleyi doğruluyor, Perfect için ayrıca söylemiyor; oyunda kontrol et.", "verified": false },
       { "match": "Essence of Hysteria", "tier": "Özel", "rank": 5, "note": "Rare'den rastgele mod siler, slota göre garantili mod ekler (Helmet, Body, Gloves, Boots, Ring, Amulet, Belt, Shield, Quiver, Focus)." },
       { "match": "Essence of Delirium", "tier": "Özel", "rank": 5, "note": "Body Armour: rastgele bir Notable Passive allocate eder." },
       { "match": "Essence of Horror", "tier": "Özel", "rank": 5, "note": "Gloves/Boots: soketli Augment item'ların etkisi %60 artar." },
       { "match": "Essence of Insanity", "tier": "Özel", "rank": 5, "note": "Belt: corrupt edilince item iki Enchantment alır." },
       { "match": "Essence of the Abyss", "tier": "Özel", "rank": 5, "note": "Ekipmana Mark of the Abyssal Lord ekler; sonraki desecration bunu Desecrated moda çevirir." },
       { "match": "Essence of the Breach", "tier": "Özel", "rank": 5, "note": "Ring/Amulet: +%20 maksimum Quality, 1.0'dan beri Fractured mod olarak." },
-      { "match": "Essence of *", "tier": "Normal", "rank": 2, "note": "Magic → Rare + garantili mod. 3 tane → Greater Essence." }
+      { "match": "Essence of *", "tier": "Normal", "rank": 2, "note": "Magic → Rare + garantili mod. 3 tane → rastgele essence (Forgemaster's Bench)." }
     ]
   },
   {
@@ -141,7 +141,7 @@
       { "match": "Perfect *", "tier": "Perfect", "rank": 4 }
   ] },
   { "id": "soulcores", "name": "Soul Core", "summary": "Augment soketine takılan soul core'lar; takıldıktan sonra geri çıkarılamaz ama başka bir Augment ile değiştirilebilir. 1.0'da Soul Core of Vizoma eklendi, Soul Core of Quipolatl Limited to 1 oldu.", "ninja_types": ["SoulCores"], "verified": true, "source": "https://poe2db.tw/us/Soul_Core_of_Vizoma", "rules": [] },
-  { "id": "reforging", "name": "Reforging (Conquerors of Wraeclast)", "summary": "1.0 ligi Conquerors of Wraeclast: castle treasury'lerinden çıkan Forgemark ve Bloodvial'ler. Seçtiğin modun yerine mark koyarsın, Reforging Bench'te tüm mark'lar tek seferde rastgele FRACTURED moda döner. Iron: silah/quiver, Hide: zırh/belt, Gold: amulet/ring, Raw Bloodstone: jewel. Normal → Greater → Perfect Forgemark. Bloodvial yalnızca suffix'e Bloodmark koyar, item başına bir tane; Bloodforged modların hepsi oyun verisinde eşit ağırlıklı.", "ninja_types": ["Forgemarks"], "verified": true, "source": "https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/", "rules": [
+  { "id": "reforging", "name": "Reforging (Conquerors of Wraeclast)", "summary": "1.0 ligi Conquerors of Wraeclast: castle treasury'lerinden çıkan Forgemark ve Bloodvial'ler. Seçtiğin modun yerine mark koyarsın, Reforging Bench'te tüm mark'lar tek seferde rastgele FRACTURED moda döner. Iron: silah/quiver, Hide: zırh/belt, Gold: amulet/ring, Raw Bloodstone: jewel. Normal → Greater → Perfect Forgemark. Bloodvial yalnızca suffix'e Bloodmark koyar, item başına bir tane; hangi Bloodforged modların gelebileceği oyun verisinde var, ağırlıkları bilinmiyor.", "ninja_types": ["Forgemarks"], "verified": true, "source": "https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/", "rules": [
       { "match": "Crimson Iron", "tier": "Forgemark", "rank": 1, "note": "Silah/quiver'da seçtiğin modun yerine Forgemark koyar." },
       { "match": "Scarlet Hide", "tier": "Forgemark", "rank": 1, "note": "Zırh/belt'te seçtiğin modun yerine Forgemark koyar." },
       { "match": "Vermilion Gold", "tier": "Forgemark", "rank": 1, "note": "Amulet/ring'de seçtiğin modun yerine Forgemark koyar." },

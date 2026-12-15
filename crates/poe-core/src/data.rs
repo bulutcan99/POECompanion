@@ -397,8 +397,11 @@ mod tests {
         let (fs, _) = load_families(None);
         let rs = expand_families(&fs, &db);
         let has = |input: &str, out: &str| rs.iter().any(|r| r.inputs[0].item == input && r.outputs.iter().any(|o| o.item == out));
-        assert!(has("Lesser Essence of Ice", "Essence of Ice"));
-        assert!(has("Essence of Ice", "Greater Essence of Ice"));
+        // 3 of the same essence -> 1 random essence of that tier (maxroll), not the next tier
+        assert!(has("Lesser Essence of Ice", "Lesser Essence of Ice"));
+        assert!(!has("Lesser Essence of Ice", "Essence of Ice"));
+        assert!(has("Essence of Ice", "Essence of Ice"));
+        assert!(!has("Essence of Ice", "Greater Essence of Ice"));
         assert!(has("Lesser Glacial Rune", "Glacial Rune"));
         assert!(has("Diluted Liquid Ire", "Diluted Liquid Guilt"));
         // Normal catalyst havuzu Refined'i icermez.

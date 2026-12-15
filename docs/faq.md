@@ -11,7 +11,7 @@ The installer isn't code-signed yet. Click **More info → Run anyway**. You can
 - The game must be in Windowed or Windowed Fullscreen for the window to show over it.
 
 **"Not an item" / nothing recognised.**
-The game client must be in English. Copy with `Ctrl+C` while hovering the item (`Ctrl+Alt+C` gives more detail). Unique, currency and gem items get less advice than rares and magic items.
+The game client must be in English. Copy with `Ctrl+C` while hovering the item (`Ctrl+Alt+C` gives more detail). Unique, currency and gem items get less advice than rares and magic items: uniques get poe.ninja's price for their base and corruption, with the listing count.
 
 **Prices say "error" or look old.**
 poe.ninja may be down or blocked on your network. The app keeps using the last prices it saved and retries every 15 minutes; press ⟳ to retry now. Check the league in Settings.

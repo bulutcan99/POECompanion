@@ -166,7 +166,7 @@ for (const r of results) {
     const full = s.present.filter((id) => db.mods[id]?.affix === side).length >= (s.max ?? 3);
     if (full) continue; // a full side takes no new mod; CoE's table doesn't model that, the game does
     const pool = { ...(r.pool[side] ?? {}) };
-    for (const [family, w] of Object.entries(s.want[side])) {
+    for (let [family, w] of Object.entries(s.want[side])) {
       const aids = aidsOf(s.group, side, family);
       let cw = 0;
       for (const a of aids) if (pool[a] != null) (cw += pool[a]), delete pool[a];
@@ -183,6 +183,8 @@ for (const r of results) {
       theirs[key] = cw;
       oursTotal += w ?? 0;
       theirsTotal += cw;
+      // groups without measured weights: Craft of Exile shows placeholder 1s, we show none; compare the pool only
+      if (weights.groups[s.group]?.placeholder && cw > 0) w = cw;
       if (cw === 0 && borrowedFam(s.group, family)) {
         issues.coeData.push(`#${s.id} ${s.base}: ${key} missing on Craft of Exile's base (weight from ${weights.groups[s.group].borrowed[family]})`);
         oursTotal -= w ?? 0;

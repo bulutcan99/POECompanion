@@ -18,6 +18,11 @@ struct RawWeights {
 #[derive(Deserialize)]
 struct RawWeightGroup {
     weights: HashMap<String, u32>,
+    #[serde(default)]
+    modgroups: HashMap<String, Vec<String>>,
+    /// family -> families it blocks through Craft of Exile's tag blocks
+    #[serde(default)]
+    blocks: HashMap<String, Vec<String>>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -94,6 +99,19 @@ pub struct FamilyOption {
     pub top_weight: Option<u32>,
 }
 
+/// A family in `ModDb::roll_pool`.
+#[derive(Debug, Clone)]
+pub struct PoolFamily {
+    pub family: String,
+    /// false = prefix, true = suffix
+    pub side: bool,
+    pub weight: Option<u32>,
+    /// mod groups it takes on the item (another family sharing one can't roll)
+    pub groups: Vec<String>,
+    /// families it blocks by tag
+    pub blocks: Vec<String>,
+}
+
 #[allow(dead_code)]
 pub struct ModDb {
     pub version: String,
@@ -105,6 +123,10 @@ pub struct ModDb {
     shapes: HashMap<String, Vec<(String, usize)>>,
     /// group index -> mod id -> spawn weight
     weights: HashMap<usize, HashMap<String, u32>>,
+    /// group index -> family -> mod groups it shares with others (Craft of Exile); unlisted families block only themselves
+    modgroups: HashMap<usize, HashMap<String, Vec<String>>>,
+    /// group index -> family -> families its mods block by tag (one element's damage line blocks the others)
+    blocks: HashMap<usize, HashMap<String, Vec<String>>>,
 }
 
 /// Bir satirin "kalibi": sayilar `#` olur, araliklar degerleriyle birlikte doner.
@@ -176,7 +198,15 @@ impl ModDb {
     /// Loads spawn weights (data/weights.json format).
     pub fn set_weights(&mut self, s: &str) -> Result<(), String> {
         let raw: RawWeights = serde_json::from_str(s).map_err(|e| format!("weights.json: {e}"))?;
-        self.weights = raw.groups.into_iter().filter_map(|(k, g)| k.parse().ok().map(|k| (k, g.weights))).collect();
+        self.weights.clear();
+        self.modgroups.clear();
+        self.blocks.clear();
+        for (k, g) in raw.groups {
+            let Ok(k) = k.parse() else { continue };
+            self.weights.insert(k, g.weights);
+            self.modgroups.insert(k, g.modgroups);
+            self.blocks.insert(k, g.blocks);
+        }
         Ok(())
     }
 
@@ -200,7 +230,17 @@ impl ModDb {
         let mut base_names: Vec<(String, String)> = raw.bases.keys().map(|k| (k.to_lowercase(), k.clone())).collect();
         // Uzun isim once: "Runemastered Runic Fork" "Runic Fork"tan once denenmeli.
         base_names.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then(a.0.cmp(&b.0)));
-        Ok(Self { version: raw.version, groups: raw.groups, bases: raw.bases, base_names, mods: raw.mods, shapes, weights: HashMap::new() })
+        Ok(Self {
+            version: raw.version,
+            groups: raw.groups,
+            bases: raw.bases,
+            base_names,
+            mods: raw.mods,
+            shapes,
+            weights: HashMap::new(),
+            modgroups: HashMap::new(),
+            blocks: HashMap::new(),
+        })
     }
 
     pub fn base_count(&self) -> usize {
@@ -352,18 +392,33 @@ impl ModDb {
 
     /// Verilen tarafta, item'da olmayan ve bu ilvl'da cikabilen aileler.
     pub fn open_families(&self, base: &Base, ilvl: u32, side: &str, present: &HashSet<String>) -> Vec<FamilyOption> {
+        self.open_families_min(base, ilvl, side, present, 0)
+    }
+
+    /// Like `open_families`, for currency with a minimum modifier level (Greater/Perfect orbs, Ancient bones):
+    /// only tiers whose level is at least `min_lvl` can roll, and families with no such tier drop out.
+    pub fn open_families_min(&self, base: &Base, ilvl: u32, side: &str, present: &HashSet<String>, min_lvl: u32) -> Vec<FamilyOption> {
         let g = self.group(base);
         let Some(fams) = g.mods.get(side) else { return Vec::new() };
+        // mod groups taken by the mods already on the item
+        let mg = self.modgroups.get(&base.group);
+        let groups_of = |fam: &str| -> Vec<String> { mg.and_then(|m| m.get(fam)).cloned().unwrap_or_else(|| vec![fam.to_string()]) };
+        let taken: HashSet<String> = present.iter().flat_map(|f| groups_of(f)).collect();
+        let bl = self.blocks.get(&base.group);
+        let blocked: HashSet<&String> = present.iter().filter_map(|f| bl.and_then(|b| b.get(f))).flatten().collect();
         let mut out = Vec::new();
         for (fam, list) in fams {
-            if present.contains(fam) {
+            if present.contains(fam) || blocked.contains(fam) || groups_of(fam).iter().any(|g| taken.contains(g)) {
                 continue;
             }
             let Some(p) = list.iter().rposition(|id| self.mods[id].ilvl <= ilvl) else { continue };
             let d = &self.mods[&list[p]];
             let tiers = list.len() as u32;
             let w = self.weights.get(&base.group);
-            let reach = &list[..=p];
+            // tiers at or above the minimum level; a family with none rolls its highest available tier
+            // (Craft of Exile's rule for Greater/Perfect currency)
+            let lo = list[..=p].iter().position(|id| self.mods[id].ilvl >= min_lvl).unwrap_or(p);
+            let reach = &list[lo..=p];
             let weight = w.and_then(|w| reach.iter().map(|id| w.get(id).copied()).sum::<Option<u32>>());
             let top_weight = w.and_then(|w| w.get(&list[p]).copied());
             out.push(FamilyOption {
@@ -378,6 +433,23 @@ impl ModDb {
             });
         }
         out.sort_by(|a, b| a.family.cmp(&b.family));
+        out
+    }
+
+    /// Every family that can roll on an empty item of this base, with what it shuts out once on the item: its own mod
+    /// groups (taken) and the families it tag-blocks. For exact multi-roll odds (Reforging Bench, Alchemy).
+    pub fn roll_pool(&self, base: &Base, ilvl: u32) -> Vec<PoolFamily> {
+        let mg = self.modgroups.get(&base.group);
+        let bl = self.blocks.get(&base.group);
+        let none = HashSet::new();
+        let mut out = Vec::new();
+        for side in ["prefix", "suffix"] {
+            for f in self.open_families(base, ilvl, side, &none) {
+                let groups = mg.and_then(|m| m.get(&f.family)).cloned().unwrap_or_else(|| vec![f.family.clone()]);
+                let blocks = bl.and_then(|b| b.get(&f.family)).cloned().unwrap_or_default();
+                out.push(PoolFamily { weight: f.weight, side: side == "suffix", groups, blocks, family: f.family });
+            }
+        }
         out
     }
 
@@ -527,6 +599,115 @@ mod weight_tests {
             }
         }
         println!("movement speed: {ms}/{total} = {:.2}%", 100.0 * ms as f64 / total as f64);
+    }
+
+    /// Writes random rare-item scenarios with our expected weights, for tools/coe-check (Craft of Exile comparison).
+    /// `COE_SCEN=path cargo test -p poe-core dump_coe_scenarios -- --ignored`
+    #[test]
+    #[ignore]
+    fn dump_coe_scenarios() {
+        let Ok(path) = std::env::var("COE_SCEN") else { return };
+        let db = ModDb::load_default().unwrap();
+        let mut seed: u64 = 0x05ee_dc0e;
+        let mut rnd = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((seed >> 33) as usize) % n.max(1)
+        };
+        let mut out = Vec::new();
+        let mut groups: Vec<usize> = db.weights.keys().copied().collect();
+        groups.sort();
+        for gi in groups {
+            // the highest-level base of the group
+            let Some((name, base)) = db
+                .bases
+                .iter()
+                .filter(|(n, b)| b.group == gi && !n.starts_with('['))
+                .max_by(|a, b| a.1.drop_level.cmp(&b.1.drop_level).then(b.0.cmp(a.0)))
+            else {
+                continue;
+            };
+            for ilvl in [48u32, 68, 82] {
+                // rare (3 per side): Exalt, Greater (35) and Perfect (50) Exalt; magic (1 per side): Transmute/Augment,
+                // Greater (44) and Perfect (70)
+                for (k, min, max) in [
+                    (0usize, 0u32, 3),
+                    (1, 0, 3),
+                    (2, 0, 3),
+                    (3, 0, 3),
+                    (4, 0, 3),
+                    (5, 0, 3),
+                    (2, 35, 3),
+                    (3, 50, 3),
+                    (0, 44, 1),
+                    (1, 70, 1),
+                ] {
+                    // random item: k mods, at most 3 per side, random reachable tier
+                    let mut present: Vec<&str> = Vec::new();
+                    let mut fams: HashSet<String> = HashSet::new();
+                    let mut count = HashMap::from([("prefix", 0), ("suffix", 0)]);
+                    let mut tries = 0;
+                    while present.len() < k && tries < 50 {
+                        tries += 1;
+                        let side = if rnd(2) == 0 { "prefix" } else { "suffix" };
+                        if count[side] >= max {
+                            continue;
+                        }
+                        let opts = db.open_families(base, ilvl, side, &fams);
+                        if opts.is_empty() {
+                            continue;
+                        }
+                        let f = &opts[rnd(opts.len())];
+                        let list = &db.group(base).mods[side][&f.family];
+                        let reach: Vec<&String> = list.iter().filter(|id| db.mods[*id].ilvl <= ilvl).collect();
+                        present.push(reach[rnd(reach.len())]);
+                        fams.insert(f.family.clone());
+                        *count.get_mut(side).unwrap() += 1;
+                    }
+                    let mut want = serde_json::Map::new();
+                    for side in ["prefix", "suffix"] {
+                        let mut m = serde_json::Map::new();
+                        if count[side] < max {
+                            for f in db.open_families_min(base, ilvl, side, &fams, min) {
+                                m.insert(f.family, f.weight.into());
+                            }
+                        }
+                        want.insert(side.into(), m.into());
+                    }
+                    out.push(serde_json::json!({"id": out.len(), "base": name, "group": gi, "ilvl": ilvl, "min": min, "max": max, "present": present, "want": want}));
+                }
+            }
+        }
+        std::fs::write(path, serde_json::to_string(&out).unwrap()).unwrap();
+    }
+
+    /// Checked against Craft of Exile: chill, freeze and shock duration share one mod group, so one blocks the others.
+    #[test]
+    fn shared_mod_group_blocks_other_families() {
+        let db = ModDb::load_default().unwrap();
+        let base = db.base_by_name("Dragonscale Boots").unwrap();
+        let present: HashSet<String> = ["ReducedChillDuration".to_string()].into();
+        let fams: Vec<String> = db.open_families(base, 82, "suffix", &present).into_iter().map(|f| f.family).collect();
+        assert!(!fams.iter().any(|f| f == "ReducedFreezeDuration" || f == "ReducedShockDuration"), "{fams:?}");
+        assert!(fams.iter().any(|f| f == "ColdResistance"));
+    }
+
+    /// Greater/Perfect currency: only tiers at the minimum level; a family with none keeps its highest tier.
+    #[test]
+    fn minimum_modifier_level_keeps_only_high_tiers() {
+        let db = ModDb::load_default().unwrap();
+        let base = db.base_by_name("Dragonscale Boots").unwrap();
+        let none = HashSet::new();
+        let get = |min| {
+            db.open_families_min(base, 82, "suffix", &none, min).into_iter().map(|f| (f.family.clone(), f)).collect::<HashMap<_, _>>()
+        };
+        let (all, perfect) = (get(0), get(50));
+        // Rarity has no tier at level 50 or above: only its top tier stays
+        let rarity = &perfect["ItemFoundRarityIncrease"];
+        assert_eq!(rarity.weight, rarity.top_weight);
+        assert!(all["ItemFoundRarityIncrease"].weight > rarity.weight);
+        // fire resistance: Craft of Exile gives 3000 (tiers 60, 71, 82) of 8000
+        assert_eq!(perfect["FireResistance"].weight, Some(3000));
+        assert_eq!(all["FireResistance"].weight, Some(8000));
     }
 
     #[test]

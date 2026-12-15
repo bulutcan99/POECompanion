@@ -45,24 +45,43 @@ const onBase = (base, affix, want) =>
 var shape = (s) => s.toLowerCase().replace(/\(?[\d.]+(-[\d.]+)?\)?/g, "#").replace(/[^a-z#]+/g, " ").trim();
 
 const groups = {};
+// for tools/coe-check: group -> our mod id -> [Craft of Exile modifier ids (same text and weight; each item excludes all but one), tier item level], group -> Craft of Exile base id
+const map = { mods: {}, bases: {}, items: Object.fromEntries(coe.bitems.seq.map((i) => [i.name_bitem, i.id_bitem])) };
 const stats = { groups: 0, mods: 0, matched: 0, noBase: [] };
 const itemsOfGroup = {};
 for (const [name, b] of Object.entries(db.bases)) (itemsOfGroup[b.group] ??= []).push(name);
 
-for (const [gi, g] of Object.entries(db.groups)) {
-  // the Craft of Exile base most of this group's items belong to
+// the Craft of Exile base most of each group's items belong to
+const coeBaseOf = {};
+for (const gi of Object.keys(db.groups)) {
   const votes = {};
   for (const n of itemsOfGroup[gi] ?? []) {
     const id = baseOfItem.get(n);
     if (id) votes[id] = (votes[id] ?? 0) + 1;
   }
-  const coeBase = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0];
+  coeBaseOf[gi] = Object.entries(votes).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+// Craft of Exile bases of the other groups of the same item class: where Craft of Exile's base lacks a family our
+// game data has (its hidden STR/DEX/INT gloves have Critical Damage Bonus instead of the Critical Hit Chance every
+// other glove base has), the family's weight comes from them
+const siblingsOf = (gi) => [...new Set(Object.keys(db.groups).filter((o) => o !== gi && db.groups[o].class === db.groups[gi].class).map((o) => coeBaseOf[o]).filter(Boolean))];
+map.coeOnly = {};
+stats.borrowed = [];
+
+for (const [gi, g] of Object.entries(db.groups)) {
+  const coeBase = coeBaseOf[gi];
   if (!coeBase) {
     stats.noBase.push(`${gi} ${g.class}`);
     continue;
   }
   stats.groups++;
   const out = {};
+  // Craft of Exile's mod groups per family: an item can't have two mods that share one (e.g. the chill, freeze
+  // and shock duration suffixes share "ReducedAilmentDuration"), even where our family names differ.
+  const modgroups = {};
+  // Craft of Exile modifiers of each family, for its tag blocks
+  const aidsOfFam = {};
+  const borrowed = {};
   for (const affix of ["prefix", "suffix"]) {
     for (const [family, ids] of Object.entries(g.mods[affix] ?? {})) {
       const cands = (byFamily.get(`${family}|${affix}`) ?? []).filter((m) => coe.tiers[m.id_modifier]?.[coeBase]);
@@ -71,20 +90,64 @@ for (const [gi, g] of Object.entries(db.groups)) {
         if (!mod) continue;
         stats.mods++;
         let pick = cands.length ? cands : onBase(coeBase, affix, shape(mod.text));
+        let tierBase = coeBase;
+        if (!pick.length) {
+          for (const sb of siblingsOf(gi)) {
+            let c = (byFamily.get(`${family}|${affix}`) ?? []).filter((m) => coe.tiers[m.id_modifier]?.[sb]);
+            if (!c.length) c = onBase(sb, affix, shape(mod.text));
+            if (c.length) {
+              pick = c;
+              tierBase = sb;
+              borrowed[family] = baseName.get(sb);
+              break;
+            }
+          }
+        }
         if (pick.length > 1) {
           const want = shape(mod.text);
           const exact = pick.filter((m) => shape(m.name_modifier) === want);
           if (exact.length) pick = exact;
         }
-        const tiers = pick.flatMap((m) => coe.tiers[m.id_modifier][coeBase]).filter((t) => Number(t.ilvl) === mod.ilvl);
+        const tiers = pick.flatMap((m) => coe.tiers[m.id_modifier][tierBase].map((t) => ({ ...t, aid: m.id_modifier }))).filter((t) => Number(t.ilvl) === mod.ilvl);
         if (tiers.length === 1 || (tiers.length > 1 && tiers.every((t) => t.weighting === tiers[0].weighting))) {
           out[id] = Number(tiers[0].weighting);
           stats.matched++;
+          if (tierBase !== coeBase) continue; // not on Craft of Exile's page for this base
+          for (const t of tiers) (aidsOfFam[family] ??= new Set()).add(t.aid);
+          const mg = (modgroups[family] ??= new Set());
+          for (const t of tiers) for (const g of JSON.parse(coe.modifiers.seq.find((m) => m.id_modifier === t.aid).modgroups || "[]")) mg.add(g);
+          (map.mods[gi] ??= {})[id] = [[...new Set(tiers.map((t) => Number(t.aid)))], mod.ilvl];
         }
       }
     }
   }
-  groups[gi] = { coe_base: baseName.get(coeBase), weights: out };
+  map.bases[gi] = Number(coeBase);
+  // base mods Craft of Exile has on this base and on no other base of the class (its data errors, see siblingsOf)
+  if (Object.keys(borrowed).length) {
+    stats.borrowed.push(`${gi} ${Object.keys(borrowed).join(", ")}`);
+    map.coeOnly[gi] = coe.modifiers.seq
+      .filter((m) => m.id_mgroup === "1" && coe.tiers[m.id_modifier]?.[coeBase] && !siblingsOf(gi).some((sb) => coe.tiers[m.id_modifier]?.[sb]))
+      .map((m) => m.id_modifier);
+  }
+  // only families whose groups differ from their own name need listing
+  const mgOut = {};
+  for (const [fam, set] of Object.entries(modgroups)) if (set.size !== 1 || !set.has(fam)) mgOut[fam] = [...set].sort();
+  // Tag blocks: a mod with "tgb" tags blocks every other mod carrying one of those tags ("mtypes"), unless that mod
+  // is exempt ("ntgb"). E.g. on caster weapons a fire damage line blocks the cold, lightning and chaos ones.
+  const mod = (aid) => coe.modifiers.seq[coe.modifiers.ind[aid]];
+  const tagsOf = (aid) => (mod(aid).mtypes || "").split("|").filter(Boolean);
+  const blocks = {};
+  for (const [fam, aids] of Object.entries(aidsOfFam)) {
+    const tg = new Set([...aids].flatMap((a) => JSON.parse(mod(a).tgb || "[]").map(String)));
+    if (!tg.size) continue;
+    const hit = Object.entries(aidsOfFam)
+      .filter(([g, other]) => g !== fam && [...other].some((a) => mod(a).ntgb !== "1" && tagsOf(a).some((t) => tg.has(t))))
+      .map(([g]) => g)
+      .sort();
+    if (hit.length) blocks[fam] = hit;
+  }
+  groups[gi] = { coe_base: baseName.get(coeBase) ?? `${g.class} (Craft of Exile base ${coeBase}, hidden on its site)`, weights: out, modgroups: mgOut, blocks };
+  if (Object.keys(borrowed).length) groups[gi].borrowed = borrowed;
 }
 
 const result = {
@@ -95,5 +158,7 @@ const result = {
   groups,
 };
 writeFileSync(root + "data/weights.json", JSON.stringify(result));
+if (process.env.COE_MAP) writeFileSync(process.env.COE_MAP, JSON.stringify(map));
 console.log(`groups ${stats.groups}/${Object.keys(db.groups).length}, mods matched ${stats.matched}/${stats.mods} (${((100 * stats.matched) / stats.mods).toFixed(1)}%)`);
+if (stats.borrowed.length) console.log("weights from another base of the class:", stats.borrowed.join("; "));
 if (stats.noBase.length) console.log("no Craft of Exile base:", stats.noBase.join(", "));

@@ -59,7 +59,7 @@
       { "match": "Breachstone", "tier": "Breachstone", "rank": 3, "note": "Atlas'ta Breach Stronghold açar." },
       { "match": "Refined *", "tier": "Refined catalyst (jewel)", "rank": 2, "note": "Jewel'a uygulanır." },
       { "match": "* Catalyst", "tier": "Catalyst (ring/amulet)", "rank": 2, "note": "Ring veya amulet'e uygulanır." },
-      { "match": "* Catalyst", "note": "Aynı tipten 3 tane Forgemaster's Bench'te rastgele bir catalyst'e dönermiş; 1.0 bench tarif listesinde (poe2db) yok, oyunda kontrol et.", "verified": false }
+      { "match": "* Catalyst", "note": "Aynı tipten 3 tane Reforging Bench'te rastgele 1 catalyst'e döner (maxroll 1.0 rehberi)." }
     ]
   },
   {
@@ -99,9 +99,9 @@
     "rules": [
       { "match": "Lesser Essence *", "tier": "Lesser", "rank": 1, "note": "Magic → Rare + garantili mod. 3 tane → normal Essence." },
       { "match": "Greater Essence *", "tier": "Greater", "rank": 3, "note": "Magic → Rare + garantili mod." },
-      { "match": "Greater Essence *", "note": "3 tane → rastgele Greater Essence tarifi 1.0 bench listesinde (poe2db) görünmüyor; oyunda kontrol et.", "verified": false },
+      { "match": "Greater Essence *", "note": "3 tane → rastgele Greater Essence: Reforging Bench'te (Forgemaster's değil). maxroll 1.0 rehberi essence'lar için 3 → 1 rastgeleyi doğruluyor, Greater için ayrıca söylemiyor; oyunda kontrol et.", "verified": false },
       { "match": "Perfect Essence *", "tier": "Perfect", "rank": 4, "note": "Rare'den rastgele mod siler, garantili mod ekler." },
-      { "match": "Perfect Essence *", "note": "3 tane → rastgele Perfect Essence tarifi 1.0 bench listesinde (poe2db) görünmüyor; oyunda kontrol et.", "verified": false },
+      { "match": "Perfect Essence *", "note": "3 tane → rastgele Perfect Essence: Reforging Bench'te (Forgemaster's değil). maxroll 1.0 rehberi essence'lar için 3 → 1 rastgeleyi doğruluyor, Perfect için ayrıca söylemiyor; oyunda kontrol et.", "verified": false },
       { "match": "Essence of Hysteria", "tier": "Özel", "rank": 5, "note": "Rare'den rastgele mod siler, slota göre garantili mod ekler (Helmet, Body, Gloves, Boots, Ring, Amulet, Belt, Shield, Quiver, Focus)." },
       { "match": "Essence of Delirium", "tier": "Özel", "rank": 5, "note": "Body Armour: rastgele bir Notable Passive allocate eder." },
       { "match": "Essence of Horror", "tier": "Özel", "rank": 5, "note": "Gloves/Boots: soketli Augment item'ların etkisi %60 artar." },
@@ -141,7 +141,7 @@
       { "match": "Perfect *", "tier": "Perfect", "rank": 4 }
   ] },
   { "id": "soulcores", "name": "Soul Core", "summary": "Augment soketine takılan soul core'lar; takıldıktan sonra geri çıkarılamaz ama başka bir Augment ile değiştirilebilir. 1.0'da Soul Core of Vizoma eklendi, Soul Core of Quipolatl Limited to 1 oldu.", "ninja_types": ["SoulCores"], "verified": true, "source": "https://poe2db.tw/us/Soul_Core_of_Vizoma", "rules": [] },
-  { "id": "reforging", "name": "Reforging (Conquerors of Wraeclast)", "summary": "1.0 ligi Conquerors of Wraeclast: castle treasury'lerinden çıkan Forgemark ve Bloodvial'ler. Seçtiğin modun yerine mark koyarsın, Reforging Bench'te tüm mark'lar tek seferde rastgele FRACTURED moda döner. Iron: silah/quiver, Hide: zırh/belt, Gold: amulet/ring, Raw Bloodstone: jewel. Normal → Greater → Perfect Forgemark. Bloodvial yalnızca suffix'e Bloodmark koyar.", "ninja_types": ["Forgemarks"], "verified": true, "source": "https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/", "rules": [
+  { "id": "reforging", "name": "Reforging (Conquerors of Wraeclast)", "summary": "1.0 ligi Conquerors of Wraeclast: castle treasury'lerinden çıkan Forgemark ve Bloodvial'ler. Seçtiğin modun yerine mark koyarsın, Reforging Bench'te tüm mark'lar tek seferde rastgele FRACTURED moda döner. Iron: silah/quiver, Hide: zırh/belt, Gold: amulet/ring, Raw Bloodstone: jewel. Normal → Greater → Perfect Forgemark. Bloodvial yalnızca suffix'e Bloodmark koyar, item başına bir tane; Bloodforged modların hepsi oyun verisinde eşit ağırlıklı.", "ninja_types": ["Forgemarks"], "verified": true, "source": "https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/", "rules": [
       { "match": "Crimson Iron", "tier": "Forgemark", "rank": 1, "note": "Silah/quiver'da seçtiğin modun yerine Forgemark koyar." },
       { "match": "Scarlet Hide", "tier": "Forgemark", "rank": 1, "note": "Zırh/belt'te seçtiğin modun yerine Forgemark koyar." },
       { "match": "Vermilion Gold", "tier": "Forgemark", "rank": 1, "note": "Amulet/ring'de seçtiğin modun yerine Forgemark koyar." },
@@ -155,22 +155,22 @@
       { "match": "Crimson Copper", "tier": "Upgrading Forgemark", "rank": 1, "note": "Silah/quiver: seçtiğin modu rerollamak yerine tier'ını yükseltir." },
       { "match": "Crimson Leather", "tier": "Upgrading Forgemark", "rank": 1, "note": "Zırh/belt: seçtiğin modu rerollamak yerine tier'ını yükseltir." },
       { "match": "Crimson Silver", "tier": "Upgrading Forgemark", "rank": 1, "note": "Amulet/ring: seçtiğin modu rerollamak yerine tier'ını yükseltir." },
-      { "match": "Bloodvial of Komaki", "tier": "Bloodvial", "rank": 4, "note": "Silah: seçtiğin suffix'in yerine Bloodmark, reforge'da Bloodforged fractured mod. Min. mod seviyesi 65." },
-      { "match": "Bloodvial of Eldra", "tier": "Bloodvial", "rank": 4, "note": "Zırh: seçtiğin suffix'in yerine Bloodmark, reforge'da Bloodforged fractured mod. Min. mod seviyesi 65." },
-      { "match": "Bloodvial of Sevira", "tier": "Bloodvial", "rank": 4, "note": "Amulet/belt: seçtiğin suffix'in yerine Bloodmark. Min. mod seviyesi 65." },
-      { "match": "Bloodvial of Rithva", "tier": "Bloodvial", "rank": 4, "note": "Amulet/ring: seçtiğin suffix'in yerine Bloodmark. Min. mod seviyesi 65." },
-      { "match": "Sanguine *", "note": "Greater Forgemark ile gelen mod en az mod seviyesi 35 (tek kaynak).", "verified": false },
-      { "match": "Incurable *", "note": "Greater Forgemark ile gelen mod en az mod seviyesi 35 (tek kaynak).", "verified": false },
-      { "match": "Auric *", "note": "Greater Forgemark ile gelen mod en az mod seviyesi 35 (tek kaynak).", "verified": false },
-      { "match": "Sovereign *", "note": "Perfect Forgemark ile gelen mod en az mod seviyesi 50 (tek kaynak).", "verified": false },
-      { "match": "Undying *", "note": "Perfect Forgemark ile gelen mod en az mod seviyesi 50 (tek kaynak).", "verified": false },
-      { "match": "Eternal *", "note": "Perfect Forgemark ile gelen mod en az mod seviyesi 50 (tek kaynak).", "verified": false },
-      { "match": "Crimson Iron", "note": "Bir kaynağa göre max item level 64, başka bir kaynakta sınır yok; oyunda kontrol et.", "verified": false },
-      { "match": "Scarlet Hide", "note": "Bir kaynağa göre max item level 64, başka bir kaynakta sınır yok; oyunda kontrol et.", "verified": false },
-      { "match": "Vermilion Gold", "note": "Bir kaynağa göre max item level 64, başka bir kaynakta sınır yok; oyunda kontrol et.", "verified": false },
-      { "match": "Crimson Copper", "note": "Max item level 35 (tek kaynak).", "verified": false },
-      { "match": "Crimson Leather", "note": "Max item level 35 (tek kaynak).", "verified": false },
-      { "match": "Crimson Silver", "note": "Max item level 35 (tek kaynak).", "verified": false }
+      { "match": "Bloodvial of Komaki", "tier": "Bloodvial", "rank": 4, "note": "Silah: seçtiğin suffix'in yerine Bloodmark, reforge'da Bloodforged fractured mod. Item level 65+ gerekir (modlar seviye 65). Pençe, balta ve flail'de Bloodforged mod yok (oyun verisi)." },
+      { "match": "Bloodvial of Eldra", "tier": "Bloodvial", "rank": 4, "note": "Zırh (gövde, kask, eldiven, bot): seçtiğin suffix'in yerine Bloodmark, reforge'da Bloodforged fractured mod. Item level 65+ gerekir. Kalkan ve focus'ta Bloodforged mod yok (oyun verisi)." },
+      { "match": "Bloodvial of Sevira", "tier": "Bloodvial", "rank": 4, "note": "Amulet/belt: seçtiğin suffix'in yerine Bloodmark. Item level 65+ gerekir. Amulet'te iki mod yalnızca Sevira'ya özel (Opening Blow leech, Chaos skill'lerle Darkness)." },
+      { "match": "Bloodvial of Rithva", "tier": "Bloodvial", "rank": 4, "note": "Amulet/ring: seçtiğin suffix'in yerine Bloodmark. Item level 65+ gerekir. Amulet'te iki mod yalnızca Rithva'ya özel (Warcry'ler Blind, Warcry gem seviyesi)." },
+      { "match": "Sanguine *", "note": "Greater Forgemark: reforge'da gelen mod en az mod seviyesi 35 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Incurable *", "note": "Greater Forgemark: reforge'da gelen mod en az mod seviyesi 35 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Auric *", "note": "Greater Forgemark: reforge'da gelen mod en az mod seviyesi 35 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Sovereign *", "note": "Perfect Forgemark: reforge'da gelen mod en az mod seviyesi 50 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Undying *", "note": "Perfect Forgemark: reforge'da gelen mod en az mod seviyesi 50 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Eternal *", "note": "Perfect Forgemark: reforge'da gelen mod en az mod seviyesi 50 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Crimson Iron", "note": "En fazla item level 64 (Craft of Exile 1.0 verisi). Silah ve quiver." },
+      { "match": "Scarlet Hide", "note": "En fazla item level 64 (Craft of Exile 1.0 verisi). Zırh ve belt." },
+      { "match": "Vermilion Gold", "note": "En fazla item level 64 (Craft of Exile 1.0 verisi). Amulet ve ring." },
+      { "match": "Crimson Copper", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Crimson Leather", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi)." },
+      { "match": "Crimson Silver", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi)." }
   ] },
   { "id": "idols", "name": "Idol", "summary": "Idol'ler.", "ninja_types": ["Idols"], "verified": true, "source": "", "rules": [] },
   { "id": "verisium", "name": "Verisium", "summary": "Verisium ve alloy'lar.", "ninja_types": ["Verisium"], "verified": true, "source": "", "rules": [] },

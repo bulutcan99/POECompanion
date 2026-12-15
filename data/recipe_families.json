@@ -5,9 +5,10 @@
     "name": "Lesser → normal Essence",
     "from": "Lesser Essence of {x}",
     "to": "Essence of {x}",
-    "how": "Forgemaster's Bench: aynı tipten 3 Lesser Essence → 1 Essence.",
+    "how": "Reforging Bench: aynı tipten 3 Lesser Essence → 1 Essence.",
     "verified": true,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
   },
   {
     "id": "essence-normal",
@@ -15,9 +16,10 @@
     "name": "Essence → Greater Essence",
     "from": "Essence of {x}",
     "to": "Greater Essence of {x}",
-    "how": "Forgemaster's Bench: aynı tipten 3 Essence → 1 Greater Essence.",
+    "how": "Reforging Bench: aynı tipten 3 Essence → 1 Greater Essence.",
     "verified": true,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
   },
   {
     "id": "essence-greater",
@@ -25,10 +27,10 @@
     "name": "3 Greater Essence → rastgele Greater Essence",
     "input": "Greater Essence of {x}",
     "pool": "Greater Essence of *",
-    "how": "Forgemaster's Bench: aynı tipten 3 Greater Essence → 1 rastgele Greater Essence (aynısı da çıkabilir).",
-    "note": "1.0 Forgemaster's Bench tarif listesinde (poe2db, 93 tarif) bu rastgele tarif yok; hâlâ çalışıp çalışmadığını oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; beklenen değer eşit olasılık varsayımıyla hesaplandı.",
+    "how": "Reforging Bench: aynı tipten 3 Greater Essence → 1 rastgele Greater Essence (aynısı da çıkabilir).",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı.",
     "verified": false,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
   {
     "id": "essence-perfect",
@@ -36,10 +38,10 @@
     "name": "3 Perfect Essence → rastgele Perfect Essence",
     "input": "Perfect Essence of {x}",
     "pool": "Perfect Essence of *",
-    "how": "Forgemaster's Bench: aynı tipten 3 Perfect Essence → 1 rastgele Perfect Essence (aynısı da çıkabilir).",
-    "note": "1.0 Forgemaster's Bench tarif listesinde (poe2db, 93 tarif) bu rastgele tarif yok; hâlâ çalışıp çalışmadığını oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; beklenen değer eşit olasılık varsayımıyla hesaplandı.",
+    "how": "Reforging Bench: aynı tipten 3 Perfect Essence → 1 rastgele Perfect Essence (aynısı da çıkabilir).",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı.",
     "verified": false,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
   {
     "id": "rune-lesser",
@@ -47,9 +49,10 @@
     "name": "Lesser Rune → Rune",
     "from": "Lesser {x} Rune",
     "to": "{x} Rune",
-    "how": "Forgemaster's Bench: aynı tipten 3 Lesser Rune → 1 Rune.",
+    "how": "Reforging Bench: aynı tipten 3 Lesser Rune → 1 Rune.",
     "verified": true,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
   },
   {
     "id": "rune-normal",
@@ -57,9 +60,10 @@
     "name": "Rune → Greater Rune",
     "from": "{x} Rune",
     "to": "Greater {x} Rune",
-    "how": "Forgemaster's Bench: aynı tipten 3 Rune → 1 Greater Rune.",
+    "how": "Reforging Bench: aynı tipten 3 Rune → 1 Greater Rune.",
     "verified": true,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
   },
   {
     "id": "liquid-emotion",
@@ -77,9 +81,10 @@
       "Concentrated Liquid Suffering",
       "Concentrated Liquid Isolation"
     ],
-    "how": "Forgemaster's Bench: aynı tipten 3 Liquid Emotion → 1 tier üstü (en üst: Concentrated Liquid Isolation; Potent ve Ancient emotion'lar birleşmez).",
+    "how": "Reforging Bench: aynı tipten 3 Liquid Emotion → 1 tier üstü (en üst: Concentrated Liquid Isolation; Potent ve Ancient emotion'lar birleşmez).",
     "verified": true,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı."
   },
   {
     "id": "catalyst",
@@ -90,10 +95,10 @@
     "exclude": [
       "Refined *"
     ],
-    "how": "Forgemaster's Bench: aynı tipten 3 Catalyst → 1 rastgele Catalyst.",
-    "note": "1.0 Forgemaster's Bench tarif listesinde (poe2db, 93 tarif) bu rastgele tarif yok; hâlâ çalışıp çalışmadığını oyunda kontrol et. Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
-    "verified": false,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "how": "Reforging Bench: aynı tipten 3 Catalyst → 1 rastgele Catalyst.",
+    "note": "maxroll'un 1.0 Reforging Bench rehberi doğruluyor: aynı tipten 3 Catalyst → 1 rastgele Catalyst. Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
+    "verified": true,
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
   {
     "id": "catalyst-refined",
@@ -101,10 +106,10 @@
     "name": "3 Refined Catalyst → rastgele Refined Catalyst",
     "input": "Refined {x} Catalyst",
     "pool": "Refined * Catalyst",
-    "how": "Forgemaster's Bench: aynı tipten 3 Refined Catalyst → 1 rastgele Refined Catalyst.",
-    "note": "1.0 Forgemaster's Bench tarif listesinde (poe2db, 93 tarif) bu rastgele tarif yok; hâlâ çalışıp çalışmadığını oyunda kontrol et. Refined'ların kendi havuzunda kaldığı ve eşit olasılık varsayıldı.",
+    "how": "Reforging Bench: aynı tipten 3 Refined Catalyst → 1 rastgele Refined Catalyst.",
+    "note": "Tarif Forgemaster's Bench'te değil, Reforging Bench'te. maxroll'un 1.0 rehberi essence'lar (ve catalyst'ler) için 3 → 1 rastgele kuralını doğruluyor, ama Greater/Perfect veya Refined için ayrıca bir şey söylemiyor; oyunda kontrol et. Sonuç ağırlıkları bilinmiyor; eşit olasılık varsayıldı.",
     "verified": false,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   },
   {
     "id": "soul-core",
@@ -112,9 +117,9 @@
     "name": "3 Soul Core → rastgele Soul Core",
     "input": "Soul Core of {x}",
     "pool": "Soul Core of *",
-    "how": "Forgemaster's Bench: aynı tipten 3 normal Soul Core → 1 rastgele normal Soul Core.",
-    "note": "1.0 Forgemaster's Bench tarif listesinde (poe2db, 93 tarif) bu rastgele tarif yok; hâlâ çalışıp çalışmadığını oyunda kontrol et. Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
-    "verified": false,
-    "source": "https://poe2db.tw/us/Reforging_Bench"
+    "how": "Reforging Bench: aynı tipten 3 normal Soul Core → 1 rastgele normal Soul Core.",
+    "note": "maxroll'un 1.0 Reforging Bench rehberi doğruluyor: aynı tipten 3 Soul Core → 1 rastgele Soul Core. Attribute Soul Core'ları reforge edilemeyebilir (rehber bunu olası bir hata olarak anıyor). Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
+    "verified": true,
+    "source": "https://maxroll.gg/poe2/resources/reforging-bench-guide"
   }
 ]

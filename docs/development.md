@@ -50,8 +50,21 @@ Remove-Item Env:PC_SELFTEST, Env:PC_USERDATA
 | `data/routes.json` | Craft routes | by hand; give each a `source` |
 | `data/recipes.json`, `recipe_families.json` | Currency conversions | by hand |
 | `data/mechanics.json` | Mechanic reward tiers | by hand |
+| `data/weights.json` | Mod spawn weights, shared mod groups and tag blocks (Craft of Exile) | `node tools/coe-weights/gen.mjs` |
+| `data/bloodforged.json` | Bloodforged mods (Conquerors league) with their spawn tags, from the game files | `node tools/bloodforged/gen.mjs` |
 
 `cargo test` checks that every family named in `archetypes.json` and `essences.json` exists in `moddb.json`.
+
+### Checking the craft engine against Craft of Exile
+`tools/coe-check/run.mjs` builds random items on every base, asks our engine which mods an Exalted Orb (normal, Greater, Perfect) or a Transmute/Augment (Greater, Perfect) can add, and compares the weights with Craft of Exile's calculator in headless Chrome. It opens Craft of Exile once per base and blocks its ads.
+
+```powershell
+$env:COE_SCEN = "$PWD\scratch\scen.json"; cargo test -p poe-core dump_coe_scenarios -- --ignored
+$env:COE_MAP = "$PWD\scratch\map.json"; node tools/coe-weights/gen.mjs
+node tools/coe-check/run.mjs scratch/scen.json scratch/map.json scratch/out
+```
+
+`scratch/out/report.md` lists every difference. Craft of Exile leaves the STR/DEX/INT armour bases out of its base list (the page can't open them) and stops drawing its mod table on a modifier with no mod groups; the harness works around both. Known Craft of Exile data error (marked `coeData`): its STR/DEX/INT gloves have Critical Damage Bonus where every other glove base, and the game, has Critical Hit Chance; `gen.mjs` takes that family's weight from another glove base. Known Craft of Exile quirk (marked `coeQuirk`): with Greater/Perfect currency on a low item level it drops a family whose only tier between the item level and the minimum level is cut, where its own code means to keep the highest tier.
 
 ## Releasing
 1. Bump the version in `Cargo.toml` (`[workspace.package]`) and `src-tauri/tauri.conf.json`, and add a `## x.y.z (date)` section to `CHANGELOG.md` (a test fails without it).

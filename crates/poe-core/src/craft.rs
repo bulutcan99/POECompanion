@@ -580,10 +580,15 @@ impl Ctx<'_> {
 
     /// Bir tarafta acik aileler icinde hedefe uyanlar / toplam.
     fn side_odds(&self, st: &State, side: &str) -> Option<Odds> {
+        self.side_odds_min(st, side, 0)
+    }
+
+    /// `side_odds` for currency with a minimum modifier level (Greater/Perfect orbs).
+    fn side_odds_min(&self, st: &State, side: &str, min_lvl: u32) -> Option<Odds> {
         if st.open(side) == 0 {
             return None;
         }
-        let fams = self.db.open_families(st.base, st.ilvl, side, &st.present);
+        let fams = self.db.open_families_min(st.base, st.ilvl, side, &st.present, min_lvl);
         let of = fams.len() as u32;
         if of == 0 {
             return None;
@@ -601,8 +606,13 @@ impl Ctx<'_> {
 
     /// Iki tarafin birlesik olasiligi (rastgele exalt/augment/regal).
     fn any_odds(&self, st: &State) -> Option<Odds> {
-        let a = self.side_odds(st, "prefix");
-        let b = self.side_odds(st, "suffix");
+        self.any_odds_min(st, 0)
+    }
+
+    /// `any_odds` for currency with a minimum modifier level (Greater/Perfect orbs).
+    fn any_odds_min(&self, st: &State, min_lvl: u32) -> Option<Odds> {
+        let a = self.side_odds_min(st, "prefix", min_lvl);
+        let b = self.side_odds_min(st, "suffix", min_lvl);
         match (a, b) {
             (Some(a), Some(b)) => {
                 let hit = a.hit + b.hit;
@@ -1000,7 +1010,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     t(lang, "Greater Transmute + Greater Augment", "Greater Transmute + Greater Augment"),
                     t(lang, "Mod seviyesi 44+: düşük tier'lar elenir.", "Mod level 44+: low tiers are excluded."),
                     &["Greater Orb of Transmutation", "Greater Orb of Augmentation"],
-                    o.clone().map(|o| two_shots(&o)),
+                    cx.any_odds_min(st, 44).map(|o| two_shots(&o)),
                     "dusuk",
                     None,
                     48,
@@ -1016,7 +1026,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         "Mod level 70+: any target hit is T1–T2. For valuable bases.",
                     ),
                     &["Perfect Orb of Transmutation", "Perfect Orb of Augmentation"],
-                    o.clone().map(|o| two_shots(&o)),
+                    cx.any_odds_min(st, 70).map(|o| two_shots(&o)),
                     "orta",
                     None,
                     40,
@@ -1160,7 +1170,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         t(lang, "Perfect Exalted Orb", "Perfect Exalted Orb"),
                         t(lang, "Mod seviyesi 50+: düşük tier gelmez. İyi item'larda.", "Mod level 50+: no low tiers. For good items."),
                         &["Perfect Exalted Orb"],
-                        o.clone(),
+                        cx.any_odds_min(st, 50),
                         "orta",
                         None,
                         45 + 5 * keepers,
@@ -1254,7 +1264,14 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     } else {
                         None
                     };
-                    let o = cx.any_odds(st);
+                    // the new mod rolls after the removal: on the item without that mod (its slot and its family are
+                    // free again); with a tie, each of the lowest mods is equally likely to go
+                    let each: Vec<Odds> = lowest.iter().filter_map(|m| cx.any_odds(&without(st, m))).collect();
+                    let o = (!each.is_empty()).then(|| Odds {
+                        p: each.iter().map(|o| o.p).sum::<f64>() / each.len() as f64,
+                        w: None,
+                        ..each[0].clone()
+                    });
                     let odds_txt = o.as_ref().map(|o| cx.fmt_odds(o)).unwrap_or_default();
                     // Bos slot varken once doldurmak daha mantikli
                     let penalty = if open > 0 { 15 } else { 0 };
@@ -1310,13 +1327,47 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 if let Some(mat) = forgemark_for(class, cx.k, st.ilvl) {
                     let n = junk.len();
                     let mut uses: Vec<&str> = std::iter::repeat_n(mat, n).collect();
-                    let blood = blood_for(class, cx.k);
-                    let blood_ok = st.ilvl >= 65 && junk.iter().any(|m| m.affix.as_deref() == Some("suffix"));
-                    if let (Some(b), true) = (blood, blood_ok) {
-                        uses.push(b);
+                    // a Bloodvial takes one weak suffix instead of a Forgemark. Every Bloodforged mod is level 65, so the
+                    // item needs item level 65; the base must be able to roll one (game spawn tags: claws, axes,
+                    // flails, shields and foci roll none) after the marked mods are gone
+                    let taken: HashSet<String> = st
+                        .present
+                        .iter()
+                        .filter(|f| !junk.iter().any(|m| m.info.as_ref().is_some_and(|i| &i.family == *f)))
+                        .cloned()
+                        .collect();
+                    let blood = blood_for(class, cx.k)
+                        .filter(|_| st.ilvl >= 65 && junk.iter().any(|m| m.affix.as_deref() == Some("suffix")))
+                        .map(|b| (b, crate::bloodforged::pool(&st.base.tags, b, &taken)))
+                        .filter(|(_, p)| !p.is_empty());
+                    let blood_note = blood
+                        .as_ref()
+                        .map(|(b, p)| {
+                            let total: u32 = p.iter().map(|(_, w)| w).sum();
+                            let each = 100.0 * p[0].1 as f64 / total as f64;
+                            let names = p.iter().map(|(m, _)| m.text.lines().next().unwrap_or("")).collect::<Vec<_>>().join("; ");
+                            t(
+                                lang,
+                                &format!("{b}: {} Bloodforged moddan biri, her biri ~%{each:.0} (oyun verisi): {names}.", p.len()),
+                                &format!("{b}: one of {} Bloodforged mods, ~{each:.0}% each (game data): {names}.", p.len()),
+                            )
+                        })
+                        .unwrap_or_default();
+                    let blood = blood.map(|(b, _)| b);
+                    let mut marks: Vec<&ModEval> = junk.clone();
+                    if let Some(b) = blood {
+                        uses[n - 1] = b;
+                        let i = marks.iter().position(|m| m.affix.as_deref() == Some("suffix")).unwrap();
+                        marks.remove(i);
                     }
+                    let min_lvl = match mat {
+                        "Sanguine Iron" | "Incurable Hide" | "Auric Gold" => 35,
+                        "Sovereign Iron" | "Undying Hide" | "Eternal Gold" => 50,
+                        _ => 0,
+                    };
+                    let o = reforge_odds(st, &junk, &marks, min_lvl, cx);
                     let list = junk.iter().map(|m| format!("\"{}\"", m.text.lines().next().unwrap_or(""))).collect::<Vec<_>>().join(", ");
-                    cx.step(&mut out, t(lang, "Reforge: zayıf modları işaretle (Conquerors)", "Reforge: mark weak mods (Conquerors)"), t(lang, &format!("{n} mod işaretle: {list}. Hepsi tek seferde rastgele FRACTURED moda dönüşür (Varric'in Reforging Bench'i). Bloodvial yalnızca suffix'e."), &format!("Mark {n} mod(s): {list}. All become random FRACTURED mods in one pass (Varric's Reforging Bench). Bloodvials go on a suffix only.")), &uses, None, "orta", Some(t(lang, "Item başına tek reforge; sonra Fracturing Orb kullanılamaz.", "One reforge per item; no Fracturing Orb afterwards.")), 58 + 4 * keepers);
+                    cx.step(&mut out, t(lang, "Reforge: zayıf modları işaretle (Conquerors)", "Reforge: mark weak mods (Conquerors)"), t(lang, &format!("{n} mod işaretle: {list}. Reforging Bench'te her işaret, kendi tarafında (prefix/suffix) item'ın normal havuzundan yeni bir FRACTURED moda dönüşür. Bloodvial yalnızca suffix'e, item başına bir tane; Bloodforged moda döner. {} {blood_note}", o.as_ref().map(|o| format!("En az bir hedef mod gelme şansı ~%{:.0}.", o.p * 100.0)).unwrap_or_default()), &format!("Mark {n} mod(s): {list}. At the Reforging Bench each mark becomes a new FRACTURED mod on its own side (prefix/suffix), from the item's normal pool. A Bloodvial goes on a suffix only, one per item, and becomes a Bloodforged mod. {} {blood_note}", o.as_ref().map(|o| format!("Chance of at least one target mod: ~{:.0}%.", o.p * 100.0)).unwrap_or_default())), &uses, o, "orta", Some(t(lang, "Reforge'dan sonra item'da fractured mod olur: artık Forgemark ve Fracturing Orb kullanılamaz.", "After the reforge the item has fractured mods: no more Forgemarks and no Fracturing Orb.")), 58 + 4 * keepers);
                 }
             }
 
@@ -1395,8 +1446,100 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
         }
     }
 
+    // Reforging Bench: 3 failed items of this base become 1 new random item of the same base
+    if matches!(st.rarity, Rarity::Magic | Rarity::Rare) && !st.fractured {
+        let keepers = st.mods.iter().filter(|m| State::keeper(m)).count();
+        if keepers <= 1 {
+            if let Some(o) = bench_reforge_odds(st, cx) {
+                let pct = o.p * 100.0;
+                cx.step(
+                    &mut out,
+                    t(lang, "Reforging Bench: 3 başarısız base → 1 yeni", "Reforging Bench: 3 failed bases → 1 new"),
+                    t(
+                        lang,
+                        &format!("Aynı base ve rarity'den 3 item koy, aynı base'in rastgele, identify edilmemiş bir item'ı çıkar. Yeni item'ın işlemeye değer çıkma şansı (hedefin ana modu ve toplam 2 hedef mod) ~%{pct:.0} (ağırlıklarla tam hesap; rare 4 modla çıkar varsayımı)."),
+                        &format!("Put in 3 items of the same base and rarity; you get a random, unidentified item of that base. Chance the new item is worth working on (a core mod of the goal and two target mods in all): ~{pct:.0}% (exact, from mod weights; assumes a rare comes out with 4 mods)."),
+                    ),
+                    &[],
+                    Some(o),
+                    "dusuk",
+                    Some(t(
+                        lang,
+                        "Üç item de aynı base ve aynı rarity'de olmalı, hiçbiri corrupt olmamalı. Sonuç, en düşük item level'ı alır.",
+                        "All three must share the base and rarity, none corrupted. The result takes the lowest item level.",
+                    )),
+                    30,
+                );
+            }
+        }
+    }
+
     out.sort_by_key(|a| std::cmp::Reverse(a.score));
     out
+}
+
+/// Reforging Bench (3 items of one base and rarity -> 1 random unidentified item of that base and rarity, maxroll's
+/// Reforging Bench guide): the chance the new item is worth working on (a core mod of the goal and two target mods in
+/// all), computed exactly over every weighted order of a fresh roll. Assumes a rare comes out with 4 mods (a 3-mod rare comes out with 4) and a magic item with 2.
+fn bench_reforge_odds(st: &State, cx: &Ctx) -> Option<Odds> {
+    if st.want.is_empty() {
+        return None;
+    }
+    let (max, n) = match st.rarity {
+        Rarity::Rare => (3u32, 4usize),
+        Rarity::Magic => (1, 2),
+        _ => return None,
+    };
+    let pool = cx.db.roll_pool(st.base, st.ilvl);
+    if pool.is_empty() {
+        return None;
+    }
+    let weighted = pool.iter().all(|f| f.weight.is_some());
+    let core: Vec<bool> = pool.iter().map(|f| st.core.contains(&f.family)).collect();
+    let want: Vec<bool> = pool.iter().map(|f| st.wanted(&f.family)).collect();
+    // exact: every order of n weighted rolls without repeats, each roll from what the earlier ones leave open
+    #[allow(clippy::too_many_arguments)]
+    fn go(
+        pool: &[crate::moddb::PoolFamily],
+        core: &[bool],
+        want: &[bool],
+        on: &mut Vec<usize>,
+        used: [u32; 2],
+        max: u32,
+        left: usize,
+        has_core: bool,
+        wanted: u32,
+    ) -> f64 {
+        let any_core = core.iter().any(|c| *c);
+        if left == 0 {
+            return (((!any_core || has_core) && wanted >= 2) as u8) as f64;
+        }
+        let open: Vec<usize> = (0..pool.len())
+            .filter(|&i| {
+                let f = &pool[i];
+                used[f.side as usize] < max
+                    && !on
+                        .iter()
+                        .any(|&j| j == i || pool[j].blocks.contains(&f.family) || pool[j].groups.iter().any(|g| f.groups.contains(g)))
+            })
+            .collect();
+        let total: f64 = open.iter().map(|&i| pool[i].weight.unwrap_or(1) as f64).sum();
+        if total <= 0.0 {
+            return go(pool, core, want, on, used, max, 0, has_core, wanted);
+        }
+        let mut p = 0.0;
+        for i in open {
+            let mut u = used;
+            u[pool[i].side as usize] += 1;
+            on.push(i);
+            p += pool[i].weight.unwrap_or(1) as f64 / total
+                * go(pool, core, want, on, u, max, left - 1, has_core || core[i], wanted + want[i] as u32);
+            on.pop();
+        }
+        p
+    }
+    let p = go(&pool, &core, &want, &mut Vec::new(), [0, 0], max, n, false, 0);
+    Some(Odds { hit: 0, of: 0, p, weighted, w: None })
 }
 
 fn two_shots(o: &Odds) -> Odds {
@@ -1406,7 +1549,9 @@ fn two_shots(o: &Odds) -> Odds {
 }
 
 fn blood_for(class: &str, k: &Knowledge) -> Option<&'static str> {
-    if k.class_in(class, &["@martial".into(), "@caster".into(), "Sceptre".into(), "Quiver".into()]) {
+    // Craft of Exile 1.0 constraints: Komaki weapons (not quivers), Eldra armour (not belts), Rithva amulets and
+    // rings, Sevira amulets and belts; always on a suffix, one per item
+    if k.class_in(class, &["@martial".into(), "@caster".into(), "Sceptre".into()]) {
         Some("Bloodvial of Komaki")
     } else if k.class_in(class, &["@armour".into()]) {
         Some("Bloodvial of Eldra")
@@ -1417,6 +1562,62 @@ fn blood_for(class: &str, k: &Knowledge) -> Option<&'static str> {
     } else {
         None
     }
+}
+
+/// Reforging Bench with Forgemarks (Craft of Exile 1.0's reforge): every marked mod leaves the item, then each Forgemark
+/// rolls one fractured mod on its own side from the pool the earlier rolls leave open, with the Greater/Perfect
+/// minimum modifier level. The chance at least one of them is a target mod; exact up to 4 marks.
+fn reforge_odds(st: &State, removed: &[&ModEval], marks: &[&ModEval], min_lvl: u32, cx: &Ctx) -> Option<Odds> {
+    if marks.is_empty() || marks.len() > 4 {
+        return None;
+    }
+    let mut after = clone_state(st);
+    for m in removed {
+        after = without(&after, m);
+    }
+    let sides: Vec<&str> = marks.iter().map(|m| m.affix.as_deref().unwrap_or("prefix")).collect();
+    let mut weighted = true;
+    fn go(st: &State, cx: &Ctx, sides: &[&str], present: &mut HashSet<String>, min_lvl: u32, weighted: &mut bool) -> f64 {
+        let Some((side, rest)) = sides.split_first() else { return 0.0 };
+        let fams = cx.db.open_families_min(st.base, st.ilvl, side, present, min_lvl);
+        let total: f64 = fams.iter().map(|f| f.weight.unwrap_or(1) as f64).sum();
+        if total <= 0.0 {
+            return go(st, cx, rest, present, min_lvl, weighted);
+        }
+        let mut p = 0.0;
+        for f in &fams {
+            *weighted &= f.weight.is_some();
+            let w = f.weight.unwrap_or(1) as f64 / total;
+            if st.wanted(&f.family) {
+                p += w;
+            } else {
+                present.insert(f.family.clone());
+                p += w * go(st, cx, rest, present, min_lvl, weighted);
+                present.remove(&f.family);
+            }
+        }
+        p
+    }
+    let mut present = after.present.clone();
+    let p = go(&after, cx, &sides, &mut present, min_lvl, &mut weighted);
+    Some(Odds { hit: 0, of: 0, p, weighted, w: None })
+}
+
+/// The item after one of its mods is removed (Chaos, Annulment): its slot and its family are free again.
+fn without<'a>(s: &State<'a>, m: &ModEval) -> State<'a> {
+    let mut n = clone_state(s);
+    if let Some(i) = n.mods.iter().position(|x| x.text == m.text) {
+        n.mods.remove(i);
+    }
+    if let Some(info) = &m.info {
+        n.present.remove(&info.family);
+        if info.affix == "prefix" {
+            n.pre = n.pre.saturating_sub(1);
+        } else {
+            n.suf = n.suf.saturating_sub(1);
+        }
+    }
+    n
 }
 
 fn clone_state<'a>(s: &State<'a>) -> State<'a> {
@@ -1746,6 +1947,80 @@ mod tests {
         let r = report(&it, Some("armour-life-res"), &f.cx()).unwrap();
         let w = r.steps.iter().find(|s| s.title.contains("Whittling")).expect("whittling onerilmeli");
         assert!(w.detail.contains("+15 to maximum Life"), "{}", w.detail);
+        // the new mod rolls after the removal, so a full item still has odds (the life slot is free again)
+        assert!(w.odds.as_ref().is_some_and(|o| o.p > 0.0), "{:?}", w.odds);
+    }
+
+    #[test]
+    fn failed_rare_suggests_reforging_bench_with_exact_odds() {
+        let f = fx();
+        let it = parse(
+            "Item Class: Boots
+Rarity: Rare
+Grim Track
+Dragonscale Boots
+--------
+Item Level: 82
+--------
++12 to Stun Threshold
+12% reduced Attribute Requirements
++5% to Chaos Resistance
+",
+        )
+        .unwrap();
+        let r = report(&it, Some("boots-ms"), &f.cx()).unwrap();
+        let s = r.steps.iter().find(|s| s.title.contains("Reforging Bench")).expect("reforging bench step");
+        let o = s.odds.as_ref().unwrap();
+        // exact enumeration in tools (Node, same weights and block rules) gives 0.2161
+        assert!(o.weighted && (o.p - 0.2161).abs() < 0.001, "{o:?}");
+        // a weapon with ~40 families stays fast
+        let bow = parse(
+            "Item Class: Bows
+Rarity: Rare
+Grim Bane
+Warmonger Bow
+--------
+Item Level: 82
+--------
++12 to Dexterity
+12% reduced Attribute Requirements
+",
+        )
+        .unwrap();
+        let t0 = std::time::Instant::now();
+        let r = report(&bow, Some("martial-phys"), &f.cx()).unwrap();
+        assert!(r.steps.iter().any(|s| s.title.contains("Reforging Bench")));
+        assert!(t0.elapsed().as_millis() < 3000, "{:?}", t0.elapsed());
+    }
+
+    #[test]
+    fn reforge_step_has_exact_odds_and_follows_1_0_rules() {
+        let f = fx();
+        let it = parse(
+            "Item Class: Boots
+Rarity: Rare
+Grim Track
+Dragonscale Boots
+--------
+Item Level: 82
+--------
++150 to maximum Life
+30% increased Movement Speed
++12 to Stun Threshold
+12% reduced Attribute Requirements
+",
+        )
+        .unwrap();
+        let r = report(&it, Some("boots-ms"), &f.cx()).unwrap();
+        let s = r.steps.iter().find(|s| s.title.contains("Reforge")).expect("reforge step");
+        // ilvl 82: Perfect Forgemark (Undying Hide) for armour; a Bloodvial of Eldra takes the weak suffix
+        assert!(s.uses.iter().any(|u| u == "Undying Hide") && s.uses.iter().any(|u| u == "Bloodvial of Eldra"), "{:?}", s.uses);
+        let o = s.odds.as_ref().expect("odds");
+        // the weak stun line is the hybrid evasion prefix: one Perfect prefix mark (level 50+) without life and
+        // movement speed: evasion families 6000 of 8000 (checked by hand from weights.json)
+        assert!(o.weighted && (o.p - 0.75).abs() < 1e-9, "{o:?}");
+        // the Bloodvial's options come from the game's spawn tags: boots roll 3 Bloodforged mods, 33% each
+        assert!(s.detail.contains("3 Bloodforged") && s.detail.contains("Immune to Chill"), "{}", s.detail);
     }
 
     #[test]

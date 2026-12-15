@@ -8,6 +8,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 - **Odds no longer pretend to be weighted where nothing is known:** Craft of Exile has only placeholder weights (every tier 1) for swords, axes, claws, daggers, flails and STR/DEX/INT armour, so those bases now show plain family counts ("3/12") instead of odds that counted tiers.
 - **Forgemark tier by cost:** the reforge step works out the odds for each Forgemark tier the item allows (plain up to item level 64, Greater, Perfect) and picks the cheapest per success, or the best odds when prices are missing; it shows the comparison. Before, the tier came from item level alone.
 - **Coronation omens:** a magic item now gets "Regal + Omen of Sinistral/Dextral Coronation" when one side holds clearly more of the wanted mods (in the game files; poe.ninja doesn't price them yet).
+- **Trade search:** resistance mods become the trade site's pseudo totals (total elemental, total chaos resistance), so items with the same total spread over other resistance mods match too.
+- **Links:** the item card links the item's poe2db page, and craft route sources open in the browser.
 - **Unique prices:** a copied unique now shows poe.ninja's price for its base (plain or Runemastered) and corruption, with the listing count, and a warning when listings are few or no line matches.
 - **About:** the data sources and privacy texts mention Craft of Exile weights and the optional AI assistant.
 - **Bloodvials:** the chance of each Bloodforged mod is now labelled as assumed equal; the game files say which mods can come, not how likely each is.

@@ -263,16 +263,37 @@ async fn refresh_prices(app: AppHandle) -> prices::PriceStatus {
 }
 
 /// Opens only the official trade site, poe.ninja, the wiki and this project's GitHub pages in the browser.
+/// Source URLs named in the bundled data (craft routes, mechanics, recipes): the UI links them.
+fn data_urls() -> &'static std::collections::HashSet<String> {
+    static URLS: std::sync::OnceLock<std::collections::HashSet<String>> = std::sync::OnceLock::new();
+    URLS.get_or_init(|| {
+        let files = [
+            include_str!("../../data/routes.json"),
+            include_str!("../../data/mechanics.json"),
+            include_str!("../../data/recipe_families.json"),
+            include_str!("../../data/recipes.json"),
+        ];
+        files
+            .iter()
+            .flat_map(|f| f.split('"').filter(|s| s.starts_with("https://") && !s.contains(char::is_whitespace)))
+            .map(String::from)
+            .collect()
+    })
+}
+
 #[tauri::command]
 fn open_link(url: String, app: AppHandle) -> Result<(), String> {
     let allowed = [
         "https://www.pathofexile.com/trade2/",
         "https://poe.ninja/",
         "https://www.poe2wiki.net/",
+        "https://poe2db.tw/us/",
         "https://github.com/bulutcan99/POECompanion",
     ];
     let cited = url.starts_with("https://")
-        && (app.state::<assistant_cmd::Assistant>().sources.read().unwrap().contains(&url) || app.state::<AppState>().guides.has_url(&url));
+        && (data_urls().contains(&url)
+            || app.state::<assistant_cmd::Assistant>().sources.read().unwrap().contains(&url)
+            || app.state::<AppState>().guides.has_url(&url));
     if !cited && !allowed.iter().any(|p| url.starts_with(p)) {
         return Err("Bu adres açılamaz.".into());
     }

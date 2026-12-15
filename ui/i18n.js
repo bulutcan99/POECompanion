@@ -59,6 +59,7 @@ const STRINGS = {
     // item
     value: "Değer",
     perUnit: "birim",
+    dbLinkTip: "Item'ın poe2db sayfasını tarayıcıda aç",
     listings: (n) => `poe.ninja · ${n} ilan`,
     uniqueInexact: "poe.ninja'da bu base ve corruption için satır yok; en yakın satırın fiyatı. Trade sitesinden doğrula.",
     uniqueThin: "Az ilan var; fiyat güvenilir değil, trade sitesinden doğrula.",
@@ -256,6 +257,7 @@ const STRINGS = {
     logFile: "Log",
     value: "Value",
     perUnit: "each",
+    dbLinkTip: "Open the item's poe2db page in your browser",
     listings: (n) => `poe.ninja · ${n} listings`,
     uniqueInexact: "poe.ninja has no line for this base and corruption; this is the closest line's price. Check the trade site.",
     uniqueThin: "Few listings; the price is unreliable, check the trade site.",

@@ -181,7 +181,7 @@ function renderRoutes(routes, open) {
         <div class="chips">${tags.join("")}</div>
         <p class="meta">${esc(r.base)}</p>
         <ol class="route-steps">${steps}</ol>
-        ${r.source ? `<p class="meta">${T("source")}: ${esc(r.source)}</p>` : ""}
+        ${r.source ? `<p class="meta">${T("source")}: ${srcRef(r.source)}</p>` : ""}
       </details>`;
     })
     .join("");
@@ -246,7 +246,8 @@ function renderAnalysis(a) {
   const listMods = c ? implicits : it.mods;
   let html = `<div class="card">
     <div class="row"><div><div class="item-name ${it.rarity}">${esc(it.name)}</div>
-    ${it.base_type !== it.name ? `<div class="sub">${esc(it.base_type)}</div>` : ""}</div>
+    ${it.base_type !== it.name ? `<div class="sub">${esc(it.base_type)}</div>` : ""}
+    <a class="small" href="#" data-url="${esc(dbLink(it))}" title="${T("dbLinkTip")}">poe2db ↗</a></div>
     <button id="back" class="ghost">${T("back")}</button></div>
     <div class="chips">${chipHtml}</div>
     ${listMods.length ? `<ul class="mods">${listMods.map((m) => `<li>${basicTag(m)}<span>${esc(m.text)}</span></li>`).join("")}</ul>` : ""}
@@ -556,6 +557,20 @@ const guides = {};
 let guideTopic = "farming";
 const done = new Set(JSON.parse(localStorage.getItem("pc.checklist") || "[]"));
 
+// poe2db page of the item: uniques by name, everything else by base type
+function dbLink(it) {
+  const name = it.rarity === "Unique" ? it.name : it.base_type || it.name;
+  return "https://poe2db.tw/us/" + encodeURIComponent(name.replace(/ /g, "_"));
+}
+// a source that is a URL becomes a link opened in the browser (its host as the text)
+function srcRef(src) {
+  if (!/^https?:\/\//.test(src)) return esc(src);
+  let host = src;
+  try {
+    host = new URL(src).hostname.replace(/^www\./, "");
+  } catch {}
+  return `<a href="#" data-url="${esc(src)}">${esc(host)} ↗</a>`;
+}
 const srcLinks = (sources) =>
   sources?.length
     ? `<p class="src">${T("sourcesLabel")}: ${sources.map((s) => `<a href="#" data-url="${esc(s.url)}">${esc(s.title || s.url)}</a>`).join(" · ")}</p>`

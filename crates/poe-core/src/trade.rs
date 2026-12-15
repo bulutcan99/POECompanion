@@ -52,6 +52,26 @@ impl TradeStats {
     }
 }
 
+/// Elemental and chaos resistance a mod line gives (all-elemental counts three times, two-element lines twice), for
+/// the trade site's pseudo totals: an item with the same total spread over other resistance mods matches too.
+fn resist_parts(line: &str) -> Option<(f64, f64)> {
+    let v = *shape(line).1.first()?.first()?;
+    let l = line.to_lowercase();
+    if !l.ends_with("resistance") && !l.ends_with("resistances") || l.contains("enemies") || l.contains("maximum") {
+        return None;
+    }
+    let elems = ["fire", "cold", "lightning"].iter().filter(|e| l.contains(*e)).count() as f64;
+    if l.contains("all elemental") {
+        Some((3.0 * v, 0.0))
+    } else if l.contains("chaos") && elems == 0.0 {
+        Some((0.0, v))
+    } else if elems > 0.0 && !l.contains("chaos") {
+        Some((elems * v, 0.0))
+    } else {
+        None
+    }
+}
+
 fn local_class(class: &str) -> bool {
     !matches!(class, "Ring" | "Amulet" | "Belt" | "Jewel" | "Quiver")
 }
@@ -71,17 +91,28 @@ pub fn search_url(item: &ParsedItem, report: Option<&CraftReport>, league: &str,
                 query["type"] = json!(b);
             }
             let mut filters: Vec<Value> = Vec::new();
+            let (mut ele, mut chaos) = (0.0, 0.0);
             for m in &r.mods {
                 if m.relevance == Relevance::Other && m.grade.is_none_or(|g| g != crate::craft::Grade::Great) {
                     continue;
                 }
                 let line = m.text.lines().next().unwrap_or("");
+                if let Some((e, c)) = resist_parts(line) {
+                    ele += e;
+                    chaos += c;
+                    continue;
+                }
                 if let Some((id, v)) = ts.lookup(line, local_class(&class)) {
                     let mut f = json!({ "id": id, "disabled": false });
                     if let Some(v) = v {
                         f["value"] = json!({ "min": (v * 0.85).floor() });
                     }
                     filters.push(f);
+                }
+            }
+            for (id, total) in [("pseudo.pseudo_total_elemental_resistance", ele), ("pseudo.pseudo_total_chaos_resistance", chaos)] {
+                if total > 0.0 {
+                    filters.push(json!({ "id": id, "disabled": false, "value": { "min": (total * 0.85).floor() } }));
                 }
             }
             if !filters.is_empty() {
@@ -122,6 +153,17 @@ mod tests {
         assert_eq!(id, "explicit.stat_2250533757");
         assert_eq!(v, Some(35.0));
         assert!(ts.lookup("+3 to Level of all Spell Skills", false).is_some());
+    }
+
+    #[test]
+    fn resistances_become_pseudo_totals() {
+        assert_eq!(resist_parts("+40% to Fire Resistance"), Some((40.0, 0.0)));
+        assert_eq!(resist_parts("+12% to all Elemental Resistances"), Some((36.0, 0.0)));
+        assert_eq!(resist_parts("+15% to Fire and Cold Resistances"), Some((30.0, 0.0)));
+        assert_eq!(resist_parts("+20% to Chaos Resistance"), Some((0.0, 20.0)));
+        assert_eq!(resist_parts("+2% to Maximum Fire Resistance"), None);
+        assert_eq!(resist_parts("+120 to maximum Life"), None);
+        assert_eq!(resist_parts("Enemies in your Storms have -20% to all Elemental Resistances"), None);
     }
 
     #[test]

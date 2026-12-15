@@ -43,6 +43,20 @@
     return until(() => document.querySelector("#c-class").options.length > 5 && document.querySelector("#craft-result").textContent.length > 100);
   });
 
+  await step("guide tab", async () => {
+    tab("guide");
+    for (const t of ["farming", "endgame", "leveling", "loot"]) {
+      document.querySelector(`.seg-btn[data-guide="${t}"]`).click();
+      if (!(await until(() => document.querySelector(".seg-btn.active").dataset.guide === t && document.querySelectorAll("#guide-body .card").length > 1))) return false;
+    }
+    return true;
+  });
+
+  await step("assistant tab (no key)", async () => {
+    tab("assistant");
+    return until(() => !document.querySelector("#ai-setup").hidden || !document.querySelector("#ai-chat").hidden);
+  });
+
   await step("mechanics tab", async () => {
     tab("mechanics");
     return until(() => document.querySelector("#mech-select").options.length > 0);

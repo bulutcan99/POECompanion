@@ -2,8 +2,10 @@
 //! No Tauri dependency, so it builds and tests anywhere.
 
 pub mod advisor;
+pub mod assistant;
 pub mod craft;
 pub mod data;
+pub mod guide;
 pub mod moddb;
 pub mod parser;
 pub mod prices;

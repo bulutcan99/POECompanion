@@ -23,6 +23,8 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Craft planlayıcı:** slot, hedef, base ve ilvl seç; hangi modların hangi tier'a kadar gelebildiğini gör.
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
 - **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
+- **Rehber:** deneyimli oyuncuların bildikleri, dört bölümde: para kazanma, işaretleyerek ilerlediğin endgame yol haritası, leveling ve yeni başlayana uygun buildler, loot (neyi toplamalı, rare'i ne değerli yapar). PoE2 1.0 için, kaynaklı.
+- **AI asistan** (isteğe bağlı): bir PoE koçuna her şeyi sor; PoE sitelerinde arar, canlı fiyatlara ve son item'ına bakar, kaynak gösterir. Kendi Anthropic API anahtarınla çalışır.
 
 ## Kurulum
 1. [Releases](https://github.com/bulutcan99/POECompanion/releases) sayfasından `PoECompanion-Setup-<sürüm>.exe` dosyasını indir.
@@ -33,7 +35,7 @@ Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çık
 
 ## Güvenli tasarım
 - [GGG'nin üçüncü parti araç politikasına](https://www.pathofexile.com/developer/docs#policy) uyar: oyunun belleğini ya da dosyalarını okumaz, oyuna tuş veya fare girdisi göndermez. Bir kısayol basışı panoyu bir kez okur, o kadar.
-- Yalnızca fiyatlar için [poe.ninja](https://poe.ninja/poe2)'ya ve güncelleme denetimi için GitHub'a bağlanır. Telemetri yok, hesap yok.
+- Yalnızca fiyatlar için [poe.ninja](https://poe.ninja/poe2)'ya ve güncelleme denetimi için GitHub'a bağlanır; isteğe bağlı AI asistan ise yalnızca kendi anahtarınla ve sen sorduğunda Anthropic'e bağlanır. Telemetri yok, hesap yok.
 - Trade API'sine istek atmaz; trade aramaları senin tarayıcında açılır.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

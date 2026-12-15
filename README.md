@@ -26,6 +26,8 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Craft planner** | Pick a slot, goal, base and item level: see which mods can roll and up to which tier. |
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |
 | **Mechanics and profits** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
+| **Guide** | What experienced players know, in four parts: making currency, an endgame roadmap you tick off, leveling and beginner builds, and loot (what to pick up, what makes a rare valuable). Sourced, for PoE2 1.0. |
+| **AI assistant** (optional) | Ask a PoE coach anything; it searches PoE sites, checks live prices and your last item, and cites sources. Runs on your own Anthropic API key. |
 
 ## Get it
 1. Download `PoECompanion-Setup-<version>.exe` from [Releases](https://github.com/bulutcan99/POECompanion/releases).
@@ -36,7 +38,7 @@ Updates are one click: the app checks GitHub Releases, tells you when a new vers
 
 ## Safe by design
 - It follows [GGG's third-party tool policy](https://www.pathofexile.com/developer/docs#policy): it never reads game memory or game files and never sends keys or mouse input to the game. One shortcut press reads the clipboard once; that's all.
-- It goes online only for prices from [poe.ninja](https://poe.ninja/poe2) and update checks on GitHub Releases. No telemetry, no account.
+- It goes online only for prices from [poe.ninja](https://poe.ninja/poe2) and update checks on GitHub Releases, plus the optional AI assistant, which talks to Anthropic only with your own key and only when you ask. No telemetry, no account.
 - It never calls the trade API; trade searches open in your own browser.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

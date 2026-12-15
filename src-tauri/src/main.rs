@@ -1,11 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod applog;
+mod assistant_cmd;
 mod selftest;
 mod settings;
 mod updater;
 
-use poe_core::{advisor, craft, data, moddb, parser, prices, trade};
+use poe_core::{advisor, craft, data, guide, moddb, parser, prices, trade};
 use serde::Serialize;
 use settings::Settings;
 use std::path::PathBuf;
@@ -29,6 +30,7 @@ struct AppState {
     moddb: moddb::ModDb,
     knowledge: craft::Knowledge,
     trade: trade::TradeStats,
+    guides: guide::Guides,
     settings: RwLock<Settings>,
     /// Registered shortcuts: (item, mechanics)
     hotkeys: RwLock<Option<(Shortcut, Shortcut)>>,
@@ -269,11 +271,26 @@ fn open_link(url: String, app: AppHandle) -> Result<(), String> {
         "https://www.poe2wiki.net/",
         "https://github.com/bulutcan99/POECompanion",
     ];
-    if !allowed.iter().any(|p| url.starts_with(p)) {
+    let cited = url.starts_with("https://")
+        && (app.state::<assistant_cmd::Assistant>().sources.read().unwrap().contains(&url) || app.state::<AppState>().guides.has_url(&url));
+    if !cited && !allowed.iter().any(|p| url.starts_with(p)) {
         return Err("Bu adres açılamaz.".into());
     }
     use tauri_plugin_opener::OpenerExt;
     app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+}
+
+/// Live prices (in ex) for the given names; unknown names are left out.
+#[tauri::command]
+fn prices_for(names: Vec<String>, state: State<'_, AppState>) -> std::collections::HashMap<String, f64> {
+    let db = state.prices.read().unwrap();
+    names.into_iter().filter_map(|n| db.ex(&n).map(|v| (n, v))).collect()
+}
+
+/// One built-in guide (farming, endgame, leveling, loot) as JSON, for the Guide tab.
+#[tauri::command]
+fn get_guide(topic: String, state: State<'_, AppState>) -> Option<serde_json::Value> {
+    state.guides.get(&topic).cloned()
 }
 
 #[tauri::command]
@@ -405,6 +422,7 @@ fn main() {
             let moddb = moddb::ModDb::load_default().map_err(|e| format!("moddb: {e}"))?;
             let knowledge = craft::Knowledge::load()?;
             let trade = trade::TradeStats::load()?;
+            let guides = guide::Guides::load()?;
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_always_on_top(settings.always_on_top);
             }
@@ -424,11 +442,13 @@ fn main() {
                 moddb,
                 knowledge,
                 trade,
+                guides,
                 settings: RwLock::new(settings),
                 hotkeys: RwLock::new(None),
                 last_text: RwLock::new(None),
             });
             updater::init(app.handle());
+            app.manage(assistant_cmd::Assistant::default());
 
             if let Some(out) = &selftest {
                 selftest::run(app.handle().clone(), PathBuf::from(out));
@@ -477,7 +497,14 @@ fn main() {
             list_leagues,
             refresh_prices,
             open_link,
-            hide_window
+            hide_window,
+            get_guide,
+            prices_for,
+            assistant_cmd::assistant_key_status,
+            assistant_cmd::assistant_set_key,
+            assistant_cmd::assistant_clear_key,
+            assistant_cmd::assistant_reset,
+            assistant_cmd::assistant_ask
         ])
         .run(tauri::generate_context!())
         .expect("failed to start PoE Companion");

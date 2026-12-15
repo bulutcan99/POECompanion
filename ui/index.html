@@ -18,6 +18,8 @@
   <nav role="tablist">
     <button class="tab active" data-tab="item" role="tab" data-i18n="tabItem">Item</button>
     <button class="tab" data-tab="craft" role="tab" data-i18n="tabCraft" data-i18n-title="craftIntro">Craft</button>
+    <button class="tab" data-tab="guide" role="tab" data-i18n="tabGuide">Rehber</button>
+    <button class="tab" data-tab="assistant" role="tab" data-i18n="tabAssistant">Asistan</button>
     <button class="tab" data-tab="mechanics" role="tab" data-i18n="tabMechanics">Mekanikler</button>
     <button class="tab" data-tab="opps" role="tab" data-i18n="tabOpps" data-i18n-title="oppsIntro">Fırsatlar</button>
     <button class="tab" data-tab="settings" role="tab" data-i18n="tabSettings">Ayarlar</button>
@@ -65,6 +67,47 @@
     </section>
 
     <!-- MEKANIKLER -->
+    <!-- REHBER -->
+    <section id="tab-guide" class="panel">
+      <div class="seg" role="tablist" aria-label="Rehber">
+        <button class="seg-btn active" data-guide="farming" data-i18n="gFarming">Para kazanma</button>
+        <button class="seg-btn" data-guide="endgame" data-i18n="gEndgame">Endgame</button>
+        <button class="seg-btn" data-guide="leveling" data-i18n="gLeveling">Leveling ve build</button>
+        <button class="seg-btn" data-guide="loot" data-i18n="gLoot">Loot</button>
+      </div>
+      <input id="guide-search" type="search" data-i18n-ph="guideSearch" placeholder="Rehberde ara…" aria-label="Rehberde ara" />
+      <div id="guide-body"></div>
+    </section>
+
+    <!-- ASISTAN -->
+    <section id="tab-assistant" class="panel">
+      <div id="ai-setup" class="card" hidden>
+        <h2 data-i18n="aiTitle">AI asistan</h2>
+        <p data-i18n="aiIntro">Sorularını cevaplayan bir PoE koçu: web'de arar, canlı fiyatlara, son item'ına ve uygulamanın rehberlerine bakar.</p>
+        <p class="muted" data-i18n="aiPrivacy">Kendi Anthropic API anahtarınla çalışır; ücret senin hesabına yazılır. Yalnızca sen bir şey sorduğunda soru (ve gerekirse son item'ın) Anthropic'e gönderilir. Anahtar Windows Kimlik Bilgisi Yöneticisi'nde saklanır, hiçbir dosyaya yazılmaz.</p>
+        <label class="wide"><span data-i18n="aiKey">API anahtarı</span><input id="ai-key" type="password" autocomplete="off" placeholder="sk-ant-…" /></label>
+        <div class="row-actions">
+          <button id="ai-key-save" class="primary" data-i18n="save">Kaydet</button>
+          <button id="ai-key-get" class="ghost" data-i18n="aiGetKey">Anahtar al ↗</button>
+          <span id="ai-key-msg" class="muted" role="status"></span>
+        </div>
+      </div>
+      <div id="ai-chat" hidden>
+        <div id="ai-log" aria-live="polite"></div>
+        <div id="ai-chips" class="chips"></div>
+        <div class="card ai-input">
+          <textarea id="ai-q" rows="3" data-i18n-ph="aiAskPh" placeholder="Sor: bu item'la ne yapmalıyım? 50 ex ile nasıl para kasarım?"></textarea>
+          <div class="row-actions">
+            <button id="ai-send" class="primary" data-i18n="aiSend">Sor</button>
+            <button id="ai-new" class="ghost" data-i18n="aiNew">Yeni sohbet</button>
+            <span class="spacer"></span>
+            <button id="ai-key-remove" class="ghost" data-i18n="aiRemoveKey">Anahtarı kaldır</button>
+          </div>
+          <p id="ai-meta" class="muted small"></p>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-mechanics" class="panel">
       <div class="toolbar">
         <select id="mech-select" aria-label="Mekanik"></select>

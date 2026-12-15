@@ -1,0 +1,479 @@
+{
+  "topic": "farming",
+  "patch": "1.0",
+  "researched": "2026-12-15",
+  "strategies": [
+    {
+      "id": "campaign-loot-gold-and-disenchant",
+      "name": {"tr": "Campaign loot'unu gold'a çevir, kalanını disenchant et", "en": "Turn campaign loot into gold and disenchant the rest"},
+      "level": "starter",
+      "investment": {"tr": "Yok (isteğe bağlı birkaç Orb of Alchemy)", "en": "None (optionally a few Orb of Alchemy)"},
+      "income": {"tr": "Kaynaktaki tek bir oyuncu testi: 200 gold'a satılan bir body armour, Orb of Alchemy atıldıktan sonra ~1.400 gold'a satıldı. Saatlik rakam yok.", "en": "One player test from the source: a body armour that vendored for ~200 gold sold for ~1,400 gold after an Orb of Alchemy. No per-hour figure."},
+      "requires": [
+        {"tr": "Campaign'de ilerleyen herhangi bir karakter", "en": "Any character progressing through the campaign"},
+        {"tr": "Gold'u kullanmak için Currency Exchange erişimi (kampanyanın ilerleyen act'lerinde açılır)", "en": "Currency Exchange access to use the gold (unlocks in later campaign acts)"}
+      ],
+      "steps": [
+        {"tr": "Rare item'ları, özellikle body armour, bow, crossbow ve wand'ları topla; bunlar vendor'da en çok gold'u veriyor.", "en": "Pick up rare items, especially body armours, bows, crossbows and wands, which vendor for the most gold."},
+        {"tr": "Yeni bölgelerden düşen item'ları tercih et: item level yüksek olduğu için daha çok gold eder. Flask'ları ve düşük level helmet/boots'ları boşver.", "en": "Prefer drops from the newest zones (higher item level = more gold). Skip flasks and most low-level helmets and boots."},
+        {"tr": "Vendor'a satamadığın magic ve rare item'ları disenchant et; shard'lar Orb of Transmutation ve Regal Orb'a dönüşür.", "en": "Disenchant magic and rare items you can't sell to a vendor; the shards combine into Orb of Transmutation and Regal Orb."},
+        {"tr": "Quality'si veya socket'i olan item'ları Salvage Bench'te salvage et, crafting shard'ı al.", "en": "Salvage items with quality or sockets at the Salvage Bench for crafting shards."},
+        {"tr": "Yüksek level white/magic body armour gibi item'lara Orb of Alchemy atıp rare yapınca daha pahalıya satabilirsin; düşük level item'larda değmez.", "en": "Optionally Alch high-level white/magic items (e.g. body armours) before selling, since rares sell for much more; not worth it on low-level items."},
+        {"tr": "Biriken gold'u sonraki act'lerde Currency Exchange'de kullan.", "en": "Use the accumulated gold on the Currency Exchange in later acts."}
+      ],
+      "why": {"tr": "Gold doğrudan trade edilemez ama Currency Exchange order'ları ve respec gibi şeyler gold ister; kampanya loot'u bedava gold ve shard kaynağıdır.", "en": "Gold can't be traded directly but pays for Currency Exchange orders, respecs and gem reshaping; campaign loot is a free source of gold and shards."},
+      "pitfalls": [
+        {"tr": "Transmutation/Augmentation Orb'larını kullanmadan istiflemek.", "en": "Hoarding Transmutation and Augmentation Orbs instead of using them."},
+        {"tr": "Kampanyada farm için durmak; ilerlemek daha verimli.", "en": "Stopping to grind in the campaign; progressing is more efficient."},
+        {"tr": "Bir kaynak oyuncuların rare'leri vendor'a satmasının Regal Orb fiyatını yükselttiğini söylüyor; iyi modlu rare'leri vendor'lamadan önce price check yap.", "en": "One source notes players vendoring rares has pushed Regal Orb value up; price check rares with good mods before vendoring."}
+      ],
+      "price_keys": ["Orb of Transmutation", "Regal Orb", "Orb of Alchemy", "Orb of Augmentation"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Early Currency Farm (1.0, updated 13 Dec 2026)", "url": "https://conquestcapped.com/guides/path-of-exile-2/early-currency-farm/"},
+        {"title": "IGGM - PoE 2 1.0 Currency Farming Guide", "url": "https://www.iggm.com/news/poe-2-1-0-currency-farming-guide"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "waystone-sustain-and-simple-juicing",
+      "name": {"tr": "Waystone sustain ve basit map juicing", "en": "Waystone sustain and simple map juicing"},
+      "level": "starter",
+      "investment": {"tr": "Düşük: tier 1-5 için Transmutation, tier 6+ için Orb of Alchemy, tier 14-15 için Exalted Orb", "en": "Low: Transmutation for tiers 1-5, Orb of Alchemy from tier 6, Exalted Orb at tiers 14-15"},
+      "income": null,
+      "requires": [
+        {"tr": "Core Atlas tree (75 point; fortress'taki işaretli map'lerden ve quest'lerden gelir)", "en": "Core Atlas tree (75 points, from marked fortress maps and quest objectives)"},
+        {"tr": "Forgemaster's Bench (3 Waystone'u bir üst tier'a birleştirmek için)", "en": "Forgemaster's Bench (combine three Waystones into one a tier higher)"}
+      ],
+      "steps": [
+        {"tr": "3 Waystone'u Forgemaster's Bench'te birleştirip bir tier atla; ucuz Waystone'ları Doryani'den al.", "en": "Combine three Waystones into one higher tier at the Forgemaster's Bench and buy cheap Waystones from Doryani."},
+        {"tr": "Tier 1-5'te Transmutation, Alchemy'ye paran yetince Alchemy; tier 6-13'te her Waystone'a Alchemy at.", "en": "Tiers 1-5: Transmutation, then Alchemy when affordable; tiers 6-13: Alch every Waystone."},
+        {"tr": "Tier 14-15'te Exalted Orb ile modifier ekle ama gear'in sağlam olana kadar 5 modifier'da dur.", "en": "Tiers 14-15: add modifiers with Exalted Orbs, but stop at 5 modifiers until your gear is solid."},
+        {"tr": "En iyi Waystone'larını güçlü map boss'u olan map'lere sakla; tier atlamak boss kesmeye bağlı.", "en": "Save your best Waystones for maps with powerful map bosses; tier upgrades come from clearing them."},
+        {"tr": "Core tree bitene kadar Atlas Master'lara dokunma; sonra ilk Hilda'yı aç.", "en": "Finish the core tree before Atlas Masters; Hilda first."}
+      ],
+      "why": {"tr": "Map'lerin kendi sustain'ini sağlamak her farm'ın temeli; Waystone tüketim yüzünden değer kazanıyor ve fazlası satılabilir.", "en": "Self-sustaining maps are the base of every farm; Waystones hold value through consumption and surplus can be sold."},
+      "pitfalls": [
+        {"tr": "6 modifier'lı veya Vaal-corrupted Waystone'lar kırılgan karakterde: revive kalmaz, tek ölüm map'i bitirir.", "en": "6-mod or Vaal-corrupted Waystones on a fragile character: no revives, one death ends the map."},
+        {"tr": "Waystone'ları toplam sayıya göre değil, kullanılabilir tier'a göre takip et.", "en": "Track Waystones by useful tier, not total count."},
+        {"tr": "Core tree bitmeden ağır farm'a başlamak ve mekanikler arasında zıplamak.", "en": "Farming hard before the core tree is done, and hopping between mechanics."},
+        {"tr": "Kaynaklar tablet sayısında çelişiyor (bir kaynak şehir başına 3 tablet ve %25 daha zayıf etki diyor); oyunda kontrol et.", "en": "Sources conflict on tablet limits (one says 3 per city with 25% weaker effects); verify in game."}
+      ],
+      "price_keys": ["Orb of Alchemy", "Exalted Orb", "Orb of Transmutation", "Waystone (Tier 15)"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"},
+        {"title": "AOEAH - PoE 2 1.0 Atlas Tree & Map Farming Strategies (14 Dec 2026)", "url": "https://www.aoeah.com/news/4955--poe-2-10-atlas-tree--map-farming-strategies-conquerors-of-wraeclast"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "essence-farming",
+      "name": {"tr": "Essence farm'ı", "en": "Essence farming"},
+      "level": "starter",
+      "investment": {"tr": "Çok düşük; normal Atlas ilerlemesine dahil", "en": "Very low; fits into normal Atlas progression"},
+      "income": null,
+      "requires": [
+        {"tr": "Essence'ları artıran Atlas node'ları (erken öneri: map sustain + essence node'ları)", "en": "Essence Atlas nodes (early recommendation: map sustain + essence nodes)"},
+        {"tr": "Perfect Essence'lar tier 8 map'lerden itibaren düşer", "en": "Perfect Essences become available from Tier 8 maps"},
+        {"tr": "Tek hedefi hızlı öldüren bir build", "en": "A build that kills single targets efficiently"}
+      ],
+      "steps": [
+        {"tr": "Core Atlas'ta map sustain'den sonra essence node'larını al.", "en": "After map sustain on the core Atlas, take the essence nodes."},
+        {"tr": "Map'lerde Essence monolith'lerini aç, içindeki monster'ları öldür.", "en": "Open Essence monoliths in maps and kill the imprisoned monsters."},
+        {"tr": "İhtiyacın olmayan essence'ları Currency Exchange'de toplu sat.", "en": "Bulk-sell essences you don't need on the Currency Exchange."},
+        {"tr": "Doryani's Archaic Corruption'ı kullanıyorsan corruption maliyeti sonrası net kazancı hesapla.", "en": "If using Doryani's Archaic Corruption, judge it by net return after corruption costs."}
+      ],
+      "why": {"tr": "Essence'lar crafting'de garanti mod verdiği için sürekli talep görür ve Currency Exchange'de kolay fiyatlanır.", "en": "Essences give a guaranteed mod in crafting, so demand is steady and they price easily on the Currency Exchange."},
+      "pitfalls": [
+        {"tr": "Yaygın Greater Essence'lar lig ilerledikçe değer kaybetme eğiliminde; erken sat.", "en": "Common Greater Essences tend to lose value as the league ages; sell early."},
+        {"tr": "Grand Expedition gibi farm'larda essence node'ları işe yaramaz; stratejiye göre seç.", "en": "Essence nodes do nothing for Grand Expedition runs; pick nodes per strategy."}
+      ],
+      "price_keys": ["Greater Essence of Grounding", "Perfect Essence", "Greater Essence"],
+      "sources": [
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},
+        {"title": "MTMMO - PoE 2 1.0 Best League Mechanics & Farming Strats Tier List (7 Dec 2026)", "url": "https://www.mtmmo.com/news/2375--poe-2-10-best-league-mechanics--farming-strats-tier-list"},
+        {"title": "IGGM - PoE 2 1.0 Currency Farming Guide", "url": "https://www.iggm.com/news/poe-2-1-0-currency-farming-guide"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "grand-expedition-chest-runs",
+      "name": {"tr": "Grand Expedition chest koşuları", "en": "Grand Expedition chest runs"},
+      "level": "starter",
+      "investment": {"tr": "Düşük: Expedition Logbook'lar (bölge başına ~0,5 div, lig başı fiyatı) ve alch'lanmış Waystone'lar", "en": "Low: Expedition Logbooks (~0.5 div each at launch prices) and alched Waystones"},
+      "income": {"tr": "Fubgun'un kendi tahmini: 2. gün 3-4 saatte 20+ raw Divine. Takip edilmiş bir oturum değil.", "en": "Fubgun's own estimate: 20+ raw Divines in 3-4 hours on day two. Not a tracked session."},
+      "requires": [
+        {"tr": "Tablet gerekmez; tier 15 Waystone + Orb of Alchemy", "en": "No tablets; Tier 15 Waystones with an Orb of Alchemy"},
+        {"tr": "Genel item rarity ve biome node'ları (Water biome = içerilen currency, Mountain = rarity); Expedition tree'de ekstra Remnant node'u", "en": "Generic item rarity and biome nodes (Water biome for contained currency, Mountain for rarity); extra Remnant node on the Expedition tree"},
+        {"tr": "Tanky bir build (uzun Remnant zincirleri için)", "en": "A tanky build for long Remnant chains"}
+      ],
+      "steps": [
+        {"tr": "Wisp, Strongbox, Essence ve Rogue Exile node'larını atla; burada işe yaramıyorlar. Atlas Master olarak sadece Doryani faydalı.", "en": "Skip wisp, Strongbox, Essence and Rogue Exile nodes; they do nothing here. Doryani is the only useful Atlas Master."},
+        {"tr": "Logbook'u aç, her sarı currency chest'i patlat.", "en": "Run the Logbook and open every yellow currency chest."},
+        {"tr": "Her Remnant'ı oku; senin hasar tipini engelleyen immunity verenleri alma.", "en": "Check every Remnant; avoid ones that grant immunities blocking your damage type."},
+        {"tr": "Sadece yaklaşık 1 Divine veya üstü değerli olan 1-2 encounter'ı yap, gerisini geç.", "en": "Fight only the one or two encounters per map worth about a Divine or more."},
+        {"tr": "Raw currency'yi ve Perfect Flux gibi düşüşleri sat.", "en": "Sell the raw currency and drops like Perfect Flux."}
+      ],
+      "why": {"tr": "Raw currency düşürür, bitmiş bir Atlas tree gerektirmez ve zayıf karakterlerde bile çalışır; tek maliyet Logbook.", "en": "Drops raw currency, needs no finished Atlas tree and works on weak characters; the Logbook is the only real cost."},
+      "pitfalls": [
+        {"tr": "Uzun Remnant zincirinin sonunda ölmek pahalıya patlar.", "en": "Dying late in a long Remnant chain is expensive."},
+        {"tr": "Kaynaklar çelişiyor: ConquestCapped S tier diyor, MTMMO (SSF odaklı, lansman öncesi) B tier ve yavaş diyor.", "en": "Sources disagree: ConquestCapped rates it S tier, MTMMO (SSF-focused, pre-launch) rates it B tier and slow."}
+      ],
+      "price_keys": ["Expedition Logbook", "Perfect Flux", "Divine Orb", "Exalted Orb"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"},
+        {"title": "AOEAH - PoE 2 1.0 Atlas Tree & Map Farming Strategies", "url": "https://www.aoeah.com/news/4955--poe-2-10-atlas-tree--map-farming-strategies-conquerors-of-wraeclast"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "abyss-omen-farm",
+      "name": {"tr": "Abyss omen farm'ı (Amanamu)", "en": "Abyss omen farm (Amanamu)"},
+      "level": "mid",
+      "investment": {"tr": "Düşük: ucuz Abyss Precursor Tablet'ler ve Waystone'lar", "en": "Low: cheap Abyss Precursor Tablets and Waystones"},
+      "income": null,
+      "requires": [
+        {"tr": "Abyss Atlas tree: Balance of Power (Amanamu), Vile Treasures (Omens), Lord of the Pit; ilk 20 point yeterli", "en": "Abyss Atlas tree: Balance of Power (Amanamu), Vile Treasures (Omens), Lord of the Pit; the first 20 points are enough to start"},
+        {"tr": "Notable'lar: From Below, Dark Depths, Sprawling Rupture", "en": "Notables: From Below, Dark Depths, Sprawling Rupture"},
+        {"tr": "Yoğun rare paketlerini kaldırabilen build", "en": "A build that handles dense packs of modded rares"}
+      ],
+      "steps": [
+        {"tr": "Abyss Precursor Tablet (10 kullanımlık garanti Abyss) tak; daha fazla rare / pit başına effectiveness modlarını seç.", "en": "Slot an Abyss Precursor Tablet (guaranteed Abyss for 10 uses); pick more-rares or effectiveness-per-pit mods."},
+        {"tr": "Waystone'da 'Area is overrun by the Abyssal' ve item quantity ara; Abyss Omen'leri quantity ile ölçekleniyor.", "en": "Look for 'Area is overrun by the Abyssal' and item quantity on Waystones; Abyss Omens scale with quantity."},
+        {"tr": "Amanamu's Void rare'lerini kara bulutun dışına çekip öyle öldür.", "en": "Pull Amanamu's Void rares out of the black cloud before killing them."},
+        {"tr": "Loot filter'ının Abyss Omen'lerini gösterdiğinden emin ol.", "en": "Make sure your loot filter shows Abyss Omens."},
+        {"tr": "Omen of Light ve Omen of Abyssal Echoes'u trade'de sat; build'in hazır değilse Kulemak's Invitation'ı da sat.", "en": "Sell Omen of Light and Omen of Abyssal Echoes; sell Kulemak's Invitation if your build isn't ready for it."},
+        {"tr": "Alternatif: Balance of Power'ı Ulaman'a çevirip currency chest farm'la (omen yerine raw currency).", "en": "Alternative: set Balance of Power to Ulaman for currency chests instead of omens."}
+      ],
+      "why": {"tr": "Crafting omen'leri ve Abyss bone'ları sürekli talep görüyor; lig başında Omen of Light ~3,2 div, Omen of Abyssal Echoes ~1,6 div civarındaydı.", "en": "Crafting omens and Abyss bones are in steady demand; at launch Omen of Light was ~3.2 div and Omen of Abyssal Echoes ~1.6 div."},
+      "pitfalls": [
+        {"tr": "Void bulutunun içinde öldürülen rare'ler sadece Omen of the Liege düşürür.", "en": "Rares killed inside the Void drop only Omen of the Liege."},
+        {"tr": "1.0'da Abyssal Omen'ler artık her seferinde düşmüyor (şansa bağlı); bonus gibi düşün. Amanamu ve Ulaman ödülleri aynı koşuda alınamaz.", "en": "In 1.0 Abyssal Omens drop by chance, not every time; treat them as a bonus. You can't get Ulaman currency and Amanamu omens in one run."},
+        {"tr": "Pahalı tablet'ler kârı yer; iki iyi mod yeterli.", "en": "Expensive tablets eat profit; two good mods are enough."}
+      ],
+      "price_keys": ["Omen of Light", "Omen of Abyssal Echoes", "Ancient Jawbone", "Preserved Jawbone", "Preserved Rib", "Preserved Collarbone", "Preserved Cranium", "Kulemak's Invitation"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Abyss Farming Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/abyss-farming/"},
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "MTMMO - PoE 2 1.0 Farming Strats Tier List", "url": "https://www.mtmmo.com/news/2375--poe-2-10-best-league-mechanics--farming-strats-tier-list"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "breach-splinters-wombgifts",
+      "name": {"tr": "Breach: Splinter ve Wombgift farm'ı", "en": "Breach: Splinters and Wombgifts"},
+      "level": "mid",
+      "investment": {"tr": "Düşük: Breach (Hiveblood) tablet'leri", "en": "Low: Breach (Hiveblood) tablets"},
+      "income": null,
+      "requires": [
+        {"tr": "Breach Atlas node'ları ve tablet'ler", "en": "Breach Atlas nodes and tablets"},
+        {"tr": "Yoğun paket temizleyen AoE build", "en": "An AoE build that clears dense packs"},
+        {"tr": "Genesis Tree (Monastery of the Keepers)", "en": "Genesis Tree (Monastery of the Keepers)"}
+      ],
+      "steps": [
+        {"tr": "Yoğun monster'lı map'leri Breach tablet'leriyle koş.", "en": "Run dense-pack maps with Breach tablets."},
+        {"tr": "300 Breach Splinter toplayıp Revelatory Wombgift'e çevir.", "en": "Collect 300 Breach Splinters to form a Revelatory Wombgift."},
+        {"tr": "Wombgift'leri Genesis Tree'de aç; currency ödülleri fiyatlaması en kolay olanlar.", "en": "Open Wombgifts at the Genesis Tree; currency rewards are the easiest to price and sell."},
+        {"tr": "Kaynağa göre istikrarlı kâr için 'güvenli seçim' Lavish Wombgift.", "en": "Per the source, the Lavish Wombgift is the safe choice for steady profit."},
+        {"tr": "Splinter'ları, Breachlord Sac'ı ve catalyst'leri sat; lig başında ring/belt'ler de iyi satıyor.", "en": "Sell Splinters, Breachlord Sacs and catalysts; early on, Genesis Tree rings and belts sell well too."}
+      ],
+      "why": {"tr": "Yüksek monster yoğunluğu çok loot demek; Breachlord Sac lansmanda ~3 div civarındaydı.", "en": "High monster density means lots of loot; Breachlord Sac was ~3 div at launch."},
+      "pitfalls": [
+        {"tr": "Map temizliği yavaşlıyor; tablet nerf'leri yüzünden Breach tree'yi doldurmak önceki patch'lerden yavaş.", "en": "Slower map clears; tablet nerfs make finishing the Breach tree slower than in earlier patches."},
+        {"tr": "Kaynaklar çelişiyor: lig başından çok lig ortası/sonu farm'ı olarak öneriliyor (B-A tier).", "en": "Sources rate it B-A tier and better as a later-league farm than a league starter."},
+        {"tr": "Sıradan elemental catalyst'ler ucuz (0,02-0,16 div); en iyi amulet'ler uzun bir kovalamaca.", "en": "Common catalysts are cheap (0.02-0.16 div); top amulets are a long chase."}
+      ],
+      "price_keys": ["Breach Splinter", "Breachlord Sac", "Revelatory Wombgift", "Lavish Wombgift"],
+      "sources": [
+        {"title": "ConquestCapped - How to Farm Divine Orbs in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-currency-farming/"},
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},
+        {"title": "AOEAH - PoE 2 1.0 Atlas Tree & Map Farming Strategies", "url": "https://www.aoeah.com/news/4955--poe-2-10-atlas-tree--map-farming-strategies-conquerors-of-wraeclast"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "delirium-splinters-emotions",
+      "name": {"tr": "Delirium: Simulacrum Splinter ve Liquid Emotion", "en": "Delirium: Simulacrum Splinters and Liquid Emotions"},
+      "level": "advanced",
+      "investment": {"tr": "Orta: Delirium tablet'leri", "en": "Medium: Delirium tablets"},
+      "income": {"tr": "Bir Simulacrum için gereken 300 Splinter lansmanda ~8 div değerindeydi (fiyat, saatlik gelir değil).", "en": "The 300 Splinters for one Simulacrum were worth ~8 div at launch (a price, not an hourly rate)."},
+      "requires": [
+        {"tr": "Delirium Atlas node'ları ve tablet'ler", "en": "Delirium Atlas nodes and tablets"},
+        {"tr": "Güçlenmiş bir build (taze karakterde zor)", "en": "A strengthened build (hard on fresh characters)"}
+      ],
+      "steps": [
+        {"tr": "Delirium tablet'leriyle map koş; Ritual veya Abyss ile iyi eşleşiyor.", "en": "Run maps with Delirium tablets; pairs well with Ritual or Abyss."},
+        {"tr": "1.0'da Simulacrum Splinter'lar encounter sırasında düşüyor, sona kadar beklemene gerek yok; kısa koşular da splinter verir.", "en": "In 1.0 Simulacrum Splinters drop during the encounter, not only at the end, so shorter runs still earn them."},
+        {"tr": "Splinter'ları ve Liquid Emotion'ları Currency Exchange'de sat.", "en": "Sell Splinters and Liquid Emotions on the Currency Exchange."},
+        {"tr": "Pahalı Emotion'ları (ör. Concentrated Liquid Isolation) ayrı ayrı price check et.", "en": "Price check expensive Emotions (e.g. Concentrated Liquid Isolation) individually."}
+      ],
+      "why": {"tr": "Liquid Emotion'lar jewel/anoint için talep görüyor; lansmanda Concentrated Liquid Isolation ~4,2 div, Potent Liquid Contempt ~2 div.", "en": "Liquid Emotions are in demand for jewels/anoints; at launch Concentrated Liquid Isolation was ~4.2 div, Potent Liquid Contempt ~2 div."},
+      "pitfalls": [
+        {"tr": "Taze karakterde zor; çoğu oyuncu build güçlenince ekliyor.", "en": "Hard on fresh characters; most players add it once their build is stronger."},
+        {"tr": "Çok kişi farm'ladığı için fiyatlar düşebilir; ucuz Emotion'ları erken sat.", "en": "Many players farm it, so prices can sink; sell cheap Emotions early."},
+        {"tr": "Erken map'lerde riskli Delirium'u atlamak öneriliyor.", "en": "Skipping risky Delirium in early maps is recommended."}
+      ],
+      "price_keys": ["Simulacrum Splinter", "Simulacrum", "Concentrated Liquid Isolation", "Potent Liquid Contempt"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "ConquestCapped - PoE 2 1.0 Patch Notes Summary", "url": "https://conquestcapped.com/guides/path-of-exile-2/patch-notes-1-0/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "ritual-omens-rite-of-the-nameless",
+      "name": {"tr": "Ritual: omen avı ve Rite of the Nameless", "en": "Ritual: omen hunting and Rite of the Nameless"},
+      "level": "advanced",
+      "investment": {"tr": "Orta: Ritual tablet'leri ve Head of the King (~2,8 div lansmanda)", "en": "Medium: Ritual tablets and a Head of the King (~2.8 div at launch)"},
+      "income": {"tr": "Saatlik rakam yok. Lig 3. gününde Omen of Whittling / Annulment / Erasure tanesi ~2-2,7 div satıyordu.", "en": "No hourly figure. On day three of 1.0, Omens of Whittling / Annulment / Erasure sold for ~2-2.7 div each."},
+      "requires": [
+        {"tr": "Ritual Atlas node'ları (Freedom of Faith reroll'ları ikiye katlar)", "en": "Ritual Atlas nodes (Freedom of Faith doubles rerolls)"},
+        {"tr": "Rite of the Nameless için Head of the King", "en": "Head of the King for the Rite of the Nameless"}
+      ],
+      "steps": [
+        {"tr": "Ritual tablet'leriyle map koş, Tribute biriktir.", "en": "Run maps with Ritual tablets and build up Tribute."},
+        {"tr": "Son reroll'dan sonra en az 1.000 (ideal 1.500) Tribute tut ki ödülleri defer edebilesin.", "en": "Keep at least 1,000 (ideally 1,500) Tribute after your final reroll so you can defer rewards."},
+        {"tr": "Rite of the Nameless için Caer Tarth'taki effigy'ye Head of the King koy ve 5 bağlantılı map zinciri koş.", "en": "For the Rite of the Nameless, place a Head of the King on the effigy in Caer Tarth and run a chain of five connected maps."},
+        {"tr": "Annulment, Erasure, Whittling ve Chance omen'lerini al; trade'de sat veya bir kısmını tut.", "en": "Take Annulment, Erasure, Whittling and Chance omens; sell on trade or hold a slice."}
+      ],
+      "why": {"tr": "Crafting omen'leri yüksek değerli; Omen of Chance lansmanda ~19 div civarındaydı.", "en": "Crafting omens are high value; Omen of Chance was ~19 div at launch."},
+      "pitfalls": [
+        {"tr": "1.0'da dört Chaotic omen kaldırıldı (Chaotic Rarity/Quantity/Monsters/Effectiveness); eski kâr hesapları geçersiz.", "en": "Four Chaotic omens were removed in 1.0 (Rarity/Quantity/Monsters/Effectiveness); older profit estimates don't apply."},
+        {"tr": "Bir analist buna 'piyango' diyor; varyans yüksek.", "en": "One analyst calls it a lottery; high variance."},
+        {"tr": "Defer etmek Tribute harcar; son altar'dan önce Tribute bitmesin.", "en": "Deferring costs Tribute; don't run out before the final altar."}
+      ],
+      "price_keys": ["Omen of Chance", "Omen of Whittling", "Omen of Sinistral Annulment", "Omen of Dextral Annulment", "Omen of Sinistral Erasure", "Omen of Dextral Erasure", "Head of the King"],
+      "sources": [
+        {"title": "ConquestCapped - How to Farm Divine Orbs in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-currency-farming/"},
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},
+        {"title": "ConquestCapped - PoE 2 Early Currency Farm (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/early-currency-farm/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "boss-rush-crisis-fragments",
+      "name": {"tr": "Boss rush: Crisis Fragment ve Origin fragment'ları", "en": "Boss rush: Crisis Fragments and Origin fragments"},
+      "level": "advanced",
+      "investment": {"tr": "Orta: iyi tier 15 Waystone'lar", "en": "Medium: good Tier 15 Waystones"},
+      "income": {"tr": "Lansman fiyatlarıyla tam bir 3'lü Crisis Fragment seti ~3,6 div (fiyat, saatlik gelir değil).", "en": "At launch prices a full set of three Crisis Fragments was ~3.6 div (a price, not an hourly rate)."},
+      "requires": [
+        {"tr": "Zor boss'ları ölmeden kesebilen build", "en": "A build that survives tough bosses"},
+        {"tr": "Citadel'lere ve Patriarch/Matriarch Halls'a erişim", "en": "Access to Citadels and Patriarch/Matriarch Halls"}
+      ],
+      "steps": [
+        {"tr": "En iyi Waystone'larını boss map'lerine sakla.", "en": "Save your best Waystones for boss maps."},
+        {"tr": "Citadel boss'larını kes: Weathered, Ancient ve Faded Crisis Fragment düşer.", "en": "Kill Citadel bosses for Weathered, Ancient and Faded Crisis Fragments."},
+        {"tr": "Patriarch ve Matriarch Halls'tan Origin Spark ve Origin Cradle al.", "en": "Run Patriarch and Matriarch Halls for Origin Spark and Origin Cradle."},
+        {"tr": "Fragment'ları Currency Exchange'de sat ya da bir kısmını tut (geçmiş liglerde değer kazanıyorlardı).", "en": "Sell fragments on the Currency Exchange or hold a slice (they gained value in past leagues)."}
+      ],
+      "why": {"tr": "Pinnacle boss fragment'larına her zaman talep var; lansmanda Weathered ~1,8, Ancient ~1,05, Faded ~0,75, Origin Spark ~1,8, Origin Cradle ~1,15 div.", "en": "Pinnacle fragments are always in demand; at launch Weathered ~1.8, Ancient ~1.05, Faded ~0.75, Origin Spark ~1.8, Origin Cradle ~1.15 div."},
+      "pitfalls": [
+        {"tr": "Birçok boss map'i 1.0'da tek ölümle başarısız oluyor ve tekrar edilemiyor (Jade Isles, Sacred Reservoir, Patriarch/Matriarch Halls vb.).", "en": "Many boss maps can now fail on one death and can't be repeated (Jade Isles, Sacred Reservoir, Patriarch/Matriarch Halls etc.)."},
+        {"tr": "Tablet'lerin Waystone drop bonusu artık bu fragment'lara etki etmiyor; Waystone modifier'ları hâlâ ediyor.", "en": "Tablet increased-Waystone-drop mods no longer affect these fragments; Waystone modifiers still do."}
+      ],
+      "price_keys": ["Weathered Crisis Fragment", "Ancient Crisis Fragment", "Faded Crisis Fragment", "Origin Spark", "Origin Cradle"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "ConquestCapped - How to Farm Divine Orbs in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-currency-farming/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},
+        {"title": "ConquestCapped - PoE 2 1.0 Patch Notes Summary", "url": "https://conquestcapped.com/guides/path-of-exile-2/patch-notes-1-0/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "trial-of-sekhemas-carries",
+      "name": {"tr": "Trial of the Sekhemas ascendancy carry'leri", "en": "Trial of the Sekhemas ascendancy carries"},
+      "level": "mid",
+      "investment": {"tr": "Düşük: Djinn Barya", "en": "Low: Djinn Barya"},
+      "income": {"tr": "3. ascendancy carry slotu lansmanda ~0,5 div, fiyat düşüyor.", "en": "Third-ascendancy carry slots sold for ~0.5 div each at launch, and falling."},
+      "requires": [
+        {"tr": "Trial of the Sekhemas'ı rahat bitiren karakter", "en": "A character that clears Trial of the Sekhemas comfortably"},
+        {"tr": "Atlas ilerlemesi gerekmez", "en": "No Atlas progress needed"}
+      ],
+      "steps": [
+        {"tr": "Djinn Barya ile Trial'ı rahat bitirebildiğinden emin ol.", "en": "Make sure you can clear the Trial reliably with a Djinn Barya."},
+        {"tr": "Trade chat veya topluluk kanallarında carry hizmeti sun.", "en": "Offer carry services in trade chat or community channels."},
+        {"tr": "Fiyatı sık kontrol et; lig ilerledikçe hızla düşüyor.", "en": "Check the going rate often; it drops quickly as the league ages."}
+      ],
+      "why": {"tr": "Lig başında birçok oyuncu ascendancy'sini hızlı bitirmek için ödeme yapıyor.", "en": "Early in the league many players pay to finish their ascendancy quickly."},
+      "pitfalls": [
+        {"tr": "Carry fiyatları çok hızlı düşüyor.", "en": "Carry prices sink fast."},
+        {"tr": "4. ascendancy carry'leri budget build'ler için zor; Ward'a verilen hasar artık Honour kaybettiriyor.", "en": "Fourth-ascendancy carries are hard for budget builds; damage to Ward now costs Honour."},
+        {"tr": "Tek kaynak; düşük güven.", "en": "Single source; low confidence."}
+      ],
+      "price_keys": ["Djinn Barya"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Farming Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"},
+        {"title": "PoE-Vault - Path of Exile 2 1.0 Patch Notes: The Biggest Changes", "url": "https://www.poe-vault.com/poe2/news/path-of-exile-2-1-0-patch-notes-the-biggest-changes"}
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "craft-for-profit-movement-boots",
+      "name": {"tr": "Satmak için craft: movement speed boots", "en": "Crafting for profit: movement speed boots"},
+      "level": "mid",
+      "investment": {"tr": "Lig başı kontrolüne göre craft maliyeti ~15-35 Exalted Orb", "en": "~15-35 Exalted Orbs per craft per an early-league check"},
+      "income": null,
+      "requires": [
+        {"tr": "Item level 82 magic boots (%30+ movement speed + 1 resistance); %30 için ilvl 65 yeterli", "en": "Item level 82 magic boots with 30%+ movement speed and one resistance (ilvl 65 is enough for 30%)"},
+        {"tr": "Greater Essence, Omen of Sinistral Exaltation, Omen of Dextral Exaltation, Exalted Orb'lar", "en": "Greater Essence, Omen of Sinistral Exaltation, Omen of Dextral Exaltation, Exalted Orbs"}
+      ],
+      "steps": [
+        {"tr": "Trade'den uygun magic boots al.", "en": "Buy a suitable magic boots base on trade."},
+        {"tr": "Eksik resistance için Greater Essence at (item'ı rare yapar).", "en": "Use a Greater Essence for the missing resistance (makes it rare)."},
+        {"tr": "Omen of Sinistral Exaltation + Exalted Orb ile life/mana/defence prefix'i ekle.", "en": "Use Omen of Sinistral Exaltation + Exalted Orb for a life, mana or defence prefix."},
+        {"tr": "Omen of Dextral Exaltation + Exalted Orb ile üçüncü resistance'ı hedefle, kalan slotları Exalted ile doldur.", "en": "Use Omen of Dextral Exaltation + Exalted Orb for a third resistance; fill remaining slots with Exalts."},
+        {"tr": "Artificer's Orb ve Armourer's Scrap ile bitir, sonra listele.", "en": "Finish with Artificer's Orb and Armourer's Scrap, then list it."}
+      ],
+      "why": {"tr": "Ucuz materyalleri daha değerli bir item'a çevirip aradaki farkı kazanırsın; MS + resist boots her build'e lazım.", "en": "You turn cheap materials into a more valuable item and pocket the difference; MS + resist boots are wanted by every build."},
+      "pitfalls": [
+        {"tr": "Craft maliyetini bitmiş item'ın fiyatıyla karşılaştırmadan başlama.", "en": "Don't start without comparing craft cost to the finished item's price."},
+        {"tr": "Tek modlu magic item'a Regal atmak, iyi magic item'a Alchemy atmak (modları siler), düşük ilvl base'te Greater/Perfect orb kullanmak.", "en": "Regal on a one-mod magic item, Alchemy on a good magic item (deletes mods), Greater/Perfect orbs on low-ilvl bases."},
+        {"tr": "Socket ve quality'den önce corrupt etmek.", "en": "Corrupting before sockets and quality."},
+        {"tr": "Kaynak currency satan bir site; fiyatlar ilk günlerden.", "en": "The source also sells currency; prices are from the first days."}
+      ],
+      "price_keys": ["Exalted Orb", "Omen of Sinistral Exaltation", "Omen of Dextral Exaltation", "Greater Essence of Grounding", "Artificer's Orb", "Regal Orb"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Crafting Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/crafting/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "currency-exchange-flipping",
+      "name": {"tr": "Currency Exchange'de flip ve gold arbitrajı", "en": "Currency Exchange flipping and gold arbitrage"},
+      "level": "mid",
+      "investment": {"tr": "Başlangıç için birkaç Chaos Orb + order ücretleri için gold", "en": "A few Chaos Orbs to start plus gold for order fees"},
+      "income": {"tr": "Saatlik rakam yok. Bir trader lansman haftasında Divine başına ~2.000-2.500 gold hedefliyor, 10.000 gold/Divine'ı kabul edilebilir en kötü oran sayıyor.", "en": "No hourly figure. One trader targets ~2,000-2,500 gold per Divine in launch week and treats 10,000 gold per Divine as the worst acceptable rate."},
+      "requires": [
+        {"tr": "Currency Exchange erişimi", "en": "Currency Exchange access"},
+        {"tr": "Biriktirilmiş gold", "en": "A gold stockpile"}
+      ],
+      "steps": [
+        {"tr": "Alış ve satış fiyatı arasında büyük fark olan item'ları ara: shard'lar, quality currency, Jeweller's Orb, essence'lar, fragment'lar.", "en": "Look for wide buy/sell gaps on shards, quality currency, Jeweller's Orbs, essences and fragments."},
+        {"tr": "Düşük fiyata alış order'ı, yüksek fiyata satış order'ı ver; her order gold yakar.", "en": "Place a low buy order and a higher sell order; every order costs gold."},
+        {"tr": "Divine ve Chaos gibi ana currency'lerde marj nadiren iyi; onlarla uğraşma.", "en": "Margins on Divine or Chaos are rarely good; don't focus on them."},
+        {"tr": "Gold maliyetini hesapla; Divine başına çok fazla gold harcıyorsan dur.", "en": "Track gold cost; stop if you're spending too much gold per Divine."}
+      ],
+      "why": {"tr": "Gold trade edilemez ama exchange order'ları gold ister; bu sayede gold'u trade edilebilir currency'ye çevirebilirsin.", "en": "Gold isn't tradeable but exchange orders cost gold, so this converts gold into tradeable currency."},
+      "pitfalls": [
+        {"tr": "Lig başında rekabet yüksek, marjlar kötü; lig yaşlandıkça iyileşiyor.", "en": "Margins are poor early due to competition and improve as the league ages."},
+        {"tr": "Flip'in değerinden fazla gold harcamak.", "en": "Spending more gold per Divine than a flip is worth."}
+      ],
+      "price_keys": ["Divine Orb", "Chaos Orb", "Exalted Orb", "Jeweller's Orb", "Greater Jeweller's Orb", "Perfect Jeweller's Orb"],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Early Currency Farm (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/early-currency-farm/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ],
+      "confidence": "low"
+    },
+    {
+      "id": "conquerors-castle-reforging-materials",
+      "name": {"tr": "Conquerors of Wraeclast: castle treasury materyallerini sat", "en": "Conquerors of Wraeclast: sell castle treasury materials"},
+      "level": "mid",
+      "investment": {"tr": "Gold (army'ler recruitment outpost'tan 100.000 gold'a kadar tutabiliyor), Waystone'lar", "en": "Gold (armies can cost up to 100,000 gold from recruitment outposts) and Waystones"},
+      "income": null,
+      "requires": [
+        {"tr": "Endgame hikâyesini bitirmek (castle siege'i açar)", "en": "Finishing the endgame storyline (unlocks castle sieges)"},
+        {"tr": "Stronghold ve bir faction seçimi", "en": "A stronghold and a faction choice"}
+      ],
+      "steps": [
+        {"tr": "Stronghold'unu kur, üç faction'dan birine katıl; kampanyada Supplies topla.", "en": "Build your stronghold and join one of three factions; collect Supplies during the campaign."},
+        {"tr": "Castle ele geçirip treasury room'larından reforging materyalleri, gold ve ekipman topla.", "en": "Capture castles and loot treasury rooms for reforging materials, gold and equipment."},
+        {"tr": "Materyalleri kendin craft'ta riske atmak yerine satmayı düşün; satış daha öngörülebilir.", "en": "Consider selling the materials instead of gambling on crafts; selling is more predictable."},
+        {"tr": "Commander'lara Waystone verirken, harcadığın Waystone değerini loot değeriyle karşılaştır.", "en": "When giving Waystones to Commanders, compare Waystone value spent against loot value returned."}
+      ],
+      "why": {"tr": "Yeni lig mekaniği yeni bir crafting materyali getiriyor (istenmeyen modu rastgele fractured modla değiştiriyor); yeni olduğu için talep yüksek olabilir.", "en": "The league mechanic adds a new crafting material (replaces an unwanted mod with a random fractured one); being new, demand may be high."},
+      "pitfalls": [
+        {"tr": "Faydaları henüz kanıtlanmamış; kaynaklar ikincil iş olarak görmeyi öneriyor.", "en": "Benefits are unproven; sources suggest treating it as secondary."},
+        {"tr": "Commander'lar map gold'unu kendileri tutuyor, troop gold'unu yenilemiyor; ayrı gold rezervi tut.", "en": "Commanders keep map gold, so they don't refill your troop gold; keep a separate gold reserve."},
+        {"tr": "Fazla Waystone'u bedava sanma: 10 ex'lik Waystone ile 14 ex loot sadece 4 ex net eder.", "en": "Don't treat surplus Waystones as free: 10 ex of Waystones for 14 ex of loot nets only 4 ex."},
+        {"tr": "Materyal isimleri kaynaklarda tutarsız; oyunda kontrol et.", "en": "Material names are inconsistent across sources; verify in game."}
+      ],
+      "price_keys": [],
+      "sources": [
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},
+        {"title": "IGGM - PoE 2 1.0 Currency Farming Guide", "url": "https://www.iggm.com/news/poe-2-1-0-currency-farming-guide"},
+        {"title": "PoE-Vault - Path of Exile 2 1.0 Patch Notes: The Biggest Changes", "url": "https://www.poe-vault.com/poe2/news/path-of-exile-2-1-0-patch-notes-the-biggest-changes"}
+      ],
+      "confidence": "low"
+    }
+  ],
+  "habits": [
+    {
+      "title": {"tr": "Her şeyi price check et", "en": "Price check everything"},
+      "detail": {"tr": "Rare'leri vendor'lamadan önce fiyatla, unique ve omen'leri trade sitesinde listele, bir şeyi tutmadan önce poe.ninja'ya bak. İlk hafta fiyatlar hızlı değişir.", "en": "Price rares before vendoring, list uniques and omens on the trade site, and check poe.ninja before holding anything. Prices move fast in week one."},
+      "sources": [
+        {"title": "ConquestCapped - How to Farm Divine Orbs in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-currency-farming/"},
+        {"title": "poe.ninja - PoE2 economy", "url": "https://poe.ninja/poe2/economy"}
+      ]
+    },
+    {
+      "title": {"tr": "Stackable item'ları Currency Exchange'de toplu sat", "en": "Bulk-sell stackables on the Currency Exchange"},
+      "detail": {"tr": "Currency, essence, omen, Jeweller's Orb ve fragment'ları tek tek değil Currency Exchange'den sat. Bir anda hepsini değil, parça parça sat ve poe.ninja'da fiyatla birlikte hacmi de izle.", "en": "Sell currency, essences, omens, Jeweller's Orbs and fragments via the Currency Exchange, not one by one. Sell in slices, and watch price and volume together on poe.ninja."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ]
+    },
+    {
+      "title": {"tr": "Exalted Orb'u harca, Divine'da tut", "en": "Spend Exalts, hold value in Divines"},
+      "detail": {"tr": "Exalted Orb geçmiş liglerde Divine'a karşı en hızlı değer kaybeden currency'ydi; Exalt'larını gear'a harca, birikimini Divine olarak tut ve upgrade için birkaç Divine'ı boşta bırak.", "en": "Exalted Orbs lost value against Divines fastest in past leagues; spend Exalts on gear, store savings as Divines, and keep a few Divines free for upgrades."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"}
+      ]
+    },
+    {
+      "title": {"tr": "Neyi erken sat, neyi bir kısmını tut", "en": "What to sell early vs. hold a slice of"},
+      "detail": {"tr": "Erken sat: Orb of Chance, yaygın Greater Essence'lar, Preserved bone'lar, sıradan catalyst'ler, ucuz Liquid Emotion'lar. Bir kısmını tut: crafting omen'leri (Omen of Light dahil), Ancient bone'lar, refined catalyst'ler, boss fragment'ları. Bu geçmiş lig trendi, garanti değil.", "en": "Sell early: Orb of Chance, common Greater Essences, Preserved bones, plain catalysts, cheap Liquid Emotions. Hold a slice: crafting omens (incl. Omen of Light), Ancient bones, refined catalysts, boss fragments. Based on past-league trends, not guaranteed."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"}
+      ]
+    },
+    {
+      "title": {"tr": "Vendor'a atmadan önce düşün", "en": "Think before you vendor"},
+      "detail": {"tr": "Yüksek level base'leri, iyi modlu rare'leri, omen'leri, essence'ları, splinter'ları ve fragment'ları asla körü körüne vendor'lama. Satılmayacak magic/rare'leri disenchant et, quality/socket'li item'ları salvage et.", "en": "Never blindly vendor high-level bases, rares with good mods, omens, essences, splinters or fragments. Disenchant unsellable magic/rares and salvage items with quality or sockets."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Early Currency Farm (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/early-currency-farm/"},
+        {"title": "IGGM - PoE 2 1.0 Currency Farming Guide", "url": "https://www.iggm.com/news/poe-2-1-0-currency-farming-guide"}
+      ]
+    },
+    {
+      "title": {"tr": "Tek mekaniğe odaklan, mekanik zıplama", "en": "Commit to one mechanic"},
+      "detail": {"tr": "Önce core Atlas tree'yi bitir, sonra tek bir mekaniğin tree'sine yatırım yap; Atlas Master'ları sona bırak. Mekanikler arasında zıplamak en yaygın hata.", "en": "Finish the core Atlas tree, then invest in one mechanic's tree; leave Atlas Masters for later. Hopping between mechanics is a top mistake."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"},
+        {"title": "IGGM - PoE 2 1.0 Currency Farming Guide", "url": "https://www.iggm.com/news/poe-2-1-0-currency-farming-guide"}
+      ]
+    },
+    {
+      "title": {"tr": "Kârı tam bir oturum üzerinden ölç", "en": "Measure profit over a full session"},
+      "detail": {"tr": "Tek şanslı map'e göre karar verme; tüm oturumu takip et. Map yatırımını ölüm riskiyle hesapla: 8 ex'lik map %80 tamamlanırsa 3 ex'lik güvenli map'ten az kazandırabilir.", "en": "Don't judge a farm by one lucky map; track a whole session. Factor death risk into map investment: an 8 ex map at 80% completion can earn less than a safe 3 ex map."},
+      "sources": [
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"},
+        {"title": "ConquestCapped - How to Farm Divine Orbs in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-currency-farming/"}
+      ]
+    },
+    {
+      "title": {"tr": "1. gün pahalı upgrade alma", "en": "Don't buy expensive upgrades on day one"},
+      "detail": {"tr": "Lig başında fiyatlar en yüksek seviyede; büyük upgrade'leri ertele. Damage yerine map'leri ölmeden bitirmeni sağlayan defansif upgrade'ler genelde daha kârlı.", "en": "Prices are highest at league start; delay big upgrades. Defensive upgrades that prevent failed maps are often more profitable than damage."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Early Currency Farm (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/early-currency-farm/"},
+        {"title": "GamerBlurb - PoE 2 1.0 Money Making Guide", "url": "https://gamerblurb.com/articles/poe-2-10-money-making-guide-best-currency-farms"}
+      ]
+    },
+    {
+      "title": {"tr": "1.0 öncesi rehberlere güvenme", "en": "Don't trust pre-1.0 guides blindly"},
+      "detail": {"tr": "0.x early access videoları ve div/saat rakamları 1.0'da geçersiz olabilir (Ritual omen'leri kaldırıldı, Abyss omen'leri şansa bağlı, tablet'ler zayıfladı). Kaynağın patch'ini kontrol et.", "en": "0.x early-access videos and div/hour figures may not apply in 1.0 (Ritual omens removed, Abyss omens now chance-based, tablets weaker). Check the source's patch."},
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 League Start Farming (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/league-start-farming/"},
+        {"title": "ConquestCapped - PoE 2 1.0 Patch Notes Summary", "url": "https://conquestcapped.com/guides/path-of-exile-2/patch-notes-1-0/"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,606 @@
+{
+  "topic": "leveling",
+  "patch": "1.0",
+  "researched": "2026-12-15",
+  "acts": [
+    {
+      "act": "Act 1",
+      "must_do": [
+        {"tr": "Clearfell'de Beira of the Rotten Pack'i öldür: kalıcı +10% Cold Resistance (Head of the Winter Wolf).", "en": "Kill Beira of the Rotten Pack in Clearfell: permanent +10% Cold Resistance (Head of the Winter Wolf)."},
+        {"tr": "Hunting Grounds'taki Crowbell'i öldür: +2 passive skill point.", "en": "Kill Crowbell in the Hunting Grounds: +2 passive skill points."},
+        {"tr": "Freythorn'da King in the Mists'i (Ritual encounter'larıyla çağrılır) öldür: +30 Spirit ve bir Uncut Spirit Gem. Hunting Grounds'tan çıkmadan Freythorn ve Crowbell'i bitir, geri yürümek zaman kaybı.", "en": "Kill the King in the Mists in Freythorn (summoned via Ritual encounters): +30 Spirit and an Uncut Spirit Gem. Do Freythorn and Crowbell before leaving the Hunting Grounds; walking back wastes time."},
+        {"tr": "Ogham Farmlands'teki kulübeden Una's Lute'u al ve Una'ya ver: +2 passive skill point.", "en": "Grab Una's Lute from a hut in Ogham Farmlands and deliver it to Una: +2 passive skill points."},
+        {"tr": "Ogham Manor'da Candlemass'ı (Psalm of Madness'a tıklayarak uyandırılır) öldür: kalıcı +20 maximum Life.", "en": "Kill Candlemass in Ogham Manor (wake him via the Psalm of Madness): permanent +20 maximum Life."},
+        {"tr": "Renly's Smithing Tools'u Ogham Village'a getir, Salvage Bench açılır. Kullanmadığın quality/socket'li itemleri parçala.", "en": "Bring Renly's Smithing Tools to Ogham Village to unlock the Salvage Bench; salvage unused quality/socketed gear."},
+        {"tr": "The Red Vale'deki tüm silah yığınlarını tıkla: her level 5 silah base'inden bir tane garanti.", "en": "Search every weapon pile in The Red Vale: guarantees one of each level 5 weapon base."}
+      ],
+      "bosses": [
+        {"name": "Count Geonor", "tip": {"tr": "Cold hasar vurur. Frost wall'lardan dodge roll ile geç, Thawing Charm taşı. Maxroll'a göre birçok oyuncu %30-40'ın altındaki Cold Resistance ile zorlanıyor, level 15 civarı bir Sapphire Ring hedefle.", "en": "Deals cold damage. Dodge-roll through his frost walls and carry a Thawing Charm. Maxroll says many players struggle below 30-40% Cold Resistance, so aim for a Sapphire Ring by about level 15."}},
+        {"name": "Lachlann of Endless Lament", "tip": {"tr": "Physical + cold. Earthquake cone'undan her zaman kaç, düşük canlı karakteri tek atabilir.", "en": "Physical and cold. Always dodge his Earthquake cone; it can kill low-life characters."}},
+        {"name": "King in the Mists", "tip": {"tr": "Physical + chaos. Kırmızı dairelerde dur, mor dairelerde hareket et; totem'i hızlı kes.", "en": "Physical and chaos. Stand still on red circles and move on purple ones; kill his totem fast."}},
+        {"name": "Beira of the Rotten Pack", "tip": {"tr": "Cold (frost) vurur ve taze karakter için sert. Bir iki level atıp öyle gir.", "en": "Cold (frost) damage and tough on a fresh character; gain a level or two first."}}
+      ],
+      "notes": [
+        {"tr": "Act 1'de resistance penalty yok (0%).", "en": "No resistance penalty in Act 1 (0%)."},
+        {"tr": "Act 1 toplam kalıcı ödül: 4 passive point, +10% Cold Resistance, +30 Spirit, +20 maximum Life.", "en": "Act 1 total permanent rewards: 4 passive points, +10% Cold Resistance, +30 Spirit, +20 maximum Life."},
+        {"tr": "Areagne's Witch Hut kazanından bedava Medium flask'lar ve support gem çıkar; Ancient Ruins'teki yüzük erken dönemde nadir bulunan bir jewellery.", "en": "Areagne's Witch Hut cauldron gives free Medium flasks and a support gem; the ring in the Ancient Ruins is one of the few early jewellery pieces."},
+        {"tr": "Renly'nin verdiği Lesser elemental rune'u silahına tak.", "en": "Socket the Lesser elemental rune Renly gives you into your weapon."},
+        {"tr": "Hooded One üzerinden gold ile passive respec, Lachlann (Mysterious Shade quest) sonrası açılıyor (pre-1.0 kaynak; 1.0'da tekrar doğrula).", "en": "Passive respec for gold at the Hooded One unlocks after Lachlann (Mysterious Shade quest) (pre-1.0 source; re-verify for 1.0)."}
+      ],
+      "sources": [
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0, updated 2026-12-12)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0, 2026-12-11)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "ConquestCapped - PoE 2 Act 1 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-1/"},
+        {"title": "ConquestCapped - Resistances Explained (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/resistances/"}
+      ]
+    },
+    {
+      "act": "Act 2",
+      "must_do": [
+        {"tr": "Keth'teki Kabala, Constrictor Queen'i öldür (opsiyonel ama +2 passive point).", "en": "Kill Kabala, Constrictor Queen in Keth (optional, but +2 passive points)."},
+        {"tr": "Deshar'da Final Letter'ı bul ve Shambrin'e götür: +2 passive point. Kolay atlanıyor.", "en": "Find the Final Letter in Deshar and deliver it to Shambrin: +2 passive points. Easy to skip."},
+        {"tr": "The Spires of Deshar'da Sisters of Garukhan shrine'ında dua et: +10% Lightning Resistance (heykeller canlanıp saldırır).", "en": "Pray at the Sisters of Garukhan shrine in The Spires of Deshar: +10% Lightning Resistance (the statues come alive and attack)."},
+        {"tr": "Sun Clan ve Kabala Clan Relic'lerini Valley of the Titans'taki altar'a koy: +1 Charm Slot ve 30% Charm Charges Gained ya da 30% Charm Effect Duration (sonradan altar'da değiştirilebilir). Relic'ler normal moblardan düşer, ikisi de düşene kadar Bone Pits/Keth/Buried Shrines'ta kes.", "en": "Place the Sun Clan and Kabala Clan Relics on the altar in the Valley of the Titans: +1 Charm Slot plus 30% Charm Charges Gained or 30% Charm Effect Duration (swappable at the altar). Relics drop from normal monsters; keep killing in Bone Pits/Keth/Buried Shrines until both drop."},
+        {"tr": "Traitor's Passage'da Balbala'yı öldür, Balbala's Barya düşer: Trial of the Sekhemas ile ilk 2 Ascendancy point. Birkaç level üstünde gir.", "en": "Kill Balbala in the Traitor's Passage for Balbala's Barya: the Trial of the Sekhemas gives your first 2 Ascendancy points. Go in a few levels above the zone."}
+      ],
+      "bosses": [
+        {"name": "Rudja, the Dread Engineer", "tip": {"tr": "Fire (flamethrower), poison gas ve bombalar. Ruby Charm ya da fazladan Fire Resistance dövüşü çok kolaylaştırır.", "en": "Fire (flamethrower), poison gas and grenades. A Ruby Charm or extra Fire Resistance makes the fight much easier."}},
+        {"name": "Balbala, the Traitor", "tip": {"tr": "Physical, fire ve chaos vurur, arkana teleport olur ve takip eden alevli hançerler atar; birkaç level üstünde gir.", "en": "Uses physical, fire and chaos, teleports behind you and throws tracking flaming daggers; be a few levels above the zone."}},
+        {"name": "Rattlecage (Trial of the Sekhemas)", "tip": {"tr": "Honour mekaniği yavaş ya da çok hit yiyen build'leri zorlar. Tekrar deneyebilirsin, Relic takmak yardım eder. 1.0'da Ward'a gelen hasar da Honour kaybettiriyor.", "en": "The Honour mechanic is harder for slow or easily-hit builds. You can retry and equipped Relics help. In 1.0, damage to Ward also costs Honour."}},
+        {"name": "Jamanra, the Abomination", "tip": {"tr": "Arena çapındaki fırtınada Asala'nın kalkanının hemen arkasında dur; portallar arenayı bölünce en geniş bölümde kal. Lightning Resistance en çok işe yarar.", "en": "During the arena-wide storm stand right behind Asala's shield; when portals split the arena stay in the largest section. Lightning Resistance helps most."}},
+        {"name": "Tor Gul, the Defiler", "tip": {"tr": "Fire + poison. Nefesinin bakmadığı tarafa sürekli hareket et.", "en": "Fire and poison. Keep moving to the side his breath isn't facing."}}
+      ],
+      "notes": [
+        {"tr": "Act 2'de resistance penalty -10% (fire/cold/lightning).", "en": "Act 2 resistance penalty: -10% (fire/cold/lightning)."},
+        {"tr": "Fire Resistance açığın varsa Elemental Offering'den çıkan Ruby ring Azarian, Rudja ve Tor Gul için işe yarar.", "en": "If you lack Fire Resistance, the Ruby ring from the Elemental Offering helps for Azarian, Rudja and Tor Gul."},
+        {"tr": "Spires of Deshar vendor'ı level 30 item satar (20% boots, Colossal Flask, Solar Amulet).", "en": "The Spires of Deshar vendor sells level 30 items such as 20% boots, Colossal Flasks and Solar Amulets."},
+        {"tr": "Bell Chest garanti Uncut Skill Gem verir.", "en": "The Bell Chest gives a guaranteed Uncut Skill Gem."}
+      ],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Act 2 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-2/"},
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"}
+      ]
+    },
+    {
+      "act": "Act 3",
+      "must_do": [
+        {"tr": "Jungle Ruins'te Mighty Silverfist'i öldür: +2 passive point.", "en": "Kill Mighty Silverfist in the Jungle Ruins: +2 passive points."},
+        {"tr": "Azak Bog'da Ignagduk, the Bog Witch'i öldür: +30 Spirit ve Uncut Spirit Gem. Önce Flameskin Ritual'ı yap (tüm effigy'lere dokun), fire hasarına karşı buff verir.", "en": "Kill Ignagduk, the Bog Witch in the Azak Bog: +30 Spirit and an Uncut Spirit Gem. Do the Flameskin Ritual first (touch all effigies) for a buff against her fire damage."},
+        {"tr": "Jiquani's Machinarium gizli odasında Small Soul Core'u Stone Altar'a koy, Blackjaw'ı öldür, Flame Core'u kullan: +10% Fire Resistance.", "en": "In Jiquani's Machinarium's hidden room, put a Small Soul Core in the Stone Altar, kill Blackjaw and use the Flame Core: +10% Fire Resistance."},
+        {"tr": "Venom Vial'ı Servi'ye götür: 25% Stun Threshold / 30% Elemental Ailment Threshold / 25% Mana Regeneration Rate arasından seç.", "en": "Bring the Venom Vial to Servi: choose 25% Stun Threshold / 30% Elemental Ailment Threshold / 25% Mana Regeneration Rate."},
+        {"tr": "Aggorat'ta (geçmiş) Sacrificial Heart'ı Blood Sacrifice altar'ında kullan: +2 passive point.", "en": "Use a Sacrificial Heart on the Blood Sacrifice altar in Aggorat (the past): +2 passive points."},
+        {"tr": "Xyclucian'ı öldür, Chimeral Inscribed Ultimatum düşer: Trial of Chaos ile 3. ve 4. Ascendancy point.", "en": "Kill Xyclucian for the Chimeral Inscribed Ultimatum: the Trial of Chaos gives Ascendancy points 3 and 4."}
+      ],
+      "bosses": [
+        {"name": "Mektul, the Forgemaster", "tip": {"tr": "Opsiyonel DPS check: arena erimiş altınla dolmadan yaklaşık 4 dakikan var. Overlevel gir, fire resistance getir. Act 3 sonrası dönebilirsin; Reforging/Forgemaster's Bench buradan açılır.", "en": "Optional DPS check: about four minutes before molten gold floods the arena. Over-level and bring fire resistance. You can come back after Act 3; the Reforging/Forgemaster's Bench unlocks here."}},
+        {"name": "Mighty Silverfist", "tip": {"tr": "Physical pillar slam physical savunman yoksa tek atabilir; son anda yana roll at.", "en": "His physical pillar slam can one-shot you without physical defence; roll to the side at the last moment."}},
+        {"name": "Xyclucian, the Chimera", "tip": {"tr": "Fire, lightning ve zemin donduran üç kafa. Sütunların arkasına saklan, altındaki platformu kırıp stun'la.", "en": "Three heads: fire, lightning and ground-freezing. Hide behind pillars and break the platform under him to stun him."}},
+        {"name": "Viper Napuatzi", "tip": {"tr": "Poison, lightning, sonra fire ve chaos meteorlar. Önce Utzaal'da level kas, başta shield wall'un uzak tarafında dur.", "en": "Poison, lightning, then fire and chaos meteors. Level up in Utzaal first and stand on the far side of the shield wall early."}},
+        {"name": "Doryani, Royal Thaumaturge", "tip": {"tr": "Fire + lightning. Mech fazında saat yönündeki lazer süpürmesinin sağında dur, lightning trap'lere dikkat.", "en": "Fire and lightning. In the mech phase stand to the right of the clockwise laser sweep and watch for lightning traps."}}
+      ],
+      "notes": [
+        {"tr": "Act 3'te resistance penalty -20%.", "en": "Act 3 resistance penalty: -20%."},
+        {"tr": "Kaynaklar çelişiyor: Maxroll Servi (Venom Vial) seçiminin geri alınamaz olduğunu söylüyor, ConquestCapped 1.0'da Passive Skill ekranından değiştirilebildiğini yazıyor. Emin değilsen build'ine uygun olanı seç.", "en": "Sources conflict: Maxroll says the Servi (Venom Vial) choice is irreversible, ConquestCapped says in 1.0 it can be changed on the Passive Skill screen. Pick the one that fits your build if unsure."},
+        {"tr": "Utzaal'daki Eye of Winter caster'ları için cold resistance ya da Sapphire Charm taşı.", "en": "Carry cold resistance or a Sapphire Charm for Utzaal, where Eye of Winter casters hurt."},
+        {"tr": "Değiştiremeyeceğin bir item'i corruption altar'ında kullanma, item yok olabilir.", "en": "Don't use the corruption altar on an item you can't replace; a bad result can destroy it."},
+        {"tr": "Lesser Jeweller's Orb'u tutacağın bir skill'e kullan, endgame'e kadar support socket kıt.", "en": "Use Lesser Jeweller's Orbs on a skill you'll keep; support sockets are scarce until endgame."}
+      ],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Act 3 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-3/"},
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "act": "Act 4",
+      "must_do": [
+        {"tr": "Journey's End'de Omniphobia, Fear Manifest'i (Dark Mists quest) öldür: +2 passive point ve Uncut Skill Gem.", "en": "Kill Omniphobia, Fear Manifest in Journey's End (Dark Mists quest): +2 passive points and an Uncut Skill Gem."},
+        {"tr": "Matiki'yi kafesten kurtar ve gemide konuş, Eye of Hinekora açılır; Silent Hall'da saygı göster: +5% maximum Mana.", "en": "Free Matiki from the cage and talk to him on the ship to unlock the Eye of Hinekora; pay respects at the Silent Hall: +5% maximum Mana."},
+        {"tr": "Halls of the Dead'deki üç Trial tattoo'su: her biri +5 attribute ya da +5% bir element resistance (Tawhoa: Dex/Lightning, Tasalio: Int/Cold, Ngamahu: Str/Fire). Cap'in altındaysan resistance, attribute eksiğin varsa attribute al.", "en": "Three Trial tattoos in the Halls of the Dead: each +5 attribute or +5% elemental resistance (Tawhoa: Dex/Lightning, Tasalio: Int/Cold, Ngamahu: Str/Fire). Take resistance if below cap, attribute if short on a requirement."},
+        {"tr": "Trial of the Ancestors'ta Yama the White'ı yen: +2 passive point.", "en": "Beat Yama the White in the Trial of the Ancestors: +2 passive points."},
+        {"tr": "Abandoned Prison'daki Goddess of Justice: 30% Life ya da 30% Mana flask recovery (değiştirilebilir).", "en": "Goddess of Justice in the Abandoned Prison: 30% increased Life or Mana flask recovery (swappable)."},
+        {"tr": "Great White One'dan Shark Fin'i al, Kaimana'ya ver: 30% Armour/Evasion/ES ya da Armour'un elemental hasara uygulanması + Deflection/ES recharge seçeneği.", "en": "Get the Shark Fin from the Great White One and give it to Kaimana: 30% increased Armour/Evasion/ES, or Armour applying to elemental damage plus Deflection/ES recharge bonuses."},
+        {"tr": "Arastas'ta iki Golden Bell'i çal: Morning Bell 3 Regal Orb, Evening Bell 3 Exalted Orb verir.", "en": "Ring both Golden Bells in Arastas: Morning Bell gives 3 Regal Orbs, Evening Bell gives 3 Exalted Orbs."}
+      ],
+      "bosses": [
+        {"name": "Yama the White", "tip": {"tr": "Physical + chaos. Klonları dağıtmak için her sütuna koş, time stop sırasında güvenli kopyayı bul. Boots'ta movement speed çok yardımcı.", "en": "Physical and chaos. Run to each pillar to dispel clones and find the safe-zone copy during time stop. Movement speed on boots helps."}},
+        {"name": "Diamora, Song of Death", "tip": {"tr": "Cold vurur. Thawing Charm getir, suya daldığında girişe yakın dur.", "en": "Cold damage. Bring a Thawing Charm and stand near the entrance when she submerges."}},
+        {"name": "Tavakai, the Chieftain", "tip": {"tr": "Üzerinde Kitava's mark varken hit takası yapma, hasarın onu iyileştirir. Önce Meeting House'ta gear'ını yükselt.", "en": "Don't trade hits while Kitava's mark is on you; your damage heals him. Upgrade gear at the Meeting House first."}},
+        {"name": "Torvian, Hand of the Saviour", "tip": {"tr": "Fire vurur. Buff'ını kırmak için kayaları aktif caster olan platforma çarptır.", "en": "Fire damage. Make boulders hit a platform with an active caster to break his buff."}}
+      ],
+      "notes": [
+        {"tr": "Act 4'te resistance penalty -30%.", "en": "Act 4 resistance penalty: -30%."},
+        {"tr": "Adalar çoğu sırayla yapılabilir; Maxroll Ngakanu ve Arastas'ı en sona bırakmanı öneriyor.", "en": "Islands can be done in most orders; Maxroll says to do Ngakanu and Arastas last."},
+        {"tr": "Whakapanu Island'daki Singing Caverns boss'unu yen ve hideout'u Ange için temizle: trade erişimi.", "en": "Beat the Singing Caverns boss on Whakapanu Island and clear the hideout for Ange to unlock trading access."},
+        {"tr": "Gear geride kaldıysa Arastas ve Ngakanu dükkanlarına bak.", "en": "Visit the Arastas and Ngakanu shops if your gear falls behind."}
+      ],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Act 4 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-4/"},
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "act": "Act 5",
+      "must_do": [
+        {"tr": "The Cisterns'te Waterwheel / Restoring the Supply quest'i (Roach Nests ve Mysterious Vial): +5% maximum Life.", "en": "The Cisterns, Waterwheel / Restoring the Supply quest (Roach Nests and Mysterious Vial): +5% maximum Life."},
+        {"tr": "The Grand Arena'da (opsiyonel) Thrax'ı öldür, Dear Veronica quest'i: +2 passive point.", "en": "Kill Thrax in The Grand Arena (optional), Dear Veronica quest: +2 passive points."},
+        {"tr": "Blighted Crypt'te (opsiyonel) Heart of the Blight'ı yen, Gemcrust Skull: +40 Spirit ve level 14 Uncut Skill Gem.", "en": "Beat the Heart of the Blight in the Blighted Crypt (optional), Gemcrust Skull: +40 Spirit and a level 14 Uncut Skill Gem."},
+        {"tr": "Den of Pleasure'da (opsiyonel) Armando, the Showman'i öldür: +2 passive point.", "en": "Kill Armando, the Showman in the Den of Pleasure (optional): +2 passive points."}
+      ],
+      "bosses": [
+        {"name": "Lumerius, the Saviour", "tip": {"tr": "Act sonu boss'u (yaklaşık 29.000 life). En az %40 fire ve lightning resistance getir; 2. fazdaki lightning ve fire beam'lerinden roll ile geç. 2026-12-12 hotfix'i 2. faz hasarını düşürmüş (games.gg).", "en": "End-of-act boss (about 29,000 life). Bring at least 40% fire and lightning resistance; roll through the phase 2 lightning and fire beams. A 2026-12-12 hotfix reportedly lowered phase 2 damage (games.gg)."}},
+        {"name": "Nero, Pontifex of Utopia", "tip": {"tr": "Lightning + physical. 90% lightning resistance'ı var, lightning build'lerde uzun sürer.", "en": "Lightning and physical. He has 90% lightning resistance, so lightning builds face a long fight."}},
+        {"name": "Magnus, Gavel of the Saviour", "tip": {"tr": "Neredeyse tamamen cold vurur; 45% cold resistance'ı var ve lightning'den fazla hasar alır.", "en": "Almost all cold damage; has 45% cold resistance and takes extra lightning damage."}},
+        {"name": "Phanos, Last Disciple of Auria (opsiyonel)", "tip": {"tr": "90% fire resistance; cold, lightning ya da physical kullan.", "en": "90% fire resistance; use cold, lightning or physical."}}
+      ],
+      "notes": [
+        {"tr": "Act 5 (Oriath) 1.0'da yeni. Resistance penalty -40% (ConquestCapped, 1.0 oyun verisinden; resmi patch notes'ta tablo yok).", "en": "Act 5 (Oriath) is new in 1.0. Resistance penalty -40% (ConquestCapped, from 1.0 game data; no table in the official patch notes)."},
+        {"tr": "Maxroll'un leveling guide'ı Act 5-6'yı henüz detaylandırmadı (2026-12-11 itibarıyla).", "en": "Maxroll's leveling guide had not yet documented Acts 5-6 (as of 2026-12-11)."},
+        {"tr": "Bir boss'ta ölürsen 1.0'daki Death Recap ekranına bak, neyin seni öldürdüğünü gösterir.", "en": "If a boss kills you, check the 1.0 Death Recap to see what broke your defences."}
+      ],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Act 5 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-5/"},
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "games.gg - Act 5 and 6 bosses and rewards", "url": "https://games.gg/path-of-exile-2/guides/path-of-exile-2-act-5-and-6-bosses-and-rewards/"},
+        {"title": "pathofexile2guide.wiki - Campaign Acts 1-6", "url": "https://pathofexile2guide.wiki/campaign/"}
+      ]
+    },
+    {
+      "act": "Act 6",
+      "must_do": [
+        {"tr": "Corrupted Expanse'ten üç rüyayı (Asala, Doryani, Tavakai) istediğin sırayla bitir; ConquestCapped resistance'larına en uygun boss'la başlamayı öneriyor.", "en": "Clear the three dreams (Asala, Doryani, Tavakai) from the Corrupted Expanse in any order; start with the boss that best suits your resistances."},
+        {"tr": "Oriana's Dream'de Oriana, the Fractured'ı öldür: +2 passive point.", "en": "Kill Oriana, the Fractured in Oriana's Dream: +2 passive points."},
+        {"tr": "The Beast'i öldürdükten sonra Ziggurat Refuge'da Doryani ile konuş: son +2 passive point ve Atlas/endgame açılır.", "en": "After killing the Beast, talk to Doryani in the Ziggurat Refuge: final +2 passive points and the Atlas/endgame opens."}
+      ],
+      "bosses": [
+        {"name": "The Beast", "tip": {"tr": "Final boss, üç faz, physical/fire/cold/lightning karışık. Capped resistance ve dolu flask'larla gir; bone spike ve flesh wall'lardan kaç, yeraltı saldırılarında hareket et.", "en": "Final boss, three phases mixing physical/fire/cold/lightning. Bring capped resistances and full flasks; dodge bone spikes and flesh walls and keep moving during underground attacks."}},
+        {"name": "Oriana, the Fractured", "tip": {"tr": "18.900 life. Portallara dikkat et, World Splitter çizgilerinden kaç, Shard Storm sırasında pencerelerden uzaklaş. Capped resistance ile gir.", "en": "18,900 life. Watch the portals, dodge World Splitter lines and move away from windows during Shard Storms. Go in with capped resistances."}},
+        {"name": "Doryani, the Prodigium", "tip": {"tr": "Lightning + fire, ikisine de 45% resistance'ı var; cold ve physical build'ler için daha kolay. Beam çizgilerinden ve patlamadan önce kristallerden uzak dur.", "en": "Lightning and fire, 45% resistance to both; easier for cold and physical builds. Stay out of beam lines and away from crystals before they burst."}},
+        {"name": "Asala, the Divine Sekhema", "tip": {"tr": "Çoğunlukla cold; Ice Wall ve Spear Field'lara dikkat, patlayan duvarların yanında durma.", "en": "Mostly cold; watch Ice Walls and Spear Fields and don't stand next to walls as they explode."}}
+      ],
+      "notes": [
+        {"tr": "Act 6'da resistance penalty -50%, endgame map'lerde -60% (ConquestCapped).", "en": "Act 6 resistance penalty -50%, endgame maps -60% (ConquestCapped)."},
+        {"tr": "Act 6 sadece 4 passive point verir; Spirit ya da resistance yok.", "en": "Act 6 gives only 4 passive points; no Spirit or resistances."},
+        {"tr": "1.0'da Interlude'lar kaldırıldı, içerikleri oyunun başka yerlerine taşındı. Cruel difficulty de artık yok.", "en": "In 1.0 the Interludes were removed and their content moved elsewhere. Cruel difficulty is also gone."},
+        {"tr": "Kampanya toplamı (Maxroll 1.0 act listesi): 24 passive point (her act 4), +100 Spirit (30+30+40), +10% Cold/Lightning/Fire Resistance, +20 Life, +5% Life, +5% Mana ve Act 4 tattoo'larından +5% resistance/attribute seçimleri.", "en": "Campaign totals (Maxroll 1.0 act list): 24 passive points (4 per act), +100 Spirit (30+30+40), +10% Cold/Lightning/Fire Resistance, +20 Life, +5% Life, +5% Mana, plus +5% resistance/attribute choices from the Act 4 tattoos."}
+      ],
+      "sources": [
+        {"title": "ConquestCapped - PoE 2 Act 6 (1.0, 2026-12-12)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-6/"},
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"}
+      ]
+    },
+    {
+      "act": "Ascendancy",
+      "must_do": [
+        {"tr": "Trial of the Sekhemas (Act 2, yaklaşık level 20-25): ilk 2 Ascendancy point. Başarısız olursan birkaç level sonra tekrar dene.", "en": "Trial of the Sekhemas (Act 2, around level 20-25): first 2 Ascendancy points. If you fail, retry a few levels later."},
+        {"tr": "Trial of Chaos (Act 3, yaklaşık level 36-40): 2 point daha. Ultimatum'u aldıktan sonra istediğin zaman yapabilirsin.", "en": "Trial of Chaos (Act 3, around level 36-40): two more points. You can do it any time after getting the Ultimatum."},
+        {"tr": "Kalan 4 point endgame'de daha yüksek level Barya/Inscribed Ultimatum ile yapılan trial'lardan gelir (toplam 8); kaynaklar tam koşullarda farklı şeyler söylüyor.", "en": "The remaining 4 points come from higher-level Barya/Inscribed Ultimatum trials in the endgame (8 total); sources disagree on the exact requirements."}
+      ],
+      "bosses": [],
+      "notes": [
+        {"tr": "Trial'ı tekrar yaparak ascendancy değiştirebilirsin (ConquestCapped).", "en": "You can change ascendancy by redoing a trial (ConquestCapped)."}
+      ],
+      "sources": [
+        {"title": "ConquestCapped - How to Level Fast in PoE 2 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "pathofexile2guide.wiki - Campaign Acts 1-6", "url": "https://pathofexile2guide.wiki/campaign/"},
+        {"title": "Mobalytics - How to Ascend", "url": "https://mobalytics.gg/poe-2/guides/how-to-ascend"}
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "title": {"tr": "Ana skill gem'ini hep yüksek level'da tut", "en": "Keep your main skill gem leveled"},
+      "detail": {"tr": "Gem level'ı erken dönemde hasarının büyük kısmı. Uncut Skill Gem'leri yeni skill kesmek ya da mevcut gem'i o level'a çıkarmak için kullan (ör. level 11 uncut gem). Spell'ler base hasarı gem'den, attack'lar çoğunlukla silahtan alır. Gem level'ı arttıkça mana cost da artar.", "en": "Gem level is a big part of early damage. Use Uncut Skill Gems to cut a new skill or raise an existing gem to that level (e.g. a level 11 uncut gem). Spells get base damage from the gem, attacks mostly from the weapon. Higher gem levels raise mana cost."},
+      "sources": [
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "title": {"tr": "Yanlış kestiğin gem'i Hooded One'a reshape ettir", "en": "Reshape mis-cut gems at the Hooded One"},
+      "detail": {"tr": "1.0'da Hooded One, gold karşılığında gem'leri aynı tip ve level'da uncut gem'e geri çeviriyor. Artık kullanmadığın gem'leri böyle geri kazan.", "en": "In 1.0 the Hooded One can reshape gems for gold into an uncut gem of the matching type and level. Recover gems you no longer use this way."},
+      "sources": [
+        {"title": "poe2db - Version 1.0.0 patch notes", "url": "https://poe2db.tw/us/Version_1.0.0"},
+        {"title": "ConquestCapped - Campaign guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/campaign/"}
+      ]
+    },
+    {
+      "title": {"tr": "Silahını sık sık yükselt", "en": "Upgrade your weapon often"},
+      "detail": {"tr": "Her 5-7 level'da bir silah yükselt; level 11 silah level 1 silahın iki katı hasar vurabilir. Level 5, 10, 15, 20'de vendor'lara bak (yeni base'ler açılır). Maxroll'a göre bu dönemde bir silah yükseltmesi çoğu zaman %30-40 hasar artışı demek. Attack build'lerde silah en büyük hasar kaynağı; spell build'ler için spell damage ve +skill level'lı wand/staff/focus.", "en": "Upgrade your weapon every 5-7 levels; a level 11 weapon can deal twice the damage of a level 1 one. Check vendors at levels 5, 10, 15 and 20 for new bases. Maxroll says an early weapon upgrade is often a 30-40% damage increase. Weapon damage is the biggest lever for attack builds; spell builds want wands/staves/foci with spell damage and +skill levels."},
+      "sources": [
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"}
+      ]
+    },
+    {
+      "title": {"tr": "Leveling'de currency'yi nasıl harcarsın", "en": "How to spend currency while leveling"},
+      "detail": {"tr": "Transmutation ve Augmentation'ı boots, silah, gloves, flask ve jewellery'de rahatça kullan. Regal'i sadece iki iyi mod'lu ve bir süre kullanacağın itemlere bas. Alchemy en iyi güncel bir silahta ya da Solar Amulet'te. Quality (Whetstone vb.) level 30 civarından itibaren tutacağın attack silahlarına değer. Trade league'de Exalted, Chaos ve Divine'ı leveling gear'ına harcama; trade'de para olarak daha değerliler.", "en": "Use Transmutation and Augmentation freely on boots, weapons, gloves, flasks and jewellery. Regal only items with two good mods that you'll keep a while. Alchemy is best on an up-to-date weapon or a Solar Amulet. Quality (Whetstones etc.) is worth it from around level 30 on attack weapons you keep. In trade leagues don't spend Exalted, Chaos or Divine Orbs on leveling gear; they're worth more as trade currency."},
+      "sources": [
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"}
+      ]
+    },
+    {
+      "title": {"tr": "Satmak yerine salvage/disenchant et", "en": "Salvage and disenchant instead of just selling"},
+      "detail": {"tr": "Başta item'leri gold için sat, sonra fazla Magic/Rare'leri disenchant et (Transmutation ve Regal Shard). Quality ya da socket'li gear'ı Salvage Bench'te parçala.", "en": "Early on sell items for gold; later disenchant surplus Magic/Rare items for Transmutation and Regal Shards. Salvage quality or socketed gear at the Salvage Bench."},
+      "sources": [
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "ConquestCapped - Beginner Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-beginner-guide/"}
+      ]
+    },
+    {
+      "title": {"tr": "Flask'larını level'la birlikte yükselt", "en": "Upgrade flasks as you level"},
+      "detail": {"tr": "Flask tier'ları: Medium (4), Greater (10), Grand (16), Giant (23), Colossal (30), Gargantuan (40), Transcendent (50), Ultimate (60). Charge kazanma suffix'leri önemli. Life Flask'ı büyük vuruştan önce kullan, sonra değil.", "en": "Flask tiers: Medium (4), Greater (10), Grand (16), Giant (23), Colossal (30), Gargantuan (40), Transcendent (50), Ultimate (60). Charge-gain suffixes matter. Drink your Life Flask before a big hit, not after."},
+      "sources": [
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"}
+      ]
+    },
+    {
+      "title": {"tr": "Charm'ları kullan", "en": "Use charms"},
+      "detail": {"tr": "Charm slot'ları açıldıkça doldur. Count Geonor için Thawing Charm; Stanching ve Dousing Charm bleed ve ignite'a karşı korur. Charm ve flask'larını birkaç level'da bir kontrol et.", "en": "Fill charm slots as they open. Thawing Charm for Count Geonor; Stanching and Dousing Charms protect against bleed and ignite. Check flasks and charms every few levels."},
+      "sources": [
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"},
+        {"title": "ConquestCapped - Beginner Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-beginner-guide/"}
+      ]
+    },
+    {
+      "title": {"tr": "Hareket et, dodge roll'u doğru kullan", "en": "Keep moving and use dodge roll right"},
+      "detail": {"tr": "Dodge roll'un cooldown'u yok, sürekli hareket et. Boss kırmızı yanıp ses verince ağır saldırıdan önce roll at. Roll tam ölümsüzlük değil; sprint sırasında hit yersen stun yiyip düşebilirsin.", "en": "Dodge roll has no cooldown, so keep moving. Roll before a boss's heavy attack when it flashes red with an audio cue. The roll isn't full immunity; getting hit mid-sprint can stun and knock you down."},
+      "sources": [
+        {"title": "ConquestCapped - Beginner Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-beginner-guide/"},
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"}
+      ]
+    },
+    {
+      "title": {"tr": "Respec ne zaman", "en": "When to respec"},
+      "detail": {"tr": "Passive point'leri Hooded One'da gold ile geri alabilirsin; sık respec yapmazsan ucuz kalır. Bazı guide'lar planlı respec öneriyor (ör. Spirit Walker minion'a ilk trial sonrası level 22 civarı, yaklaşık 5-7k gold). Flexible attribute passive'leri az gold'a değişir; Act 2 relic, Act 4 Goddess of Justice, tattoo ve Shark Fin seçimleri sonradan değiştirilebilir.", "en": "Refund passive points for gold at the Hooded One; it stays cheap if you don't respec constantly. Some guides plan a respec (e.g. Spirit Walker to minions around level 22 after the first trial, roughly 5-7k gold). Flexible attribute passives cost little gold to change; Act 2 relic, Act 4 Goddess of Justice, tattoo and Shark Fin choices can be changed later."},
+      "sources": [
+        {"title": "ConquestCapped - Beginner Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-beginner-guide/"},
+        {"title": "Maxroll - Minion Army Spirit Walker (1.0)", "url": "https://maxroll.gg/poe2/build-guides/minion-army-spirit-walker-build-guide"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "title": {"tr": "Vendor'lara her level'da bak", "en": "Check vendors regularly"},
+      "detail": {"tr": "Vendor'lar level atladıkça yenilenir. Act 3'te Gwendolyn Albright ve Sebastian Carroway stokları her level'da tazelenir. Regex arama string'leriyle upgrade'leri hızlı bul.", "en": "Vendors refresh as you level. In Act 3, Gwendolyn Albright and Sebastian Carroway restock every level. Use regex vendor search strings to spot upgrades fast."},
+      "sources": [
+        {"title": "ConquestCapped - Act 3 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-3/"},
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"}
+      ]
+    },
+    {
+      "title": {"tr": "Rune'ları boş socket'lere tak", "en": "Fill empty sockets with runes"},
+      "detail": {"tr": "Iron Rune attack hasarına büyük katkı yapar. Resistance rune'ları ve yüzükleri, eşleşen element hasarı vuran boss'tan önce takılabilir.", "en": "Iron Rune gives a big attack damage boost. Swap in resistance runes or rings before a boss of a matching damage type."},
+      "sources": [
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"},
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "title": {"tr": "Kalıcı ödül veren boss'lardan önce level kas", "en": "Over-level reward and trial bosses"},
+      "detail": {"tr": "Trial açan ya da kalıcı ödül veren boss'lardan önce bir iki level fazla ol. Ödül bölgelerini geçerken temizle, geri dönmek zaman kaybı.", "en": "Gain a level or two before bosses that unlock trials or permanent rewards. Clear reward zones as you pass rather than returning later."},
+      "sources": [
+        {"title": "ConquestCapped - Campaign guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/campaign/"}
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "id": "minion-army-spirit-walker",
+      "name": "Minion Army Spirit Walker",
+      "class": "Huntress",
+      "ascendancy": "Spirit Walker",
+      "main_skill": "Minion Army (Wild Protector, Ravenous Swarm, skeletal minions, tamed companion)",
+      "playstyle": {"tr": "Az tuşlu minion build'i; Energy Shield + Evasion, sonra Chaos Inoculation. Act 1-2'yi crossbow grenade/Twister ile geç, ilk trial sonrası level 22 civarı minion'a respec.", "en": "Low-button minion build; Energy Shield + Evasion, later Chaos Inoculation. Level Acts 1-2 with crossbow grenades/Twister, respec to minions around level 22 after the first trial."},
+      "budget": "low",
+      "why": {"tr": "Başlamak için unique gerekmiyor, az tuş, yüksek hasar ve CI ile sağlam. Maxroll 1.0 league starter listesinde S tier. Dikkat: belli bir companion tame etmen gerekiyor ve respec ~5-7k gold.", "en": "No uniques needed to start, few buttons, high damage and tanky with CI. S tier on Maxroll's 1.0 league starter list. Caveat: needs a specific companion tame and a ~5-7k gold respec."},
+      "guide": {"title": "Maxroll - Minion Army Spirit Walker", "url": "https://maxroll.gg/poe2/build-guides/minion-army-spirit-walker-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0, 2026-12-13)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "shield-wall-warbringer",
+      "name": "Shield Wall Warbringer",
+      "class": "Warrior",
+      "ascendancy": "Warbringer",
+      "main_skill": "Shield Wall",
+      "playstyle": {"tr": "Shield Wall fissure'ları koyar, Fortifying Cry/Infernal Cry/Sunder/Leap Slam/Shield Charge ile patlatırsın; boss'ta War Banner. Level 22'de level 7 gem ile Shield Wall'a geç.", "en": "Shield Wall lays fissures that Fortifying Cry/Infernal Cry/Sunder/Leap Slam/Shield Charge detonate; War Banner for bosses. Swap to Shield Wall at level 22 with a level 7 gem."},
+      "budget": "low",
+      "why": {"tr": "Çok tanky, ucuz gear'lanır ve erken güçlü; unique gerekmiyor. Maxroll 1.0'da S tier, ConquestCapped'te A. Zayıf yanı: erken animasyonlar yavaş, endgame tavanı daha düşük.", "en": "Very tanky, cheap to gear and strong early; no uniques required. S tier on Maxroll 1.0, A on ConquestCapped. Downsides: slow early animations and a lower endgame ceiling."},
+      "guide": {"title": "Maxroll - Shield Wall Warbringer", "url": "https://maxroll.gg/poe2/build-guides/shield-wall-warbringer-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "permafrost-bolt-witchhunter",
+      "name": "Permafrost Bolt Witchhunter",
+      "class": "Mercenary",
+      "ascendancy": "Witchhunter",
+      "main_skill": "Permafrost Bolts + Fragmentation Rounds (crossbow)",
+      "playstyle": {"tr": "Permafrost Bolts ile paketleri dondur, Fragmentation Rounds ile patlat; zor rare/boss'a Explosive Grenade. Evasion'dan beslenen Sorcery Ward kalkanı.", "en": "Freeze packs with Permafrost Bolts, shatter them with Fragmentation Rounds; Explosive Grenades for tough rares/bosses. Evasion feeds a Sorcery Ward shield."},
+      "budget": "low",
+      "why": {"tr": "Aynı ana skill'ler level 1'den 100'e kadar gider, respec yok; guide kampanyayı çok kolay diyor ve unique gerekmiyor. Maxroll 1.0'da S tier. Pozisyon hatası yaparsan sarılabilirsin.", "en": "Same core skills from level 1 to 100 with no respec; the guide calls the campaign very easy and no uniques are required. S tier on Maxroll 1.0. Bad positioning can get you overrun."},
+      "guide": {"title": "Maxroll - Permafrost Bolt Witchhunter", "url": "https://maxroll.gg/poe2/build-guides/permafrost-bolt-witchhunter-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "disciple-of-varashta-minion",
+      "name": "Disciple of Varashta Minion",
+      "class": "Sorceress",
+      "ascendancy": "Disciple of Varashta",
+      "main_skill": "Raging Spirits + Djinn commands (Kelari, Ruzhan) + Spectres",
+      "playstyle": {"tr": "Minion/Djinn odaklı; Energy Shield, block, sonra Chaos Inoculation. Volcano 1.0'da buglı, guide Flame Wall öneriyor.", "en": "Minion/Djinn focused; Energy Shield, block, later Chaos Inoculation. Volcano is bugged in 1.0, the guide suggests Flame Wall instead."},
+      "budget": "low",
+      "why": {"tr": "Guide çok tanky ve yüksek hasarlı diyor, unique gerekmiyor. Maxroll 1.0'da A, ConquestCapped'te B (hasar düştü ama savunması kaldı, güvenlik isteyenlere uygun). Tuş yoğun olabilir ve kampanyada mana sıkıntısı var.", "en": "The guide calls it very tanky with very high damage; no uniques needed. A tier on Maxroll 1.0, B on ConquestCapped (lost damage but kept defences, suits safety-minded players). Can be button intensive and mana is tight in the campaign."},
+      "guide": {"title": "Maxroll - Disciple of Varashta Minion", "url": "https://maxroll.gg/poe2/build-guides/disciple-of-varashta-minion-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "freeze-trap-infiltrator",
+      "name": "Trap Infiltrator (Freezing Trap + Concussive Trap)",
+      "class": "Shadow",
+      "ascendancy": "Infiltrator",
+      "main_skill": "Freezing Trap + Concussive Trap",
+      "playstyle": {"tr": "Hedefi Freezing Trap ile dondur, donmuşken Concussive Trap at. Shroud, Freezing Mark, Frost Bomb, Elemental Weakness destek. Level 1-5 yavaş, level 6'da combo tamamlanıyor.", "en": "Freeze the target with Freezing Trap, then throw Concussive Traps while it's frozen. Shroud, Freezing Mark, Frost Bomb and Elemental Weakness support. Levels 1-5 are slow; the combo comes online at level 6."},
+      "budget": "low",
+      "why": {"tr": "Basit combo, level 6'dan itibaren güçlü boss hasarı, SSF dostu (herhangi bir element'te tek rare trap kampanyayı taşır). Shadow 1.0'da yeni class; ConquestCapped trap'leri en güçlü launch arketipi diyor (S tier).", "en": "Simple combo, strong boss damage from level 6, SSF-friendly (one rare trap of any element carries the campaign). Shadow is new in 1.0; ConquestCapped calls traps the strongest launch archetype (S tier)."},
+      "guide": {"title": "ConquestCapped - Trap Infiltrator Build (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/trap-infiltrator-build/"},
+      "sources": [
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"},
+        {"title": "Metabot - PoE 2 Meta (Infiltrator among most played 1.0 ascendancies)", "url": "https://metabot.gg/en/path-of-exile-2/meta"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "ice-shot-deadeye",
+      "name": "Ice Shot Deadeye",
+      "class": "Ranger",
+      "ascendancy": "Deadeye",
+      "main_skill": "Ice Shot + Snipe",
+      "playstyle": {"tr": "Düşmanları dondur, Ice Shot shard'larıyla paketleri temizle ya da donmuş hedefe büyük Snipe vur. Evasion'la ölçeklenen Deflect savunma. Leveling'de Frost Bomb, Escape Shot, Bow Shot ile başla.", "en": "Freeze enemies, clear packs with Ice Shot shards or land big Snipe hits on frozen targets. Deflect scaled by Evasion for defence. Level with Frost Bomb, Escape Shot and Bow Shot first."},
+      "budget": "low",
+      "why": {"tr": "Unique gerekmiyor, güçlü clear ve freeze kontrolü. Maxroll ve ConquestCapped 1.0'da A tier; Lightning Arrow B'ye düştüğü için Ice Shot öneriliyor. Snipe timing pratik ister, DoT'a karşı zayıf.", "en": "No uniques required, strong clear and freeze control. A tier on both Maxroll and ConquestCapped 1.0; Ice Shot is recommended as Lightning Arrow dropped to B. Snipe timing takes practice and it's weak to damage over time."},
+      "guide": {"title": "Maxroll - Ice Shot Deadeye", "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "high"
+    },
+    {
+      "id": "lightning-spear-amazon",
+      "name": "Lightning Spear Amazon",
+      "class": "Huntress",
+      "ascendancy": "Amazon",
+      "main_skill": "Lightning Spear (+ Storm Lance, Explosive Spear)",
+      "playstyle": {"tr": "Lightning Spear ile clear, Storm Lance ve Explosive Spear ile single-target burst; Parry + Disengage. Act 3'e kadar Buckler kullan.", "en": "Lightning Spear for clear, Storm Lance and Explosive Spear for single-target burst; Parry + Disengage. Use a Buckler until Act 3."},
+      "budget": "medium",
+      "why": {"tr": "Hızlı map clear ve tutarlı hasar, ucuz başlangıç silahları (Tangletongue) var. Maxroll ve ConquestCapped 1.0'da A tier. Dikkat: erken dönem zor ve squishy, gear'a bağımlı; en iyi spear pahalı.", "en": "Fast map clear and consistent damage with cheap starter weapons (Tangletongue). A tier on Maxroll and ConquestCapped 1.0. Caveat: tough, squishy early game and gear-reliant; the best spear is expensive."},
+      "guide": {"title": "Maxroll - Lightning Spear Amazon", "url": "https://maxroll.gg/poe2/build-guides/lightning-spear-amazon"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "whirling-assault-martial-artist",
+      "name": "Whirling Assault Martial Artist",
+      "class": "Monk",
+      "ascendancy": "Martial Artist",
+      "main_skill": "Whirling Assault + Herald of Ash",
+      "playstyle": {"tr": "Agresif AoE clear, lightning shockwave'ler ve freeze tabanlı single-target. Level 13'e kadar Hollow Palm Technique'e koş (quarterstaff gerekmez), early map'te staff yeterince güçlüyse Whirling Assault'a geç.", "en": "Aggressive AoE clear with lightning shockwaves and freeze-based single target. Rush Hollow Palm Technique by level 13 (no quarterstaff needed), swap to Whirling Assault in early maps once your staff is strong enough."},
+      "budget": "medium",
+      "why": {"tr": "Güçlü clear, büyük Energy Shield havuzu, unique gerekmiyor. Maxroll 1.0'da A, ConquestCapped'te S. Ama rahat oynamak için 400+ physical DPS quarterstaff gerekiyor ve endgame gear'ı pahalı.", "en": "Strong clear, large Energy Shield pool, no uniques required. A tier on Maxroll 1.0, S on ConquestCapped. But it needs a 400+ physical DPS quarterstaff to play smoothly and endgame gear is expensive."},
+      "guide": {"title": "Maxroll - Whirling Assault Martial Artist", "url": "https://maxroll.gg/poe2/build-guides/whirling-assault-martial-artist-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "essence-drain-lich",
+      "name": "Essence Drain Contagion Lich",
+      "class": "Witch",
+      "ascendancy": "Lich",
+      "main_skill": "Essence Drain + Contagion",
+      "playstyle": {"tr": "Contagion ve Essence Drain zinciriyle AoE clear, Chaos damage over time ile single-target. Level 6'dan itibaren Essence Drain + Contagion.", "en": "Chain Contagion and Essence Drain for AoE clear and stack chaos damage over time for single target. Essence Drain + Contagion from level 6."},
+      "budget": "low",
+      "why": {"tr": "Unique gerekmiyor, güçlü AoE, büyük ES havuzu, hızlı kampanya. Maxroll 1.0 listesinde A, ConquestCapped 'rahat, güvenilir starter' diyor. Not: Maxroll build sayfası hâlâ 0.5.5 sürümünü gösteriyor; combo rotasyonu ve mana yönetimi zorlayıcı.", "en": "No uniques required, strong AoE, big ES pool and a fast campaign. A tier on Maxroll's 1.0 list; ConquestCapped calls it a relaxed, dependable starter. Note: the Maxroll build page still shows version 0.5.5; combo rotation and mana management are demanding."},
+      "guide": {"title": "ConquestCapped - Essence Drain Lich (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/essence-drain-lich-build/"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "Maxroll - Essence Drain Lich (page version 0.5.5)", "url": "https://maxroll.gg/poe2/build-guides/essence-drain-lich-build-guide"},
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "entangle-oracle",
+      "name": "Entangle Oracle (Plants)",
+      "class": "Druid",
+      "ascendancy": "Oracle",
+      "main_skill": "Entangle + Thrashing Vines (+ Thunderstorm)",
+      "playstyle": {"tr": "Otomatik hedefleyen, az tuşlu spell build'i; geniş map kapsama. Act 1'de Entangle + Lightning Bolt, Act 2 sonuna doğru Thrashing Vines ekle.", "en": "Auto-targeting, low-button spell build with broad map coverage. Entangle + Lightning Bolt in Act 1, add Thrashing Vines near the end of Act 2."},
+      "budget": "low",
+      "why": {"tr": "Ucuz league start, az tuş, güçlü clear. Maxroll 1.0 listesinde A, ConquestCapped'te A ('rahat, güvenilir'). Not: Maxroll build sayfası 0.5 sürümünü gösteriyor; ekran karmaşası ve pinnacle seviyesi yatırım ister.", "en": "Cheap league start, few buttons, strong clear. A tier on Maxroll's 1.0 list and A on ConquestCapped (relaxed, dependable). Note: the Maxroll build page shows version 0.5; visual clutter, and pinnacle-level play needs investment."},
+      "guide": {"title": "Maxroll - Entangle Oracle", "url": "https://maxroll.gg/poe2/build-guides/entangle-oracle-build-guide"},
+      "sources": [
+        {"title": "Maxroll - League Starter Build Tier List (1.0)", "url": "https://maxroll.gg/poe2/tierlists/league-starter-build-tier-list"},
+        {"title": "ConquestCapped - Plants Oracle (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/plants-oracle-build/"}
+      ],
+      "confidence": "medium"
+    },
+    {
+      "id": "cyclone-master-at-arms",
+      "name": "Cyclone Master at Arms",
+      "class": "Duelist",
+      "ascendancy": "Master at Arms",
+      "main_skill": "Charged Slash (leveling) -> Cyclone",
+      "playstyle": {"tr": "Two-handed sword build. Kampanya ve boss'larda Charged Slash + Bloodied Blade; gerekli itemler gelince Cyclone'a geç. Blood Magic'e kadar mana sorunu var.", "en": "Two-handed sword build. Charged Slash + Bloodied Blade for campaign and bosses; switch to Cyclone once you have the required items. Mana is a problem until Blood Magic."},
+      "budget": "low",
+      "why": {"tr": "Başlamak için unique gerekmiyor, kampanya ve erken map'leri rare'ler taşıyor (SSF'ye uygun). Duelist 1.0'da yeni; Metabot'a göre Master at Arms 1.0 ladder'ında en çok oynanan ascendancy (~%15.6, tarih belirtilmemiş). ConquestCapped henüz tier vermedi.", "en": "No unique needed to start; rares carry the campaign and early maps (SSF-friendly). Duelist is new in 1.0; Metabot reports Master at Arms as the most played 1.0 ladder ascendancy (~15.6%, undated snapshot). ConquestCapped has not rated it yet."},
+      "guide": {"title": "ConquestCapped - Cyclone Master at Arms (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/cyclone-master-at-arms-build/"},
+      "sources": [
+        {"title": "ConquestCapped - Starter Tier List (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/starter-tier-list/"},
+        {"title": "Metabot - PoE 2 Meta 1.0", "url": "https://metabot.gg/en/path-of-exile-2/meta"}
+      ],
+      "confidence": "low"
+    }
+  ],
+  "gear_checks": [
+    {
+      "id": "elemental-res-by-act",
+      "when": {"tr": "Her act geçişinde ve her gear değişiminden sonra", "en": "On every act transition and after every gear swap"},
+      "check": {"tr": "Penalty sonrası fire/cold/lightning resistance'ları kontrol et. Penalty: Act 1 0%, Act 2 -10%, Act 3 -20%, Act 4 -30%, Act 5 -40%, Act 6 -50%, endgame map -60%. Kampanyada her element penalty sonrası en az ~%30 (gearing guide: %30-40) olsun, o act'in boss element'ine ekstra dikkat.", "en": "Check fire/cold/lightning resistance after the penalty. Penalty: Act 1 0%, Act 2 -10%, Act 3 -20%, Act 4 -30%, Act 5 -40%, Act 6 -50%, endgame maps -60%. During the campaign keep each element at roughly 30%+ after the penalty (gearing guide: 30-40%), with extra attention to that act's boss element."},
+      "threshold": ">= 30% each elemental resistance after penalty during campaign (ConquestCapped; gearing guide says 30-40%)",
+      "sources": [
+        {"title": "ConquestCapped - Resistances Explained (1.0, 2026-12-13)", "url": "https://conquestcapped.com/guides/path-of-exile-2/resistances/"},
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"}
+      ]
+    },
+    {
+      "id": "elemental-res-capped-for-maps",
+      "when": {"tr": "İlk Waystone/map'e girmeden önce", "en": "Before your first Waystone/map"},
+      "check": {"tr": "Fire, cold, lightning 75% cap'te olmalı. Endgame'de -60% penalty yüzünden gear+passive+kampanya ödüllerinden toplam 135% lazım. Exposure (1.0'da -30%) ve curse'ler için cap üstünde 20-30% buffer önerilir.", "en": "Fire, cold and lightning should be at the 75% cap. With the -60% endgame penalty you need 135% total from gear, passives and campaign rewards. Keep a 20-30% buffer above cap for Exposure (-30% in 1.0) and curses."},
+      "threshold": "75% displayed (135% raw); recommended buffer +20-30%",
+      "sources": [
+        {"title": "ConquestCapped - Resistances Explained (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/resistances/"},
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"},
+        {"title": "poe2db - Version 1.0.0 patch notes (Exposure -30%)", "url": "https://poe2db.tw/us/Version_1.0.0"}
+      ]
+    },
+    {
+      "id": "cold-res-count-geonor",
+      "when": {"tr": "Act 1 sonu, Count Geonor'dan önce", "en": "End of Act 1, before Count Geonor"},
+      "check": {"tr": "Cold Resistance yeterli mi? Maxroll birçok oyuncunun %30-40'ın altında zorlandığını söylüyor; level 15 civarı Sapphire Ring ve Thawing Charm.", "en": "Is Cold Resistance enough? Maxroll says many players struggle below 30-40%; get a Sapphire Ring around level 15 and a Thawing Charm."},
+      "threshold": ">= 30-40% cold resistance",
+      "sources": [
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "id": "fire-lightning-res-lumerius",
+      "when": {"tr": "Act 5 sonu, Lumerius'tan önce", "en": "End of Act 5, before Lumerius"},
+      "check": {"tr": "Fire ve lightning resistance penalty sonrası en az 40% mı?", "en": "Are fire and lightning resistance at least 40% after the penalty?"},
+      "threshold": ">= 40% fire and lightning resistance",
+      "sources": [
+        {"title": "ConquestCapped - Act 5 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-5/"}
+      ]
+    },
+    {
+      "id": "capped-res-final-bosses",
+      "when": {"tr": "Act 6, Oriana ve The Beast'ten önce", "en": "Act 6, before Oriana and The Beast"},
+      "check": {"tr": "Tüm elemental resistance'lar capped (75%) ve flask'lar dolu mu?", "en": "Are all elemental resistances capped (75%) and flasks full?"},
+      "threshold": "75% fire/cold/lightning",
+      "sources": [
+        {"title": "ConquestCapped - Act 6 (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/act-6/"}
+      ]
+    },
+    {
+      "id": "movement-speed-boots",
+      "when": {"tr": "Boots her değiştiğinde; özellikle map'e başlamadan önce", "en": "Whenever boots change; especially before starting maps"},
+      "check": {"tr": "Boots'ta movement speed var mı? Prefix tier'ları: 10% (lvl 1, Runner's), 15% (lvl 16, Sprinter's), 20% (lvl 33, Stallion's), 25% (lvl 46, Gazelle's). İlk map'lere kadar 25-30% hedefle.", "en": "Do boots have movement speed? Prefix tiers: 10% (lvl 1, Runner's), 15% (lvl 16, Sprinter's), 20% (lvl 33, Stallion's), 25% (lvl 46, Gazelle's). Aim for 25-30% by your first maps."},
+      "threshold": "Maps: 25-30% movement speed (ConquestCapped). Leveling: highest tier available for character level (10/15/20/25% at 1/16/33/46, Maxroll)",
+      "sources": [
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"},
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"}
+      ]
+    },
+    {
+      "id": "weapon-upgrade-cadence",
+      "when": {"tr": "Attack build'lerde her 5-7 level'da bir", "en": "Attack builds, every 5-7 levels"},
+      "check": {"tr": "Silahın item level'ı karakterinin 5-7 level'dan fazla gerisinde mi? Vendor'lara level 5/10/15/20'de bak. Kaynaklar genel bir physical DPS eşiği vermiyor; build'e özel eşik örneği: Whirling Assault Martial Artist rahat oynamak için 400+ pDPS quarterstaff istiyor.", "en": "Is your weapon more than 5-7 levels behind your character? Check vendors at levels 5/10/15/20. Sources give no general physical DPS threshold; a build-specific example: Whirling Assault Martial Artist wants a 400+ pDPS quarterstaff to play smoothly."},
+      "threshold": "Upgrade every 5-7 levels; no general pDPS threshold stated",
+      "sources": [
+        {"title": "ConquestCapped - How to Level Fast (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/leveling-tips/"},
+        {"title": "Maxroll - Whirling Assault Martial Artist (1.0)", "url": "https://maxroll.gg/poe2/build-guides/whirling-assault-martial-artist-build-guide"}
+      ]
+    },
+    {
+      "id": "spirit-campaign-total",
+      "when": {"tr": "Kampanya ilerlerken (Act 1, 3, 5 sonrası)", "en": "During the campaign (after Acts 1, 3, 5)"},
+      "check": {"tr": "Kampanya Spirit'i alındı mı? King in the Mists +30 (Act 1), Ignagduk +30 (Act 3), Gemcrust Skull +40 (Act 5) = 100. Daha fazlası Body Armour, Amulet ya da Sceptre'dan gelir (iki Sceptre stack olmaz). Spirit bar'ın tamamen boşsa buff'ları açmayı unutmuşsun.", "en": "Did you collect campaign Spirit? King in the Mists +30 (Act 1), Ignagduk +30 (Act 3), Gemcrust Skull +40 (Act 5) = 100. More comes from Body Armour, Amulets or Sceptres (two Sceptres don't stack). A fully empty Spirit bar means you forgot to toggle buffs on."},
+      "threshold": "100 Spirit from campaign by end of Act 5",
+      "sources": [
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"},
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"},
+        {"title": "ConquestCapped - Beginner Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-beginner-guide/"}
+      ]
+    },
+    {
+      "id": "campaign-passive-points",
+      "when": {"tr": "Her act sonunda", "en": "At the end of each act"},
+      "check": {"tr": "Her act 4 bonus passive point verir (toplam 24). Act sonunda passive sayın beklenenden azsa bir side quest/boss atlanmış (ör. Act 2 Final Letter, Act 3 Sacrificial Heart).", "en": "Each act gives 4 bonus passive points (24 total). If your passive count is short at the end of an act, a side quest/boss was skipped (e.g. Act 2 Final Letter, Act 3 Sacrificial Heart)."},
+      "threshold": "+4 quest passive points per act, 24 total after Act 6",
+      "sources": [
+        {"title": "Maxroll - Permanent Stats from Campaign (1.0)", "url": "https://maxroll.gg/poe2/getting-started/permanent-stats-from-campaign"}
+      ]
+    },
+    {
+      "id": "life-or-es-on-armour",
+      "when": {"tr": "Armour parçası (body, helmet, gloves, boots) değiştirirken", "en": "When swapping armour pieces (body, helmet, gloves, boots)"},
+      "check": {"tr": "Build'ine göre Life ya da Energy Shield var mı (hybrid ise ikisi)? Kaynaklar sayısal bir life eşiği vermiyor.", "en": "Does it have Life or Energy Shield as your build needs (both for hybrid)? Sources give no numeric life threshold."},
+      "threshold": null,
+      "sources": [
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"}
+      ]
+    },
+    {
+      "id": "flask-tier-by-level",
+      "when": {"tr": "Level 4, 10, 16, 23, 30, 40, 50, 60'ta", "en": "At levels 4, 10, 16, 23, 30, 40, 50, 60"},
+      "check": {"tr": "Flask base'in karakter level'ına uygun en yüksek tier mı (Medium/Greater/Grand/Giant/Colossal/Gargantuan/Transcendent/Ultimate)?", "en": "Is your flask base the highest tier for your level (Medium/Greater/Grand/Giant/Colossal/Gargantuan/Transcendent/Ultimate)?"},
+      "threshold": "Medium 4, Greater 10, Grand 16, Giant 23, Colossal 30, Gargantuan 40, Transcendent 50, Ultimate 60",
+      "sources": [
+        {"title": "Maxroll - Comprehensive League Start Leveling Guide (1.0)", "url": "https://maxroll.gg/poe2/getting-started/comprehensive-league-start-leveling-guide"}
+      ]
+    },
+    {
+      "id": "pre-map-checklist",
+      "when": {"tr": "Kampanya bitince, ilk map'ten önce", "en": "After the campaign, before the first map"},
+      "check": {"tr": "Memnun olduğun bir silah, 25-30% movement speed boots, capped elemental resistance ve birkaç yedek Lesser Jeweller's Orb var mı?", "en": "Do you have a weapon you're happy with, 25-30% movement speed boots, capped elemental resistances and a few spare Lesser Jeweller's Orbs?"},
+      "threshold": "75% ele res, 25-30% MS",
+      "sources": [
+        {"title": "ConquestCapped - Gearing Guide (1.0)", "url": "https://conquestcapped.com/guides/path-of-exile-2/poe-2-gearing-guide/"}
+      ]
+    }
+  ],
+  "mistakes": [
+    {"tr": "Act'ler arasında resistance'ları tekrar kontrol etmemek: penalty her act'te 10% artıyor, önceden yeterli olan gear seni açıkta bırakır.", "en": "Not rechecking resistances between acts: the penalty grows 10% per act, so gear that was fine earlier leaves you exposed."},
+    {"tr": "Kalıcı ödül veren opsiyonel boss ve quest'leri atlamak (Kabala, Final Letter, Crowbell, King in the Mists, Blighted Crypt vb.): passive point, Spirit ve resistance kaybı.", "en": "Skipping optional bosses and quests with permanent rewards (Kabala, Final Letter, Crowbell, King in the Mists, Blighted Crypt etc.): lost passive points, Spirit and resistance."},
+    {"tr": "Ana skill gem'ini level'lamamak; uncut gem'leri rastgele skill'lere harcayıp damage'ın düşmesine izin vermek.", "en": "Not leveling your main skill gem; wasting uncut gems on random skills and letting damage fall off."},
+    {"tr": "Attack build'de silahı güncellememek (her 5-7 level'da bir yükselt).", "en": "Not updating the weapon on an attack build (upgrade every 5-7 levels)."},
+    {"tr": "Tüm passive tree'yi bir anda okumaya çalışmak; bunun yerine yakındaki node'lara bak ve arama çubuğuyla skill'inin tag'lerini ara.", "en": "Trying to read the whole passive tree at once; instead look at nearby nodes and use the search bar to find your skill's tags."},
+    {"tr": "Keystone'un hem avantajını hem dezavantajını okumadan almak.", "en": "Taking a keystone without reading both its benefit and its drawback."},
+    {"tr": "Gereksinimleri karşılamadan skill kesmeye çalışmak (attribute, silah tipi, gem level; ör. Lightning Arrow bow ister).", "en": "Cutting a skill without meeting its requirements (attributes, weapon type, gem level; e.g. Lightning Arrow needs a bow)."},
+    {"tr": "Aynı support gem'in iki kopyasını tek skill'e koymaya çalışmak (olmaz) ya da support'un mana cost gibi dezavantajını görmezden gelmek.", "en": "Trying to put two copies of the same support on one skill (not allowed) or ignoring a support's drawbacks like higher mana cost."},
+    {"tr": "Spirit buff'larını açmayı unutmak: Spirit bar'ın tamamen doluysa hiçbir şey aktif değil.", "en": "Forgetting to toggle Spirit buffs: a full Spirit bar means nothing is active."},
+    {"tr": "Dodge roll'u tam ölümsüzlük sanmak; sprint sırasında hit yemek.", "en": "Treating dodge roll as full immunity; getting hit mid-sprint."},
+    {"tr": "Life Flask'ı büyük vuruştan sonra içmek; önce iç.", "en": "Drinking the Life Flask after a big hit instead of before."},
+    {"tr": "Exalted/Chaos/Divine'ı leveling gear'ına basmak, ama Transmutation/Augmentation gibi ucuz orb'ları da biriktirip kullanmamak.", "en": "Spending Exalted/Chaos/Divine on leveling gear, while hoarding cheap orbs like Transmutation/Augmentation instead of using them."},
+    {"tr": "Oyunu öğrenirken Hardcore ya da SSF seçmek: SSF trade'i kaldırır, gear duvarını aşmanın en hızlı yolu trade.", "en": "Choosing Hardcore or SSF while still learning: SSF removes trading, the fastest way past a gear wall."},
+    {"tr": "Kampanyada chaos resistance kovalamak; nadir ve stack'lemesi zor, kampanyada penalty de yok.", "en": "Chasing chaos resistance in the campaign; it's rare, hard to stack and has no campaign penalty."},
+    {"tr": "Değiştiremeyeceğin bir item'i corruption altar'ında kullanmak.", "en": "Using the corruption altar on an item you can't replace."}
+  ]
+}

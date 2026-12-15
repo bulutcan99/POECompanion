@@ -39,6 +39,8 @@ function openTab(name) {
   if (name === "opps") loadOpps();
   if (name === "craft") loadCraft();
   if (name === "settings") loadSettingsForm();
+  if (name === "guide") loadGuide();
+  if (name === "assistant") loadAssistant();
 }
 document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
 
@@ -536,6 +538,7 @@ function applySettings() {
   document.querySelectorAll(".hk-item").forEach((el) => (el.textContent = settings.hotkey_item));
   if (lastStatus) renderStatus(lastStatus);
   if ($("#upd-btn")) renderUpdate(updStatus);
+  if (document.querySelector("#tab-guide.active")) loadGuide();
 }
 
 $("#ob-done").addEventListener("click", async () => {
@@ -543,6 +546,261 @@ $("#ob-done").addEventListener("click", async () => {
   try {
     settings = await invoke("save_settings", { new: { ...settings, onboarded: true } });
   } catch (_) {}
+});
+
+// ---------------------------------------------------------------- guides
+
+const L = (o) => (o == null ? "" : typeof o === "string" ? o : o[LANG] ?? o.en ?? o.tr ?? "");
+const guides = {};
+let guideTopic = "farming";
+const done = new Set(JSON.parse(localStorage.getItem("pc.checklist") || "[]"));
+
+const srcLinks = (sources) =>
+  sources?.length
+    ? `<p class="src">${T("sourcesLabel")}: ${sources.map((s) => `<a href="#" data-url="${esc(s.url)}">${esc(s.title || s.url)}</a>`).join(" · ")}</p>`
+    : "";
+const conf = (c) => (c && c !== "high" ? pill(c === "low" ? "warn" : "", T("conf")[c] ?? c, T("confTip")) : "");
+const list = (arr, tag = "ul") => (arr?.length ? `<${tag}>${arr.map((x) => `<li>${esc(L(x))}</li>`).join("")}</${tag}>` : "");
+const tips = (title, arr) =>
+  arr?.length
+    ? `<div class="card g-entry">${head(title)}${arr.map((t) => `<details><summary>${esc(L(t.title))}</summary><p>${esc(L(t.detail))}</p>${srcLinks(t.sources)}</details>`).join("")}</div>`
+    : "";
+const mistakes = (arr) => (arr?.length ? `<div class="card g-entry">${head(T("mistakes"))}${list(arr)}</div>` : "");
+
+async function priceTags(names) {
+  if (!names?.length) return "";
+  const p = await invoke("prices_for", { names }).catch(() => ({}));
+  const known = names.filter((n) => p[n] != null);
+  return known.length ? `<p class="chips">${known.map((n) => `<span class="chip">${esc(n)} · ${fmtEx(p[n])}</span>`).join("")}</p>` : "";
+}
+
+async function renderFarming(g) {
+  const cards = await Promise.all(
+    (g.strategies ?? []).map(async (s) => `
+      <div class="card g-entry">
+        <h2>${esc(L(s.name))} ${pill(s.level === "starter" ? "budget low" : s.level === "advanced" ? "warn" : "", T("level")[s.level] ?? s.level)} ${conf(s.confidence)}</h2>
+        <p>${esc(L(s.why))}</p>
+        <p class="muted small">${T("investment")}: ${esc(L(s.investment))}${s.income ? ` · ${T("income")}: ${esc(L(s.income))}` : ""}</p>
+        ${await priceTags(s.price_keys)}
+        <details><summary>${T("howTo")}</summary>
+          ${s.requires?.length ? `<h3>${T("requires")}</h3>${list(s.requires)}` : ""}
+          <h3>${T("steps")}</h3>${list(s.steps, "ol")}
+          ${s.pitfalls?.length ? `<h3>${T("pitfalls")}</h3>${list(s.pitfalls)}` : ""}
+        </details>
+        ${srcLinks(s.sources)}
+      </div>`),
+  );
+  return cards.join("") + tips(T("habits"), g.habits);
+}
+
+function renderEndgame(g) {
+  const items = g.checklist ?? [];
+  const n = items.filter((c) => done.has(c.id)).length;
+  const stages = [...new Set(items.map((c) => c.stage))];
+  const check = stages
+    .map(
+      (st) => `<h3>${esc(T("stage")[st] ?? st)}</h3>` +
+        items
+          .filter((c) => c.stage === st)
+          .map(
+            (c) => `<details class="g-entry check-item"><summary><label class="check"><input type="checkbox" data-check="${esc(c.id)}" ${done.has(c.id) ? "checked" : ""}/> <span>${esc(L(c.title))}</span></label> ${conf(c.confidence)}</summary>
+              <p>${esc(L(c.detail))}</p>${c.ready_when ? `<p class="muted small">${T("readyWhen")}: ${esc(L(c.ready_when))}</p>` : ""}${srcLinks(c.sources)}</details>`,
+          )
+          .join(""),
+    )
+    .join("");
+  const mods = g.map_mods_to_avoid?.length
+    ? `<div class="card g-entry">${head(T("modsAvoid"), T("modsAvoidTip"))}<ul class="plain">${g.map_mods_to_avoid
+        .map((m) => `<li>${pill(m.danger === "deadly" ? "bad" : m.danger === "hard" ? "warn" : "", T("danger")[m.danger] ?? m.danger)} <strong>${esc(m.mod)}</strong> <span class="muted">${esc(L(m.why))}</span></li>`)
+        .join("")}</ul></div>`
+    : "";
+  const ready = g.readiness?.length
+    ? `<div class="card g-entry">${head(T("readiness"))}${g.readiness.map((r) => `<h3>${esc(T("stage")[r.stage] ?? r.stage)}</h3>${list(r.targets)}${srcLinks(r.sources)}`).join("")}</div>`
+    : "";
+  const bosses = g.bosses?.length
+    ? `<div class="card g-entry">${head(T("bosses"))}${g.bosses
+        .map((b) => `<details><summary>${esc(b.name)}</summary><p>${esc(L(b.how_to_reach))}</p>${b.fragments?.length ? `<p class="chips">${b.fragments.map((f) => `<span class="chip">${esc(f)}</span>`).join("")}</p>` : ""}${list(b.tips)}${srcLinks(b.sources)}</details>`)
+        .join("")}</div>`
+    : "";
+  return `<div class="card">${head(T("checklist"), T("checklistTip"))}<div class="progress"><div style="width:${items.length ? Math.round((n / items.length) * 100) : 0}%"></div></div><p class="muted small">${n} / ${items.length}</p>${check}</div>` +
+    ready + tips(T("atlasTips"), g.atlas_tips) + mods + bosses + mistakes(g.mistakes);
+}
+
+function renderLeveling(g) {
+  const builds = g.builds?.length
+    ? `<div class="card g-entry">${head(T("builds"), T("buildsTip"))}${g.builds
+        .map((b) => `<details class="g-entry"><summary><strong>${esc(b.name)}</strong> <span class="muted">${esc(b.ascendancy || b.class)} · ${esc(b.main_skill)}</span> ${pill(`budget ${b.budget}`, T("budget")[b.budget] ?? b.budget)} ${conf(b.confidence)}</summary>
+          <p>${esc(L(b.why))}</p><p class="muted small">${esc(L(b.playstyle))}</p>${b.guide?.url ? `<p><a href="#" data-url="${esc(b.guide.url)}">${esc(b.guide.title || T("openGuide"))} ↗</a></p>` : ""}${srcLinks(b.sources)}</details>`)
+        .join("")}</div>`
+    : "";
+  const acts = g.acts?.length
+    ? `<div class="card g-entry">${head(T("acts"))}${g.acts
+        .map((a) => `<details class="g-entry"><summary>${esc(a.act)}</summary>${a.must_do?.length ? `<h3>${T("mustDo")}</h3>${list(a.must_do)}` : ""}${a.bosses?.length ? `<h3>${T("bosses")}</h3><ul>${a.bosses.map((b) => `<li><strong>${esc(b.name)}</strong>: ${esc(L(b.tip))}</li>`).join("")}</ul>` : ""}${a.notes?.length ? list(a.notes) : ""}${srcLinks(a.sources)}</details>`)
+        .join("")}</div>`
+    : "";
+  const gear = g.gear_checks?.length
+    ? `<div class="card g-entry">${head(T("gearChecks"))}<ul class="plain">${g.gear_checks.map((c) => `<li><strong>${esc(L(c.when))}</strong>: ${esc(L(c.check))}${c.threshold ? ` <span class="pill">${esc(c.threshold)}</span>` : ""}</li>`).join("")}</ul></div>`
+    : "";
+  return acts + builds + tips(T("levelRules"), g.rules) + gear + mistakes(g.mistakes);
+}
+
+async function renderLoot(g) {
+  const filters = g.filters?.length
+    ? `<div class="card g-entry">${head(T("filters"))}${g.filters
+        .map((f) => `<h3>${esc(f.name)}</h3><p>${esc(L(f.how))}</p>${f.strictness?.length ? `<ul>${f.strictness.map((s) => `<li>${esc(L(s.stage))}: <strong>${esc(s.level)}</strong></li>`).join("")}</ul>` : ""}${f.url ? `<p><a href="#" data-url="${esc(f.url)}">${esc(f.url)} ↗</a></p>` : ""}${srcLinks(f.sources)}`)
+        .join("")}</div>`
+    : "";
+  const pick = g.always_pickup?.length
+    ? `<div class="card g-entry">${head(T("alwaysPickup"))}${await priceTags(g.always_pickup.map((p) => p.name))}<ul class="plain">${g.always_pickup.map((p) => `<li><strong>${esc(p.name)}</strong> <span class="muted">${esc(L(p.why))}</span></li>`).join("")}</ul></div>`
+    : "";
+  const bases = g.bases?.length
+    ? `<div class="card g-entry">${head(T("basesKeep"))}<ul class="plain">${g.bases.map((b) => `<li><strong>${esc(b.base)}</strong>${b.ilvl ? ` <span class="pill">ilvl ${esc(b.ilvl)}</span>` : ""} ${conf(b.confidence)} <span class="muted">${esc(L(b.why))}</span></li>`).join("")}</ul></div>`
+    : "";
+  const rares = g.rare_rules?.length
+    ? `<div class="card g-entry">${head(T("rareRules"), T("rareRulesTip"))}${g.rare_rules.map((r) => `<details class="g-entry"><summary>${esc(r.slot)}</summary><p>${esc(L(r.rule))}</p>${list(r.valuable_mods)}${srcLinks(r.sources)}</details>`).join("")}</div>`
+    : "";
+  const uniques = g.uniques?.length
+    ? `<div class="card g-entry">${head(T("uniques"))}<ul class="plain">${g.uniques.map((u) => `<li><strong>${esc(u.name)}</strong> ${pill(u.category === "usually-vendor" ? "" : u.category === "chase" ? "warn" : "budget low", T("uniqueCat")[u.category] ?? u.category)} <span class="muted">${esc(L(u.note))}</span></li>`).join("")}</ul></div>`
+    : "";
+  return filters + pick + rares + bases + uniques + tips(T("vendorTips"), g.vendor) + mistakes(g.mistakes);
+}
+
+async function loadGuide(topic = guideTopic) {
+  guideTopic = topic;
+  document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.guide === topic));
+  guides[topic] ??= await invoke("get_guide", { topic });
+  const g = guides[topic];
+  const body = $("#guide-body");
+  if (!g) return (body.innerHTML = `<p class="muted">—</p>`);
+  const html = topic === "farming" ? await renderFarming(g) : topic === "endgame" ? renderEndgame(g) : topic === "leveling" ? renderLeveling(g) : await renderLoot(g);
+  body.innerHTML = `<p class="muted small">${T("guideMeta")(g.patch ?? "1.0", g.researched ?? "")}</p>` + html;
+  filterGuide();
+}
+
+function filterGuide() {
+  const q = $("#guide-search").value.trim().toLowerCase();
+  document.querySelectorAll("#guide-body .g-entry").forEach((el) => (el.hidden = q !== "" && !el.textContent.toLowerCase().includes(q)));
+  // a card stays when one of its own entries matches
+  if (q) document.querySelectorAll("#guide-body .card.g-entry").forEach((c) => { if (c.querySelector(".g-entry:not([hidden])")) c.hidden = false; });
+  if (q) document.querySelectorAll("#guide-body details.g-entry:not([hidden])").forEach((d) => (d.open = true));
+}
+
+document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => loadGuide(b.dataset.guide)));
+$("#guide-search").addEventListener("input", filterGuide);
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[data-url]");
+  if (!a) return;
+  e.preventDefault();
+  invoke("open_link", { url: a.dataset.url }).catch(showToast);
+});
+$("#guide-body").addEventListener("change", (e) => {
+  const id = e.target.dataset?.check;
+  if (!id) return;
+  e.target.checked ? done.add(id) : done.delete(id);
+  localStorage.setItem("pc.checklist", JSON.stringify([...done]));
+  loadGuide("endgame");
+});
+
+// ---------------------------------------------------------------- AI assistant
+
+// Markdown subset for answers: headings, lists, bold, code, links. Text is escaped first.
+function mdHtml(md) {
+  const inline = (s) =>
+    esc(s)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/`(.+?)`/g, "<code>$1</code>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="#" data-url="$2">$1</a>');
+  const out = [];
+  let open = null;
+  const close = () => open && (out.push(`</${open}>`), (open = null));
+  for (const line of md.split("\n")) {
+    const ul = line.match(/^\s*[-*]\s+(.*)$/);
+    const ol = line.match(/^\s*\d+[.)]\s+(.*)$/);
+    const h = line.match(/^#{1,4}\s+(.*)$/);
+    if (ul || ol) {
+      const tag = ul ? "ul" : "ol";
+      if (open !== tag) (close(), out.push(`<${tag}>`), (open = tag));
+      out.push(`<li>${inline((ul || ol)[1])}</li>`);
+      continue;
+    }
+    close();
+    if (h) out.push(`<h3>${inline(h[1])}</h3>`);
+    else if (line.trim()) out.push(`<p>${inline(line)}</p>`);
+  }
+  close();
+  return out.join("");
+}
+
+let aiBusy = false;
+
+async function loadAssistant() {
+  const s = await invoke("assistant_key_status");
+  $("#ai-setup").hidden = s.has_key;
+  $("#ai-chat").hidden = !s.has_key;
+  $("#ai-meta").textContent = s.has_key ? T("aiMeta")(s.model, s.hint) : "";
+  $("#ai-chips").innerHTML = T("aiChips").map((c) => `<button class="chip-btn">${esc(c)}</button>`).join("");
+  if (s.has_key && !$("#ai-log").children.length) addBubble("ai", `<p>${esc(T("aiHello"))}</p>`);
+}
+
+function addBubble(who, html) {
+  const d = document.createElement("div");
+  d.className = `bubble ${who}`;
+  d.innerHTML = html;
+  $("#ai-log").appendChild(d);
+  d.scrollIntoView({ block: "end", behavior: "smooth" });
+  return d;
+}
+
+async function askAi(q) {
+  q = q.trim();
+  if (!q || aiBusy) return;
+  aiBusy = true;
+  $("#ai-send").disabled = true;
+  addBubble("me", `<p>${esc(q)}</p>`);
+  $("#ai-q").value = "";
+  const wait = addBubble("ai pending", `<p class="muted">${esc(T("aiThinking"))}</p>`);
+  try {
+    const a = await invoke("assistant_ask", { question: q });
+    const used = [...new Set(a.used)].map((u) => (u.startsWith("web: ") ? `🔎 ${u.slice(5)}` : T("aiTool")[u] ?? u));
+    wait.className = "bubble ai";
+    wait.innerHTML =
+      (a.refused ? `<div class="notice">${esc(T("aiRefused"))}</div>` : "") +
+      mdHtml(a.text) +
+      (a.sources.length ? `<p class="src">${T("sourcesLabel")}: ${a.sources.map((s) => `<a href="#" data-url="${esc(s.url)}">${esc(s.title)}</a>`).join(" · ")}</p>` : "") +
+      (used.length ? `<p class="muted small">${esc(T("aiUsed"))}: ${used.map(esc).join(" · ")}</p>` : "");
+  } catch (e) {
+    wait.className = "bubble ai";
+    wait.innerHTML = `<div class="notice">${esc(String(e))}</div>`;
+  } finally {
+    aiBusy = false;
+    $("#ai-send").disabled = false;
+  }
+}
+
+$("#ai-send").addEventListener("click", () => askAi($("#ai-q").value));
+$("#ai-q").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) (e.preventDefault(), askAi($("#ai-q").value));
+});
+$("#ai-chips").addEventListener("click", (e) => e.target.classList.contains("chip-btn") && askAi(e.target.textContent));
+$("#ai-new").addEventListener("click", async () => {
+  await invoke("assistant_reset");
+  $("#ai-log").innerHTML = "";
+  loadAssistant();
+});
+$("#ai-key-save").addEventListener("click", async () => {
+  try {
+    await invoke("assistant_set_key", { key: $("#ai-key").value });
+    $("#ai-key").value = "";
+    $("#ai-key-msg").textContent = "";
+    loadAssistant();
+  } catch (e) {
+    $("#ai-key-msg").textContent = String(e);
+  }
+});
+$("#ai-key-get").addEventListener("click", () => invoke("open_link", { url: "https://console.anthropic.com/settings/keys" }).catch(showToast));
+$("#ai-key-remove").addEventListener("click", async () => {
+  await invoke("assistant_clear_key");
+  loadAssistant();
 });
 
 // ---------------------------------------------------------------- updates, support, what's new

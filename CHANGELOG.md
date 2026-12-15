@@ -2,6 +2,10 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.4.0 (2026-12-15)
+- **Guide** (new tab): what experienced players know, gathered from sourced PoE2 1.0 guides, in Turkish and English. Four parts: **Making currency** (strategies by budget with steps, pitfalls and live prices of what you farm), **Endgame** (a roadmap from your first map to pinnacle bosses that you tick off, readiness targets, atlas tips, map mods to avoid, bosses), **Leveling and builds** (act by act what not to miss, beginner-friendly builds with guide links, gear checks) and **Loot** (loot filter, what to always pick up, what makes a rare valuable per slot, bases and uniques worth keeping). Every entry names its sources; anything resting on few sources is labelled. Search covers all four.
+- **AI assistant** (new tab, optional, off until you add a key): a PoE coach on Claude (`claude-opus-5-5`) that answers your questions in Turkish or English. It searches a fixed list of PoE sites (wiki, poe.ninja, official site, build sites, Reddit), looks at live prices, the item you last copied and the built-in guides, and shows its sources. It runs on **your own Anthropic API key**, billed to your account; the key is kept in Windows Credential Manager, not in a file. Nothing is sent until you ask a question.
+
 ## 0.3.0 (2026-12-15)
 - **New name:** Exile Rehber is now **PoE Companion**. Settings from 0.2.0 are not carried over (the app's data folder moved with the new name).
 - **Updates in the app:** the app checks GitHub Releases a few seconds after it starts and every hour. When a new version is out, Settings → About shows it with an **Update** button: one click downloads it, checks its signature, installs it and reopens the app. Nothing is downloaded until you click.

@@ -1,0 +1,139 @@
+[
+  {
+    "id": "abyss",
+    "name": "Abyss",
+    "summary": "Abyss kemikleri Rare item'a gizli desecrated mod ekler (Well of Souls'ta açılır). İlk kelime tier'ı, ikinci kelime slotu belirtir. Gaze'ler Abyssal Depths'ten gelen soul core'lardır.",
+    "ninja_types": ["Abyss"],
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Desecrated_modifier",
+    "rules": [
+      { "match": "Gnawed *", "tier": "Düşük (Gnawed)", "rank": 1, "note": "Yalnızca item level 64 ve altı itemlerde kullanılır." },
+      { "match": "Preserved *", "tier": "Orta (Preserved)", "rank": 2, "note": "Item level sınırı yok." },
+      { "match": "Ancient *", "tier": "Yüksek (Ancient)", "rank": 3, "note": "Açılan mod seçenekleri en az mod seviyesi 40." },
+      { "match": "Altered *", "tier": "Otherworldly (Altered)", "rank": 4, "note": "Desecrated havuza Otherworldly modlar eklenir; her açılışta Otherworldly çıkması garanti değil." },
+      { "match": "*'s Gaze", "tier": "Abyssal Eye (soul core)", "rank": 5, "note": "Silah/zırhtaki boş Augment soketine takılır, geri çıkarılamaz. Ancient Augment: item başına 1. Gereken seviye 60." },
+      { "match": "Amanamu's Gaze", "note": "Helmet: Command skill kullanınca bir hasar ailment'ı kaldırır · Body: 1 Spirit başına +2 Armour · Boots: 15 Spirit başına %1 hareket hızı (en çok %40), diğer hareket hızı modları işlemez." },
+      { "match": "Kurgal's Gaze", "note": "Helmet: Life regen artışları Mana regen'e de uygulanır · Gloves: Arcane Surge etkisi %40 · Boots: yakın zamanda dodge roll yapmadıysan %15 Mana Cost Efficiency." },
+      { "match": "Tecrod's Gaze", "note": "Body: saniyede maks. Life'ın %1.5'i regen · Gloves: %25 Life Cost Efficiency · Boots: Low Life'tayken %10 hareket hızı." },
+      { "match": "Ulaman's Gaze", "note": "Helmet: helmet Evasion'ı başına +1 Accuracy · Gloves: Parry'lenen düşmanlara Critical Hit şansı Lucky · Body: Deflect edilen hit hasarının %3'ü ek önlenir." },
+      { "match": "* Jawbone", "note": "Slot: silah veya quiver." },
+      { "match": "* Rib", "note": "Slot: zırh." },
+      { "match": "* Collarbone", "note": "Slot: amulet, ring, belt." },
+      { "match": "* Cranium", "note": "Slot: jewel." }
+    ]
+  },
+  {
+    "id": "delirium",
+    "name": "Delirium",
+    "summary": "Liquid Emotion'lar Rare jewel'dan rastgele bir mod silip garantili crafted mod ekler; 3 tanesi Withered Hollow'daki Decanter of Madness'ta amulet'e notable passive işler. Aynı tipten 3 emotion Forgemaster's Bench'te bir üst tier'a birleşir.",
+    "ninja_types": ["Delirium"],
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Distilled_Emotion",
+    "rules": [
+      { "match": "Ancient *", "tier": "Ancient (Time-Lost)", "rank": 20, "note": "Yalnızca Time-Lost jewel'larda kullanılır. Bir üst tier'a birleştirilemez." },
+      { "match": "Diluted Liquid Ire", "tier": "T1 Ire", "rank": 1 },
+      { "match": "Diluted Liquid Guilt", "tier": "T2 Guilt", "rank": 2 },
+      { "match": "Diluted Liquid Greed", "tier": "T3 Greed", "rank": 3 },
+      { "match": "Liquid Paranoia", "tier": "T4 Paranoia", "rank": 4 },
+      { "match": "Liquid Envy", "tier": "T5 Envy", "rank": 5 },
+      { "match": "Liquid Disgust", "tier": "T6 Disgust", "rank": 6 },
+      { "match": "Liquid Despair", "tier": "T7 Despair", "rank": 7 },
+      { "match": "Concentrated Liquid Fear", "tier": "T8 Fear", "rank": 8 },
+      { "match": "Concentrated Liquid Suffering", "tier": "T9 Suffering", "rank": 9 },
+      { "match": "Concentrated Liquid Isolation", "tier": "T10 Isolation", "rank": 10, "note": "Jewel: +%1 maksimum Fire/Cold/Lightning (Diamond'da Chaos) direnci." },
+      { "match": "Potent Liquid Melancholy", "tier": "T11 Melancholy", "rank": 11 },
+      { "match": "Potent Liquid Ferocity", "tier": "T12 Ferocity", "rank": 12 },
+      { "match": "Potent Liquid Contempt", "tier": "T13 Contempt", "rank": 13, "note": "Jewel'a fractured \"+1 Prefix/Suffix Modifier allowed\" ekler." },
+      { "match": "Potent *", "note": "Delirious haritaların boss'larından düşer." }
+    ]
+  },
+  {
+    "id": "breach",
+    "name": "Breach",
+    "summary": "300 Breach Splinter → Revelatory Wombgift → Genesis Tree'de Breachstone. Catalyst'ler item'a belirli mod türünü güçlendiren quality ekler (diğer quality türlerinin yerini alır).",
+    "ninja_types": ["Breach"],
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Catalyst",
+    "rules": [
+      { "match": "Breach Splinter", "tier": "Splinter", "rank": 1, "note": "300 adet → Revelatory Wombgift." },
+      { "match": "Breachstone", "tier": "Breachstone", "rank": 3, "note": "Atlas'ta Breach Stronghold açar." },
+      { "match": "Refined *", "tier": "Refined catalyst (jewel)", "rank": 2, "note": "Jewel'a uygulanır." },
+      { "match": "* Catalyst", "tier": "Catalyst (ring/amulet)", "rank": 2, "note": "Ring veya amulet'e uygulanır. Aynı tipten 3 tane Forgemaster's Bench'te rastgele bir catalyst'e döner." }
+    ]
+  },
+  {
+    "id": "ritual",
+    "name": "Ritual (Omen)",
+    "summary": "Omen'ler envanterde aktifken bir sonraki uygun currency kullanımını değiştirir ve tetiklenince tükenir.",
+    "ninja_types": ["Ritual"],
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Omen",
+    "rules": [
+      { "match": "Omen of Sinistral Exaltation", "tier": "Exalt", "rank": 1, "note": "Exalted Orb yalnızca prefix ekler." },
+      { "match": "Omen of Dextral Exaltation", "tier": "Exalt", "rank": 1, "note": "Exalted Orb yalnızca suffix ekler." },
+      { "match": "Omen of Greater Exaltation", "tier": "Exalt", "rank": 1, "note": "Exalted Orb iki rastgele mod ekler." },
+      { "match": "Omen of Sinistral Annulment", "tier": "Annul", "rank": 2, "note": "Orb of Annulment yalnızca prefix siler." },
+      { "match": "Omen of Dextral Annulment", "tier": "Annul", "rank": 2, "note": "Orb of Annulment yalnızca suffix siler." },
+      { "match": "Omen of Light", "tier": "Annul", "rank": 2, "note": "Orb of Annulment yalnızca desecrated modları siler." },
+      { "match": "Omen of Sinistral Erasure", "tier": "Chaos", "rank": 3, "note": "Chaos Orb yalnızca prefix siler." },
+      { "match": "Omen of Dextral Erasure", "tier": "Chaos", "rank": 3, "note": "Chaos Orb yalnızca suffix siler." },
+      { "match": "Omen of Whittling", "tier": "Chaos", "rank": 3, "note": "Chaos Orb en düşük seviyeli modu siler." },
+      { "match": "Omen of Abyssal Echoes", "tier": "Desecration", "rank": 4, "note": "Desecrated modları açarken seçenekleri bir kez yeniden atabilirsin." },
+      { "match": "Omen of the Liege", "tier": "Desecration", "rank": 4, "note": "Silah/takı desecration'ı rastgele bir Amanamu modunu garantiler." },
+      { "match": "Omen of the Sovereign", "tier": "Desecration", "rank": 4, "note": "Silah/takı desecration'ı rastgele bir Ulaman modunu garantiler." },
+      { "match": "Omen of the Blackblooded", "tier": "Desecration", "rank": 4, "note": "Silah/takı desecration'ı rastgele bir Kurgal modunu garantiler." },
+      { "match": "Omen of Putrefaction", "tier": "Desecration", "rank": 4, "note": "Desecration tüm modları değiştirir: 6'ya kadar gizli mod ve item corrupt olur." },
+      { "match": "*'s Saga", "tier": "Saga (Expedition)", "rank": 6, "note": "Sonraki Logbook, açılan biome'da ilgili NPC karşılaşmasını garantiler." },
+      { "match": "Omen of *", "tier": "Diğer omen", "rank": 5, "note": "Bu omen için not girilmedi; wiki'ye bakın.", "verified": false }
+    ]
+  },
+  {
+    "id": "essence",
+    "name": "Essence",
+    "summary": "Lesser / normal / Greater essence Magic item'ı Rare'e yükseltir ve garantili mod ekler. Perfect ve özel essence'lar Rare item'dan rastgele bir mod silip garantili mod ekler. Aynı tipten 3 essence bir üst tier'a birleşir.",
+    "ninja_types": ["Essences"],
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Essence",
+    "rules": [
+      { "match": "Lesser Essence *", "tier": "Lesser", "rank": 1, "note": "Magic → Rare + garantili mod. 3 tane → normal Essence." },
+      { "match": "Greater Essence *", "tier": "Greater", "rank": 3, "note": "Magic → Rare + garantili mod. 3 tane → rastgele Greater Essence." },
+      { "match": "Perfect Essence *", "tier": "Perfect", "rank": 4, "note": "Rare'den rastgele mod siler, garantili mod ekler. 3 tane → rastgele Perfect Essence." },
+      { "match": "Essence of Hysteria", "tier": "Özel", "rank": 5, "note": "Rare'den rastgele mod siler, slota göre garantili mod ekler." },
+      { "match": "Essence of Delirium", "tier": "Özel", "rank": 5, "verified": false },
+      { "match": "Essence of Horror", "tier": "Özel", "rank": 5, "verified": false },
+      { "match": "Essence of Insanity", "tier": "Özel", "rank": 5, "verified": false },
+      { "match": "Essence of the Abyss", "tier": "Özel", "rank": 5, "verified": false },
+      { "match": "Essence of the Breach", "tier": "Özel", "rank": 5, "verified": false },
+      { "match": "Essence of *", "tier": "Normal", "rank": 2, "note": "Magic → Rare + garantili mod. 3 tane → Greater Essence." }
+    ]
+  },
+  {
+    "id": "expedition",
+    "name": "Expedition",
+    "summary": "Expedition logbook ve flux'lar.",
+    "ninja_types": ["Expedition"],
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Expedition",
+    "rules": [
+      { "match": "Expedition Logbook", "tier": "Logbook", "rank": 3, "note": "Kingsmarch'tan itibaren okyanus kenarında kullanılır; en az bir Grand Expedition açılır." },
+      { "match": "Perfect Flux", "tier": "Perfect", "rank": 3, "note": "Item'daki skill'leri 20. seviyeye çıkarır (soket sayısını değiştirmez)." },
+      { "match": "Thaumaturgic Flux*", "tier": "Thaumaturgic", "rank": 1, "note": "Kalguuran skill gem'i belirtilen seviyeye çıkarır." },
+      { "match": "Blazing Flux", "tier": "Elemental flux", "rank": 2, "note": "Cold/Lightning direnç modlarını eşdeğer Fire direncine dönüştürür (değer yeniden atılır)." },
+      { "match": "* Flux", "tier": "Elemental flux", "rank": 2, "note": "Direnç modunu ilgili elemente dönüştürür (Blazing'e benzer varsayıldı).", "verified": false }
+    ]
+  },
+  { "id": "fragments", "name": "Fragment / Key", "summary": "Boss erişim fragmentleri ve anahtarlar.", "ninja_types": ["Fragments"], "verified": true, "source": "", "rules": [
+      { "match": "Simulacrum Splinter", "tier": "Splinter", "rank": 1, "note": "300 adet → Simulacrum." },
+      { "match": "Simulacrum", "tier": "Simulacrum", "rank": 2, "note": "7 dalgalı Delirium karşılaşması." }
+  ] },
+  { "id": "runes", "name": "Rune", "summary": "Soket rune'ları. Aynı tipten 3 rune Forgemaster's Bench'te bir üst tier'a birleşir (Lesser → normal → Greater).", "ninja_types": ["Runes"], "verified": true, "source": "https://www.poe2wiki.net/wiki/Rune", "rules": [
+      { "match": "Lesser *", "tier": "Lesser", "rank": 1 },
+      { "match": "Greater *", "tier": "Greater", "rank": 3 },
+      { "match": "Perfect *", "tier": "Perfect", "rank": 4 }
+  ] },
+  { "id": "soulcores", "name": "Soul Core", "summary": "Augment soketine takılan soul core'lar. Aynı tipten 3 normal soul core → rastgele soul core.", "ninja_types": ["SoulCores"], "verified": true, "source": "https://www.poe2wiki.net/wiki/Soul_Core", "rules": [] },
+  { "id": "idols", "name": "Idol", "summary": "Idol'ler.", "ninja_types": ["Idols"], "verified": true, "source": "", "rules": [] },
+  { "id": "verisium", "name": "Verisium", "summary": "Verisium ve alloy'lar.", "ninja_types": ["Verisium"], "verified": true, "source": "", "rules": [] },
+  { "id": "currency", "name": "Currency", "summary": "Temel currency.", "ninja_types": ["Currency"], "verified": true, "source": "", "rules": [] },
+  { "id": "gems", "name": "Gem", "summary": "Uncut ve lineage support gem'ler.", "ninja_types": ["UncutGems", "LineageSupportGems"], "verified": true, "source": "", "rules": [] }
+]

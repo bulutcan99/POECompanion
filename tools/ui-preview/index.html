@@ -1,0 +1,125 @@
+<!-- Otomatik uretildi: ui/index.html + sahte backend. Bkz. tools/ui-preview/README.md -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Exile Rehber</title>
+  <link rel="stylesheet" href="../../ui/style.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">Exile Rehber</div>
+    <div id="status" class="status" role="status" data-i18n="loadingPrices">Fiyatlar yükleniyor…</div>
+    <button id="refresh" class="icon" data-i18n-title="refresh" title="Fiyatları yenile" aria-label="Fiyatları yenile">⟳</button>
+    <button id="hide" class="icon" data-i18n-title="hide" title="Gizle (Esc)" aria-label="Gizle">✕</button>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab active" data-tab="item" role="tab" data-i18n="tabItem">Item</button>
+    <button class="tab" data-tab="craft" role="tab" data-i18n="tabCraft" data-i18n-title="craftIntro">Craft</button>
+    <button class="tab" data-tab="mechanics" role="tab" data-i18n="tabMechanics">Mekanikler</button>
+    <button class="tab" data-tab="opps" role="tab" data-i18n="tabOpps" data-i18n-title="oppsIntro">Fırsatlar</button>
+    <button class="tab" data-tab="settings" role="tab" data-i18n="tabSettings">Ayarlar</button>
+  </nav>
+
+  <main>
+    <!-- ITEM -->
+    <section id="tab-item" class="panel active">
+      <div id="item-empty">
+        <div id="onboarding" class="card" hidden>
+          <h2 data-i18n="obTitle">Nasıl kullanılır</h2>
+          <ol class="steps">
+            <li data-i18n-html="ob1">Oyunda item'ın üzerine gel ve <kbd>Ctrl+C</kbd> bas.</li>
+            <li data-i18n-html="ob2">Sonra <kbd id="ob-hotkey">Ctrl+Shift+D</kbd> bas: Exile Rehber açılır.</li>
+            <li data-i18n="ob3">Kararı (sat / craft / vendor) ve sıradaki en iyi adımı maliyetiyle görürsün.</li>
+          </ol>
+          <p class="muted" data-i18n="obTip">İpucu: Ctrl+Alt+C prefix/suffix bilgisini de kopyalar; sonuç daha kesin olur.</p>
+          <button id="ob-done" class="primary" data-i18n="obDone">Anladım</button>
+        </div>
+        <div class="card">
+          <p class="lead"><kbd>Ctrl+C</kbd> → <kbd class="hk-item">Ctrl+Shift+D</kbd></p>
+          <p class="muted" data-i18n="emptyHint">Oyunda bir item kopyala ve kısayola bas. Ya da metni aşağıya yapıştır.</p>
+          <label for="paste" class="label" data-i18n="pasteLabel">Item metni</label>
+          <textarea id="paste" rows="7" data-i18n-ph="pastePh" placeholder="Item metnini buraya yapıştır…"></textarea>
+          <button id="analyze-paste" class="primary" data-i18n="analyze">Analiz et</button>
+        </div>
+      </div>
+      <div id="item-result" hidden></div>
+    </section>
+
+    <!-- CRAFT PLANLAYICI -->
+    <section id="tab-craft" class="panel">
+      <div class="form-grid">
+        <label><span data-i18n="slot">Slot</span><select id="c-class"></select></label>
+        <label><span data-i18n="target">Hedef</span><select id="c-arch"></select></label>
+        <label class="wide"><span data-i18n="base">Base</span><select id="c-base"></select></label>
+        <label><span data-i18n="ilvl">Item level</span><input id="c-ilvl" type="number" min="1" max="100" value="82" /></label>
+      </div>
+      <div id="craft-result"></div>
+    </section>
+
+    <!-- MEKANIKLER -->
+    <section id="tab-mechanics" class="panel">
+      <div class="toolbar">
+        <select id="mech-select" aria-label="Mekanik"></select>
+        <input id="mech-search" type="search" data-i18n-ph="search" placeholder="Ara…" aria-label="Ara" />
+        <select id="mech-sort" aria-label="Sıralama">
+          <option value="price" data-i18n="byPrice">Fiyata göre</option>
+          <option value="tier" data-i18n="byTier">Tier'a göre</option>
+        </select>
+      </div>
+      <div id="mech-info"></div>
+      <table id="mech-table">
+        <thead><tr><th data-i18n="colItem">Item</th><th>Tier</th><th class="num" data-i18n="colValue">Değer</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <!-- FIRSATLAR -->
+    <section id="tab-opps" class="panel">
+      <div id="opps"></div>
+    </section>
+
+    <!-- AYARLAR -->
+    <section id="tab-settings" class="panel">
+      <div class="card">
+        <h2 data-i18n="setGeneral">Genel</h2>
+        <div class="form-grid">
+          <label><span data-i18n="setLang">Dil</span>
+            <select id="s-lang"><option value="tr">Türkçe</option><option value="en">English</option></select>
+          </label>
+          <label><span data-i18n="setLeague">Lig (fiyatlar)</span>
+            <select id="s-league"><option value="" data-i18n="auto">Otomatik</option></select>
+          </label>
+          <label><span data-i18n="setHkItem">Item analiz kısayolu</span>
+            <input id="s-hk-item" class="hotkey" readonly data-i18n-title="hkHint" title="Tıkla ve yeni tuş kombinasyonuna bas" />
+          </label>
+          <label><span data-i18n="setHkMech">Mekanik sekmesi kısayolu</span>
+            <input id="s-hk-mech" class="hotkey" readonly data-i18n-title="hkHint" title="Tıkla ve yeni tuş kombinasyonuna bas" />
+          </label>
+        </div>
+        <label class="check"><input id="s-league-mech" type="checkbox" /> <span data-i18n="setLeagueMech">Lig mekaniklerini öner (Reforging, Bloodvial)</span></label>
+        <label class="check"><input id="s-top" type="checkbox" /> <span data-i18n="setTop">Pencere her zaman üstte</span></label>
+        <div class="row-actions">
+          <button id="s-save" class="primary" data-i18n="save">Kaydet</button>
+          <span id="s-msg" class="muted" role="status"></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="about">Hakkında</h2>
+        <p id="about-version" class="muted"></p>
+        <p data-i18n="disclaimer">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+        <p class="muted" data-i18n="privacy">Gizlilik: Exile Rehber hiçbir kullanım verisi göndermez. Yalnızca fiyatlar için poe.ninja'ya bağlanır. Pano yalnızca kısayola bastığında bir kez okunur. Trade linkleri senin tarayıcında açılır.</p>
+        <p class="muted" data-i18n="sources">Veri: RePoE (mod ve base), poe.ninja (fiyat), poe2wiki ve topluluk rehberleri (craft rotaları). Olasılıklar mod ailesi sayısına dayanır, oyunun gerçek ağırlıkları değildir.</p>
+        <p class="muted mono" id="about-paths"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="fixture.js"></script>
+  <script src="mock.js"></script>
+  <script src="../../ui/i18n.js"></script>
+  <script src="../../ui/app.js"></script>
+</body>
+</html>

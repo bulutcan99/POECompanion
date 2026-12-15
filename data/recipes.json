@@ -1,0 +1,48 @@
+[
+  {
+    "id": "breachstone",
+    "name": "Breach Splinter → Breachstone",
+    "inputs": [{ "item": "Breach Splinter", "qty": 300 }],
+    "outputs": [{ "item": "Breachstone", "qty": 1 }],
+    "how": "300 splinter → Revelatory Wombgift; Wombgift'i Genesis Tree'de doğur → Breachstone.",
+    "note": "Genesis Tree'deki doğurma maliyeti (varsa) hesaba katılmadı.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Revelatory_Wombgift"
+  },
+  {
+    "id": "simulacrum",
+    "name": "Simulacrum Splinter → Simulacrum",
+    "inputs": [{ "item": "Simulacrum Splinter", "qty": 300 }],
+    "outputs": [{ "item": "Simulacrum", "qty": 1 }],
+    "how": "300 splinter'ı birleştir.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Simulacrum_Splinter"
+  },
+  {
+    "id": "artificer-shard",
+    "name": "Artificer's Shard → Artificer's Orb",
+    "inputs": [{ "item": "Artificer's Shard", "qty": 10 }],
+    "outputs": [{ "item": "Artificer's Orb", "qty": 1 }],
+    "how": "10 shard'lık yığın otomatik orb olur.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Artificer%27s_Shard"
+  },
+  {
+    "id": "regal-shard",
+    "name": "Regal Shard → Regal Orb",
+    "inputs": [{ "item": "Regal Shard", "qty": 10 }],
+    "outputs": [{ "item": "Regal Orb", "qty": 1 }],
+    "how": "10 shard'lık yığın otomatik orb olur.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Regal_Shard"
+  },
+  {
+    "id": "chance-shard",
+    "name": "Chance Shard → Orb of Chance",
+    "inputs": [{ "item": "Chance Shard", "qty": 10 }],
+    "outputs": [{ "item": "Orb of Chance", "qty": 1 }],
+    "how": "10 shard'lık yığın otomatik orb olur.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Chance_Shard"
+  }
+]

@@ -1,0 +1,290 @@
+{
+  "_comment": "Topluluk craft rotalari (PoE2 1.0, Aralik 2026). stage: base|magic|rare|fill|desecrate|fix|finish. uses: canli fiyatla toplanan currency'ler; tries: beklenen deneme sayisi (yaklasik). status: community (1.0 rehberi), derived (genel sablondan), unverified (kaynaklar celisiyor).",
+  "routes": [
+    {
+      "id": "campaign-weapon",
+      "classes": ["@martial"],
+      "archetypes": ["martial-phys", "martial-ele"],
+      "budget": "low",
+      "status": "community",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "Kampanya silahı (1–2 Ex)", "en": "Campaign weapon (1–2 Ex)" },
+      "base": { "tr": "Elindeki en yüksek taban hasarlı beyaz/mavi silah.", "en": "The white/blue weapon with the best base damage you have." },
+      "steps": [
+        { "stage": "base", "text": { "tr": "Transmute + Augment.", "en": "Transmute + Augment." }, "uses": [{ "item": "Orb of Transmutation" }, { "item": "Orb of Augmentation" }] },
+        { "stage": "magic", "text": { "tr": "Regal yerine Lesser Essence of Abrasion (veya elemental essence) ile rare yap: garantili düz hasar.", "en": "Use a Lesser Essence of Abrasion (or an elemental essence) instead of Regal: guaranteed flat damage." }, "uses": [{ "item": "Lesser Essence of Abrasion" }] },
+        { "stage": "fill", "text": { "tr": "Exalt ile doldur; bir prefix'i Gnawed Jawbone için boş bırak (ilvl ≤64).", "en": "Exalt to fill; leave one prefix open for a Gnawed Jawbone (ilvl ≤64)." }, "uses": [{ "item": "Exalted Orb", "qty": 2 }, { "item": "Gnawed Jawbone" }] },
+        { "stage": "finish", "text": { "tr": "Artificer's Orb + hasar rune'u, Whetstone ile %20 quality.", "en": "Artificer's Orb + damage rune, Whetstones to 20% quality." }, "uses": [{ "item": "Artificer's Orb" }, { "item": "Iron Rune" }, { "item": "Blacksmith's Whetstone", "qty": 4 }] },
+        { "stage": "finish", "league": true, "text": { "tr": "Conquerors ligi: ilvl ≤35 iken ana hasar prefix'ine Crimson Copper → +1 tier ve fractured.", "en": "Conquerors league: Crimson Copper on the main damage prefix while ilvl ≤35 → +1 tier, fractured." }, "uses": [{ "item": "Crimson Copper" }] }
+      ]
+    },
+    {
+      "id": "crossbow-grenade",
+      "classes": ["Crossbow"],
+      "archetypes": ["martial-phys"],
+      "budget": "mid",
+      "status": "community",
+      "source": "https://mobalytics.gg/poe-2/guides/budget-physical-crossbow-grenade-craft",
+      "name": { "tr": "Fiziksel grenade crossbow (3–4 Div)", "en": "Physical grenade crossbow (3–4 Div)" },
+      "base": { "tr": "Normal Siege Crossbow, ilvl 82+ (Merciless %170–179 fiziksel için).", "en": "Normal Siege Crossbow, ilvl 82+ (for Merciless 170–179% phys)." },
+      "min_ilvl": 82,
+      "steps": [
+        { "stage": "base", "text": { "tr": "Perfect Transmutation + Perfect Augmentation: Merciless/Tyrannical %fiziksel hedefle. ~10 denemede 1 isabet. '+7 projectile' çıkarsa sat.", "en": "Perfect Transmutation + Perfect Augmentation, aiming for Merciless/Tyrannical %phys. About 1 hit in 10 tries. Sell any '+7 projectile' hit." }, "uses": [{ "item": "Perfect Orb of Transmutation" }, { "item": "Perfect Orb of Augmentation" }], "tries": 10 },
+        { "stage": "magic", "text": { "tr": "Greater Essence of Abrasion ile rare yap (T3 düz fiziksel).", "en": "Greater Essence of Abrasion to go rare (T3 flat phys)." }, "uses": [{ "item": "Greater Essence of Abrasion" }] },
+        { "stage": "desecrate", "text": { "tr": "Preserved Jawbone + Omen of the Liege + Omen of Sinistral Necromancy (ikisinin de aktif olduğunu kontrol et). Well of Souls'ta %101–121 grenade hasarını seç.", "en": "Preserved Jawbone + Omen of the Liege + Omen of Sinistral Necromancy (check both are active). Pick 101–121% grenade damage at the Well of Souls." }, "uses": [{ "item": "Preserved Jawbone" }, { "item": "Omen of the Liege" }, { "item": "Omen of Sinistral Necromancy" }] },
+        { "stage": "fix", "text": { "tr": "Garantili yol: Omen of Dextral Crystallisation + Perfect Essence of Battle (+3 attack seviyesi, dolgu suffix'i siler).", "en": "Deterministic path: Omen of Dextral Crystallisation + Perfect Essence of Battle (+3 attack levels, removes the filler suffix)." }, "uses": [{ "item": "Omen of Dextral Crystallisation" }, { "item": "Perfect Essence of Battle" }], "warn": { "tr": "Greater Essence'tan sonra Perfect Essence: tek crafted mod kuralı nedeniyle çalışmayabilir. Hinekora's Lock önizlemesiyle veya oyunda üzerine gelerek kontrol et.", "en": "Perfect Essence after a Greater Essence may be blocked by the one-crafted-mod rule. Check with a Hinekora's Lock preview or by hovering in game." } },
+        { "stage": "fill", "text": { "tr": "Omen of Greater Exaltation + Greater/Perfect Exalt: son iki suffix.", "en": "Omen of Greater Exaltation + Greater/Perfect Exalt: last two suffixes." }, "uses": [{ "item": "Omen of Greater Exaltation" }, { "item": "Greater Exalted Orb" }] },
+        { "stage": "finish", "text": { "tr": "Whetstone %20, Artificer's Orb, Greater Iron Rune.", "en": "Whetstones to 20%, Artificer's Orb, Greater Iron Rune." }, "uses": [{ "item": "Blacksmith's Whetstone", "qty": 4 }, { "item": "Artificer's Orb", "qty": 2 }, { "item": "Greater Iron Rune", "qty": 2 }] }
+      ]
+    },
+    {
+      "id": "martial-template",
+      "classes": ["@martial"],
+      "archetypes": ["martial-phys", "martial-ele"],
+      "budget": "mid",
+      "status": "derived",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "Genel saldırı silahı şablonu", "en": "Generic attack weapon template" },
+      "base": { "tr": "ilvl 82 base (T1 %fiziksel ve okçu modları için).", "en": "ilvl 82 base (for T1 %phys and bow mods)." },
+      "min_ilvl": 82,
+      "steps": [
+        { "stage": "base", "text": { "tr": "Greater Transmute + Greater Augment ile ana hasar prefix'ini ara.", "en": "Greater Transmute + Greater Augment hunting the main damage prefix." }, "uses": [{ "item": "Greater Orb of Transmutation" }, { "item": "Greater Orb of Augmentation" }], "tries": 8 },
+        { "stage": "magic", "text": { "tr": "Greater Essence (Abrasion veya elemental) ya da Regal (crafted slotu boş tutmak için).", "en": "Greater Essence (Abrasion or elemental), or Regal to keep the crafted slot free." }, "uses": [{ "item": "Greater Essence of Abrasion" }] },
+        { "stage": "fill", "text": { "tr": "Bir taraf dolunca Sinistral/Dextral Exaltation + Exalt ile diğer tarafı doldur.", "en": "Once one side is full, use Sinistral/Dextral Exaltation + Exalt for the other side." }, "uses": [{ "item": "Omen of Dextral Exaltation" }, { "item": "Exalted Orb" }] },
+        { "stage": "desecrate", "text": { "tr": "Son boş slot: Preserved Jawbone + Necromancy omen'i; Well of Souls'ta seç.", "en": "Last open slot: Preserved Jawbone + a Necromancy omen; choose at the Well of Souls." }, "uses": [{ "item": "Preserved Jawbone" }, { "item": "Omen of Sinistral Necromancy" }] },
+        { "stage": "finish", "text": { "tr": "Quality, Artificer's Orb, rune.", "en": "Quality, Artificer's Orb, rune." }, "uses": [{ "item": "Blacksmith's Whetstone", "qty": 4 }, { "item": "Artificer's Orb" }] }
+      ]
+    },
+    {
+      "id": "wand-mid",
+      "classes": ["Wand"],
+      "archetypes": ["caster-weapon"],
+      "budget": "mid",
+      "status": "community",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "+Büyü seviyeli wand (~70–110 Ex)", "en": "+Spell level wand (~70–110 Ex)" },
+      "base": { "tr": "ilvl 81+ wand (T1 elemental seviye için).", "en": "ilvl 81+ wand (for top tagged levels)." },
+      "min_ilvl": 81,
+      "steps": [
+        { "stage": "base", "text": { "tr": "Greater Transmute + Greater Augment: iyi bir SUFFIX (cast speed gibi) ara. En fazla 1 prefix bırak.", "en": "Greater Transmute + Greater Augment for a good SUFFIX such as cast speed. Keep at most 1 prefix." }, "uses": [{ "item": "Greater Orb of Transmutation" }, { "item": "Greater Orb of Augmentation" }], "tries": 4 },
+        { "stage": "magic", "text": { "tr": "Regal Orb (essence DEĞİL): crafted slot Perfect Essence için boş kalsın.", "en": "Regal Orb (NOT an essence): keep the crafted slot free for the Perfect Essence." }, "uses": [{ "item": "Regal Orb" }] },
+        { "stage": "fill", "text": { "tr": "Suffix'leri doldur: Omen of Dextral Exaltation + Exalted Orb.", "en": "Fill suffixes: Omen of Dextral Exaltation + Exalted Orb." }, "uses": [{ "item": "Omen of Dextral Exaltation", "qty": 2 }, { "item": "Exalted Orb", "qty": 2 }] },
+        { "stage": "fix", "text": { "tr": "Omen of Sinistral Crystallisation + Perfect Essence of Sorcery: tek prefix'i siler, +büyü seviyesi ekler.", "en": "Omen of Sinistral Crystallisation + Perfect Essence of Sorcery: removes the lone prefix, adds +spell levels." }, "uses": [{ "item": "Omen of Sinistral Crystallisation" }, { "item": "Perfect Essence of Sorcery" }], "warn": { "tr": "1.0 değeri belirsiz (+2 veya +3).", "en": "1.0 value is disputed (+2 or +3)." } },
+        { "stage": "desecrate", "text": { "tr": "İki prefix: Sinistral Exaltation + Exalt, ya da Preserved Jawbone + Sinistral Necromancy (Abyssal Echoes ile).", "en": "Two prefixes: Sinistral Exaltation + Exalt, or Preserved Jawbone + Sinistral Necromancy (reveal with Abyssal Echoes)." }, "uses": [{ "item": "Omen of Sinistral Exaltation" }, { "item": "Exalted Orb" }, { "item": "Preserved Jawbone" }, { "item": "Omen of Sinistral Necromancy" }] },
+        { "stage": "finish", "text": { "tr": "Arcanist's Etcher %20, Artificer's Orb, Greater Iron/Desert/Glacial/Storm Rune.", "en": "Arcanist's Etcher to 20%, Artificer's Orb, Greater Iron/Desert/Glacial/Storm Rune." }, "uses": [{ "item": "Arcanist's Etcher", "qty": 4 }, { "item": "Artificer's Orb" }, { "item": "Greater Iron Rune" }] }
+      ]
+    },
+    {
+      "id": "caster-budget",
+      "classes": ["@caster", "Focus"],
+      "archetypes": ["caster-weapon", "focus"],
+      "budget": "low",
+      "status": "community",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "Ucuz büyü silahı (<5 Ex)", "en": "Budget caster weapon (<5 Ex)" },
+      "base": { "tr": "Herhangi bir magic wand/staff/focus.", "en": "Any magic wand/staff/focus." },
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Greater Essence of Sorcery: garantili büyü hasarı ile rare.", "en": "Greater Essence of Sorcery: rare with guaranteed spell damage." }, "uses": [{ "item": "Greater Essence of Sorcery" }], "warn": { "tr": "Crafted slotu doldurur; sonra Perfect Essence kullanılamaz.", "en": "Uses the crafted slot; a Perfect Essence is blocked afterwards." } },
+        { "stage": "fill", "text": { "tr": "Exalt ile doldur.", "en": "Exalt to fill." }, "uses": [{ "item": "Exalted Orb", "qty": 3 }] }
+      ]
+    },
+    {
+      "id": "sceptre",
+      "classes": ["Sceptre"],
+      "archetypes": ["sceptre-minion"],
+      "budget": "mid",
+      "status": "derived",
+      "source": "https://bugfree.gg/guides/poe2-crafting-tricks-1-0",
+      "name": { "tr": "Minion/aura sceptre", "en": "Minion/aura sceptre" },
+      "base": { "tr": "Yüksek ilvl sceptre. Sceptre'lerde özel desecrated mod yok.", "en": "High ilvl sceptre. Sceptres have no exclusive desecrated mods." },
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Greater Essence of Command (müttefik hasarı) ile rare.", "en": "Greater Essence of Command (allies' damage) to go rare." }, "uses": [{ "item": "Greater Essence of Command" }] },
+        { "stage": "fill", "text": { "tr": "Exalt + taraf omen'leri ile +minion seviyesi ve spirit hedefle.", "en": "Exalt with side omens, aiming for +minion levels and spirit." }, "uses": [{ "item": "Exalted Orb", "qty": 3 }] },
+        { "stage": "finish", "text": { "tr": "Lüks: +4 minion sceptre'yi Divine ile maksimuma çek, sonra Omen of Sanctification + Divine (~%20 ile +5). Item değiştirilemez olur.", "en": "Luxury: Divine a +4 minion sceptre to max, then Omen of Sanctification + Divine (~20% for +5). The item becomes unmodifiable." }, "uses": [{ "item": "Divine Orb", "qty": 2 }, { "item": "Omen of Sanctification" }] }
+      ]
+    },
+    {
+      "id": "body-life",
+      "classes": ["Body Armour"],
+      "archetypes": ["armour-life-res", "armour-es"],
+      "budget": "mid",
+      "status": "derived",
+      "source": "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html",
+      "name": { "tr": "Life + direnç zırhı", "en": "Life + resist body armour" },
+      "base": { "tr": "ilvl 81–82 (T1 chaos direnci, life ve savunma % için). 1.0'da T1 life 225–250.", "en": "ilvl 81–82 (for T1 chaos res, life and defence %). In 1.0 T1 life is 225–250." },
+      "min_ilvl": 81,
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Greater Essence of the Body (+100–119 life) veya Ruin (chaos direnci) ile rare.", "en": "Greater Essence of the Body (+100–119 life) or Ruin (chaos res) to go rare." }, "uses": [{ "item": "Greater Essence of the Body" }] },
+        { "stage": "fill", "text": { "tr": "Açık tarafı Sinistral/Dextral Exaltation + Exalt ile doldur.", "en": "Fill the open side with Sinistral/Dextral Exaltation + Exalt." }, "uses": [{ "item": "Omen of Dextral Exaltation", "qty": 2 }, { "item": "Exalted Orb", "qty": 2 }] },
+        { "stage": "desecrate", "text": { "tr": "Preserved/Ancient Rib + Necromancy. Body armour'da özel desecrated prefix yok; özel mod için suffix'e uygula. Abyssal Echoes ile aç.", "en": "Preserved/Ancient Rib + Necromancy. Body armour has no exclusive desecrated prefixes, so desecrate a suffix for exclusives. Reveal with Abyssal Echoes." }, "uses": [{ "item": "Preserved Rib" }, { "item": "Omen of Dextral Necromancy" }] },
+        { "stage": "finish", "text": { "tr": "Artificer's Orb ×2, Armourer's Scrap %20 (1.0'da üst sınır %50, Vaal Infuser ile).", "en": "Artificer's Orb ×2, Armourer's Scrap to 20% (1.0 cap is 50% via Vaal Infusers)." }, "uses": [{ "item": "Artificer's Orb", "qty": 2 }, { "item": "Armourer's Scrap", "qty": 4 }] }
+      ]
+    },
+    {
+      "id": "boots-budget",
+      "classes": ["Boots"],
+      "archetypes": ["boots-ms"],
+      "budget": "low",
+      "status": "community",
+      "source": "https://rankedboost.com/path-of-exile-2/crafting/how-to-craft-boots/",
+      "name": { "tr": "En ucuz hareket botu (~7 Ex / deneme)", "en": "Cheapest movement boots (~7 Ex per pass)" },
+      "base": { "tr": "ilvl 65+ bot.", "en": "ilvl 65+ boots." },
+      "min_ilvl": 65,
+      "steps": [
+        { "stage": "base", "text": { "tr": "Transmute → Augment: %30 hareket hızı ara (hareket hızı PREFIX).", "en": "Transmute → Augment hunting 30% movement speed (movement speed is a PREFIX)." }, "uses": [{ "item": "Orb of Transmutation" }, { "item": "Orb of Augmentation" }], "tries": 12 },
+        { "stage": "magic", "text": { "tr": "Essence of the Body (life) ile rare.", "en": "Essence of the Body (life) to go rare." }, "uses": [{ "item": "Essence of the Body" }] },
+        { "stage": "fill", "text": { "tr": "Dextral Exaltation + Exalt ile direnç suffix'leri.", "en": "Dextral Exaltation + Exalt for resist suffixes." }, "uses": [{ "item": "Omen of Dextral Exaltation", "qty": 2 }, { "item": "Exalted Orb", "qty": 2 }] }
+      ]
+    },
+    {
+      "id": "boots-mid",
+      "classes": ["Boots"],
+      "archetypes": ["boots-ms"],
+      "budget": "mid",
+      "status": "community",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "%30 hareket + %70+ direnç (~15–35 Ex)", "en": "30% movement + 70%+ resists (~15–35 Ex)" },
+      "base": { "tr": "ilvl 82 magic bot: %30+ hareket hızı ve 1 elemental direnç (1–5 Ex'e satın al).", "en": "Magic ilvl 82 boots with 30%+ movement speed and one elemental resist (buy for 1–5 Ex)." },
+      "min_ilvl": 82,
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Eksik direncin Greater Essence'ı (örn. Grounding %31–35).", "en": "Greater Essence of the missing resist (e.g. Grounding 31–35%)." }, "uses": [{ "item": "Greater Essence of Grounding" }] },
+        { "stage": "fill", "text": { "tr": "Sinistral Exaltation + Exalt: life veya savunma prefix'i.", "en": "Sinistral Exaltation + Exalt for a life or defence prefix." }, "uses": [{ "item": "Omen of Sinistral Exaltation" }, { "item": "Exalted Orb" }] },
+        { "stage": "fill", "text": { "tr": "İki Exalt daha; birinde Dextral Exaltation ile 3. direnç.", "en": "Two more Exalts, one with Dextral Exaltation for a third resist." }, "uses": [{ "item": "Omen of Dextral Exaltation" }, { "item": "Exalted Orb", "qty": 2 }] },
+        { "stage": "finish", "text": { "tr": "Artificer's Orb + direnç rune'u, Armourer's Scrap. Alternatif: son slota Preserved Rib.", "en": "Artificer's Orb + resist rune, Armourer's Scrap. Alternative: a Preserved Rib for the last slot." }, "uses": [{ "item": "Artificer's Orb" }, { "item": "Armourer's Scrap", "qty": 4 }] }
+      ]
+    },
+    {
+      "id": "boots-hysteria",
+      "classes": ["Boots"],
+      "archetypes": ["boots-ms"],
+      "budget": "mid",
+      "status": "unverified",
+      "source": "https://www.poe2wiki.net/wiki/Essence_of_Hysteria",
+      "name": { "tr": "Hysteria ile hareket hızı ekleme", "en": "Add movement speed with Hysteria" },
+      "base": { "tr": "İyi suffix'leri olan ama hareket hızı olmayan rare bot.", "en": "Rare boots with good suffixes but no movement speed." },
+      "steps": [
+        { "stage": "fix", "text": { "tr": "Omen of Sinistral Crystallisation + Essence of Hysteria: bir PREFIX siler, %30 hareket hızı (prefix) ekler. Crafted slotu kullanır.", "en": "Omen of Sinistral Crystallisation + Essence of Hysteria: removes a PREFIX, adds 30% movement speed (prefix). Uses the crafted slot." }, "uses": [{ "item": "Omen of Sinistral Crystallisation" }, { "item": "Essence of Hysteria" }], "warn": { "tr": "Bazı rehberler Dextral diyor; 1.0 verisinde hareket hızı prefix. Omen'i buna göre seç.", "en": "Some guides say Dextral; in 1.0 data movement speed is a prefix. Pick the omen accordingly." } }
+      ]
+    },
+    {
+      "id": "armour-template",
+      "classes": ["Gloves", "Helmet", "@shield"],
+      "archetypes": ["armour-life-res", "armour-es", "gloves-attack", "helmet-minion"],
+      "budget": "mid",
+      "status": "derived",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "Genel zırh şablonu", "en": "Generic armour template" },
+      "base": { "tr": "ilvl 82 magic base, bir iyi mod.", "en": "Magic ilvl 82 base with one good mod." },
+      "min_ilvl": 82,
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Direnç veya life Greater Essence'ı ile rare.", "en": "Greater Essence of a resist or life to go rare." }, "uses": [{ "item": "Greater Essence of the Body" }] },
+        { "stage": "fill", "text": { "tr": "Taraf omen'leri ile Exalt.", "en": "Exalt with side omens." }, "uses": [{ "item": "Omen of Dextral Exaltation" }, { "item": "Exalted Orb", "qty": 2 }] },
+        { "stage": "desecrate", "text": { "tr": "Rib ile desecrate (helmet'te özel prefix yok).", "en": "Desecrate with a Rib (helmets have no exclusive prefixes)." }, "uses": [{ "item": "Preserved Rib" }] },
+        { "stage": "finish", "text": { "tr": "Artificer's Orb, Armourer's Scrap.", "en": "Artificer's Orb, Armourer's Scrap." }, "uses": [{ "item": "Artificer's Orb" }, { "item": "Armourer's Scrap", "qty": 4 }] }
+      ]
+    },
+    {
+      "id": "jewellery-catalyst",
+      "classes": ["Ring", "Amulet"],
+      "archetypes": ["ring-res", "ring-attack", "ring-caster", "amulet-caster", "amulet-attack", "amulet-minion", "jewellery-rarity"],
+      "budget": "mid",
+      "status": "derived",
+      "source": "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html",
+      "name": { "tr": "Catalyst yönlendirmeli takı", "en": "Catalyst-steered jewellery" },
+      "base": { "tr": "Yüksek ilvl ring/amulet.", "en": "High ilvl ring/amulet." },
+      "steps": [
+        { "stage": "magic", "text": { "tr": "İstediğin etiketin essence'ı ile rare (örn. life için Greater Essence of the Body).", "en": "Essence of your target tag to go rare (e.g. Greater Essence of the Body for life)." }, "uses": [{ "item": "Greater Essence of the Body" }] },
+        { "stage": "fill", "text": { "tr": "Aynı etiketin catalyst'i ile quality, sonra Omen of Catalysing Exaltation + Exalt: o etiketin modları daha olası.", "en": "Quality with a matching catalyst, then Omen of Catalysing Exaltation + Exalt: mods of that tag become more likely." }, "uses": [{ "item": "Omen of Catalysing Exaltation" }, { "item": "Exalted Orb" }] },
+        { "stage": "desecrate", "text": { "tr": "Collarbone ile desecrate (mod seviyesi 40+ için Ancient, Otherworldly için Altered).", "en": "Desecrate with a Collarbone (Ancient for mod level 40+, Altered for Otherworldly)." }, "uses": [{ "item": "Preserved Collarbone" }] },
+        { "stage": "finish", "text": { "tr": "Amulet: Decanter of Madness'ta 3 Liquid Emotion ile notable işle.", "en": "Amulet: instill a notable with 3 Liquid Emotions at the Decanter of Madness." }, "uses": [] }
+      ]
+    },
+    {
+      "id": "belt",
+      "classes": ["Belt"],
+      "archetypes": ["belt-flask", "ring-res"],
+      "budget": "low",
+      "status": "derived",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "Life + direnç kemeri", "en": "Life + resist belt" },
+      "base": { "tr": "Yüksek ilvl kemer.", "en": "High ilvl belt." },
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Greater Essence of the Body (+100–119 life) veya direnç essence'ı.", "en": "Greater Essence of the Body (+100–119 life) or a resist essence." }, "uses": [{ "item": "Greater Essence of the Body" }] },
+        { "stage": "fill", "text": { "tr": "Exalt ile direnç ve flask/charm modları.", "en": "Exalt for resists and flask/charm mods." }, "uses": [{ "item": "Exalted Orb", "qty": 3 }] },
+        { "stage": "desecrate", "text": { "tr": "Collarbone ile desecrate.", "en": "Desecrate with a Collarbone." }, "uses": [{ "item": "Preserved Collarbone" }] }
+      ]
+    },
+    {
+      "id": "belt-sevira",
+      "classes": ["Belt"],
+      "archetypes": ["belt-flask", "ring-res"],
+      "budget": "high",
+      "status": "community",
+      "league": true,
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/",
+      "name": { "tr": "+1 Charm slotlu kemer (Conquerors, ~3 Div)", "en": "+1 Charm slot belt (Conquerors, ~3 Div)" },
+      "base": { "tr": "ilvl 82 kemer: life + 2 direnç, bir çöp prefix ve bir çöp suffix.", "en": "ilvl 82 belt: life + 2 resists, one junk prefix and one junk suffix." },
+      "min_ilvl": 65,
+      "steps": [
+        { "stage": "fix", "text": { "tr": "Çöp prefix'e Incurable Hide, çöp suffix'e Bloodvial of Sevira (yalnızca suffix). Varric'in Reforging Bench'inde tek seferde reforge. +1 Charm Slot ~1/9.", "en": "Incurable Hide on the junk prefix, Bloodvial of Sevira on the junk suffix (suffix only). Reforge once at Varric's Reforging Bench. +1 Charm Slot is about 1/9." }, "uses": [{ "item": "Incurable Hide" }, { "item": "Bloodvial of Sevira" }], "warn": { "tr": "Item başına tek reforge. Forgemaster's Bench değil, Varric'in Reforging Bench'i.", "en": "One reforge per item. Use Varric's Reforging Bench, not the Forgemaster's Bench." } }
+      ]
+    },
+    {
+      "id": "jewel",
+      "classes": ["Jewel"],
+      "archetypes": ["jewel-attack", "jewel-caster", "jewel-minion"],
+      "budget": "low",
+      "status": "derived",
+      "source": "https://www.poe2wiki.net/wiki/Liquid_emotion",
+      "name": { "tr": "Jewel (2 prefix + 2 suffix)", "en": "Jewel (2 prefixes + 2 suffixes)" },
+      "base": { "tr": "Ruby/Emerald/Sapphire veya Diamond.", "en": "Ruby/Emerald/Sapphire or Diamond." },
+      "steps": [
+        { "stage": "fill", "text": { "tr": "Regal/Exalt ile 4 moda tamamla.", "en": "Regal/Exalt up to 4 mods." }, "uses": [{ "item": "Regal Orb" }, { "item": "Exalted Orb", "qty": 2 }] },
+        { "stage": "fix", "text": { "tr": "Liquid Emotion: rastgele bir modu silip garantili crafted mod ekler (tek crafted mod kuralı).", "en": "Liquid Emotion: removes a random mod and adds a guaranteed crafted mod (one crafted mod rule)." }, "uses": [] },
+        { "stage": "desecrate", "text": { "tr": "Preserved Cranium ile desecrate (jewel'larda lich omen'leri çalışmaz).", "en": "Desecrate with a Preserved Cranium (lich omens don't work on jewels)." }, "uses": [{ "item": "Preserved Cranium" }] },
+        { "stage": "finish", "text": { "tr": "İsteğe bağlı: Vaal Orb 5. mod ekleyebilir (2+2 sınırını aşar), geri alınamaz.", "en": "Optional: a Vaal Orb can add a 5th mod (ignoring 2+2); irreversible." }, "uses": [{ "item": "Vaal Orb" }] }
+      ]
+    },
+    {
+      "id": "quiver",
+      "classes": ["Quiver"],
+      "archetypes": ["quiver"],
+      "budget": "mid",
+      "status": "derived",
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/crafting/",
+      "name": { "tr": "Quiver", "en": "Quiver" },
+      "base": { "tr": "Yüksek ilvl quiver. 1.0'da quiver'da düz elemental mod yok.", "en": "High ilvl quiver. In 1.0 quivers no longer roll flat elemental damage." },
+      "steps": [
+        { "stage": "magic", "text": { "tr": "Greater Essence of Battle (accuracy) veya Regal.", "en": "Greater Essence of Battle (accuracy) or Regal." }, "uses": [{ "item": "Greater Essence of Battle" }] },
+        { "stage": "fill", "text": { "tr": "Exalt + taraf omen'leri: bow hasarı, attack speed, +projectile seviyesi.", "en": "Exalt + side omens: bow damage, attack speed, +projectile levels." }, "uses": [{ "item": "Exalted Orb", "qty": 3 }] },
+        { "stage": "desecrate", "text": { "tr": "Jawbone ile desecrate.", "en": "Desecrate with a Jawbone." }, "uses": [{ "item": "Preserved Jawbone" }] }
+      ]
+    },
+    {
+      "id": "reforge-finisher",
+      "classes": ["@martial", "@caster", "@armour", "@shield", "@jewellery", "Focus", "Sceptre", "Quiver"],
+      "budget": "high",
+      "status": "community",
+      "league": true,
+      "source": "https://conquestcapped.com/guides/path-of-exile-2/fractured-reforging/",
+      "name": { "tr": "Reforging ile bitirme (Conquerors ligi)", "en": "Finish with Reforging (Conquerors league)" },
+      "base": { "tr": "1–2 çöp modu olan, neredeyse bitmiş, fractured olmayan rare.", "en": "A nearly finished, unfractured rare with 1–2 junk mods." },
+      "steps": [
+        { "stage": "fix", "text": { "tr": "TÜM çöp modları tek seferde işaretle (Forgemark: silah Iron, zırh/kemer Hide, takı Gold; Greater mod seviyesi 35+, Perfect 50+). İstersen bir suffix'e Bloodvial. Varric'in Reforging Bench'inde reforge: her işaret rastgele FRACTURED mod olur.", "en": "Mark ALL junk mods in one pass (Forgemarks: Iron for weapons, Hide for armour/belts, Gold for jewellery; Greater mod level 35+, Perfect 50+). Optionally a Bloodvial on one suffix. Reforge at Varric's Reforging Bench: each mark becomes a random FRACTURED mod." }, "uses": [], "warn": { "tr": "Item başına tek reforge; fractured item tekrar işaretlenemez. Önce Fracturing Orb kullanma.", "en": "One reforge per item; a fractured item cannot be marked again. Don't use a Fracturing Orb first." } }
+      ]
+    },
+    {
+      "id": "fracture-lock",
+      "classes": ["@martial", "@caster", "@armour", "@shield", "@jewellery", "Focus", "Sceptre", "Quiver"],
+      "budget": "high",
+      "status": "community",
+      "source": "https://bugfree.gg/guides/poe2-crafting-tricks-1-0",
+      "name": { "tr": "Fracture kilidi (50+ Div)", "en": "Fracture lock (50+ Div)" },
+      "base": { "tr": "1 T1 mod + 3 başka gerçek (desecrated olmayan) mod içeren rare.", "en": "A rare with one T1 mod plus 3 other real (non-desecrated) mods." },
+      "steps": [
+        { "stage": "fix", "text": { "tr": "Fracturing Orb: 4 moddan T1'i kilitleme şansı %25. 1.0'da en az 4 fracture edilebilir mod gerekir; desecrated sayılmaz.", "en": "Fracturing Orb: 25% to lock the T1 out of 4 mods. In 1.0 it needs at least 4 fracturable mods; desecrated mods don't count." }, "uses": [{ "item": "Fracturing Orb" }], "tries": 4 },
+        { "stage": "fix", "text": { "tr": "Sonra annul ile azalt, karşı tarafı Chaos + Erasure ile düzelt, essence (Crystallisation ile), Perfect Exalt, son slota desecrate.", "en": "Then annul down, Chaos + Erasure the other side, essence (with Crystallisation), Perfect Exalt, desecrate the last slot." }, "uses": [{ "item": "Orb of Annulment" }, { "item": "Perfect Exalted Orb" }] }
+      ]
+    }
+  ]
+}

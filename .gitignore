@@ -1,0 +1,6 @@
+﻿/src-tauri/target/
+/src-tauri/gen/
+/tools/moddb-gen/target/
+/tools/ui-preview/fixture.js
+*.log
+/dist/

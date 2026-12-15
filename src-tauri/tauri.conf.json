@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Exile Rehber",
+  "version": "0.2.0",
+  "identifier": "dev.exilerehber.app",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Exile Rehber",
+        "width": 560,
+        "height": 760,
+        "minWidth": 420,
+        "minHeight": 400,
+        "alwaysOnTop": true,
+        "resizable": true,
+        "center": false,
+        "x": 40,
+        "y": 60
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "publisher": "Exile Rehber contributors",
+    "shortDescription": "Path of Exile 2 craft danışmanı ve fiyat overlay'i",
+    "longDescription": "Item'ı kopyala, kısayola bas: sat/craft kararı, sıradaki craft adımları, olasılık ve canlı maliyet. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.",
+    "license": "MIT",
+    "category": "Utility",
+    "windows": {
+      "nsis": {
+        "languages": ["Turkish", "English"],
+        "displayLanguageSelector": true
+      }
+    }
+  }
+}

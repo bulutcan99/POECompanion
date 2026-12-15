@@ -1,0 +1,471 @@
+//! Mod veritabani: RePoE'den uretilen `data/moddb.json` (bkz. tools/moddb-gen).
+//! Bir base'de hangi mod ailelerinin hangi tier'larda cikabildigini bilir ve
+//! item metnindeki mod satirlarini (Ctrl+C veya Ctrl+Alt+C) gercek tier'larina eslestirir.
+
+use crate::parser::{Affix, ItemMod, ParsedItem};
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
+const DEFAULT_DB: &str = include_str!("../../data/moddb.json");
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct ModDef {
+    pub name: String,
+    /// "prefix" | "suffix" | "corrupted"
+    pub affix: String,
+    pub ilvl: u32,
+    pub text: String,
+    pub family: String,
+    #[serde(default)]
+    pub ranges: Vec<[f64; 2]>,
+}
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct Group {
+    pub class: String,
+    /// side -> aile -> mod id'leri (dusuk ilvl -> yuksek ilvl)
+    pub mods: HashMap<String, BTreeMap<String, Vec<String>>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct Base {
+    pub class: String,
+    pub group: usize,
+    pub drop_level: u32,
+    #[serde(default)]
+    pub tags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Raw {
+    version: String,
+    groups: Vec<Group>,
+    bases: HashMap<String, Base>,
+    mods: HashMap<String, ModDef>,
+}
+
+/// Item metnindeki bir mod satirinin veritabanindaki karsiligi.
+#[derive(Debug, Clone, Serialize)]
+pub struct ModInfo {
+    pub id: String,
+    pub name: String,
+    pub family: String,
+    pub affix: String,
+    /// 1 = en iyi tier (oyundaki gibi).
+    pub tier: u32,
+    pub tiers: u32,
+    /// Bu item level'da cikabilecek en iyi tier.
+    pub best_tier_at_ilvl: Option<u32>,
+    pub tier_ilvl: u32,
+    /// Tier araligi icindeki deger (0-100). Sabit degerli modlarda None.
+    pub roll_pct: Option<f64>,
+    pub template: String,
+}
+
+/// Bos bir slota eklenebilecek mod ailesi.
+#[derive(Debug, Clone, Serialize)]
+pub struct FamilyOption {
+    pub family: String,
+    pub affix: String,
+    /// Bu ilvl'da cikabilecek en iyi tier'in metni.
+    pub best_text: String,
+    pub best_tier: u32,
+    pub tiers: u32,
+    /// En iyi tier'in gerektirdigi item level.
+    pub top_ilvl: u32,
+}
+
+#[allow(dead_code)]
+pub struct ModDb {
+    pub version: String,
+    groups: Vec<Group>,
+    bases: HashMap<String, Base>,
+    base_names: Vec<(String, String)>,
+    mods: HashMap<String, ModDef>,
+    /// metin kalibi -> (mod id, hibrit parca indeksi)
+    shapes: HashMap<String, Vec<(String, usize)>>,
+}
+
+/// Bir satirin "kalibi": sayilar `#` olur, araliklar degerleriyle birlikte doner.
+/// Item satirlarinda `120(100-129)` gibi gelismis aralik ekini atlar.
+pub fn shape(s: &str) -> (String, Vec<[f64; 2]>) {
+    let b: Vec<char> = s.chars().collect();
+    let mut out = String::new();
+    let mut vals = Vec::new();
+    let mut i = 0;
+    let num_at = |i: usize| -> Option<(f64, usize)> {
+        let mut j = i;
+        while j < b.len() && (b[j].is_ascii_digit() || (b[j] == '.' && j > i)) {
+            j += 1;
+        }
+        if j == i {
+            return None;
+        }
+        let t: String = b[i..j].iter().collect();
+        t.parse().ok().map(|v| (v, j))
+    };
+    // "(a-b)" -> Some((a,b,son))
+    let range_at = |i: usize| -> Option<(f64, f64, usize)> {
+        if b.get(i) != Some(&'(') {
+            return None;
+        }
+        let (a, j) = num_at(i + 1)?;
+        if b.get(j) != Some(&'-') && b.get(j) != Some(&'—') {
+            return None;
+        }
+        let (c, k) = num_at(j + 1)?;
+        (b.get(k) == Some(&')')).then_some((a, c, k + 1))
+    };
+    while i < b.len() {
+        if let Some((a, c, k)) = range_at(i) {
+            out.push('#');
+            vals.push([a, c]);
+            i = k;
+        } else if let Some((v, j)) = num_at(i) {
+            out.push('#');
+            vals.push([v, v]);
+            i = j;
+            // Gelismis kopyadaki "(min-max)" eki
+            if let Some((_, _, k)) = range_at(i) {
+                i = k;
+            }
+        } else {
+            out.extend(b[i].to_lowercase());
+            i += 1;
+        }
+    }
+    let collapsed = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    (collapsed, vals)
+}
+
+fn side_of(a: Affix) -> &'static str {
+    match a {
+        Affix::Prefix => "prefix",
+        Affix::Suffix => "suffix",
+    }
+}
+
+impl ModDb {
+    pub fn load_default() -> Result<Self, String> {
+        Self::from_json(DEFAULT_DB)
+    }
+
+    pub fn from_json(s: &str) -> Result<Self, String> {
+        let raw: Raw = serde_json::from_str(s).map_err(|e| format!("moddb.json: {e}"))?;
+        let mut shapes: HashMap<String, Vec<(String, usize)>> = HashMap::new();
+        for (id, m) in &raw.mods {
+            let parts: Vec<&str> = m.text.split(" / ").collect();
+            shapes.entry(shape(&m.text).0).or_default().push((id.clone(), usize::MAX));
+            if parts.len() > 1 {
+                for (pi, p) in parts.iter().enumerate() {
+                    shapes.entry(shape(p).0).or_default().push((id.clone(), pi));
+                }
+            }
+        }
+        let mut base_names: Vec<(String, String)> =
+            raw.bases.keys().map(|k| (k.to_lowercase(), k.clone())).collect();
+        // Uzun isim once: "Runemastered Runic Fork" "Runic Fork"tan once denenmeli.
+        base_names.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then(a.0.cmp(&b.0)));
+        Ok(Self { version: raw.version, groups: raw.groups, bases: raw.bases, base_names, mods: raw.mods, shapes })
+    }
+
+    pub fn base_count(&self) -> usize {
+        self.bases.len()
+    }
+
+    /// Base adini bulur. Magic item adlari ("Hale Conqueror Plate of the Fox") icindeki base'i de yakalar.
+    pub fn find_base(&self, item: &ParsedItem) -> Option<(&str, &Base)> {
+        for cand in [&item.base_type, &item.name] {
+            if let Some((k, b)) = self.bases.get_key_value(cand.as_str()) {
+                return Some((k.as_str(), b));
+            }
+        }
+        for cand in [&item.base_type, &item.name] {
+            let l = cand.to_lowercase();
+            if let Some((_, orig)) = self.base_names.iter().find(|(n, _)| contains_word(&l, n)) {
+                return self.bases.get_key_value(orig.as_str()).map(|(k, b)| (k.as_str(), b));
+            }
+        }
+        None
+    }
+
+    pub fn base_by_name(&self, name: &str) -> Option<&Base> {
+        self.bases.get(name)
+    }
+
+    pub fn group(&self, base: &Base) -> &Group {
+        &self.groups[base.group]
+    }
+
+    #[allow(dead_code)]
+    pub fn mod_def(&self, id: &str) -> Option<&ModDef> {
+        self.mods.get(id)
+    }
+
+    /// Bir ailenin bu base'deki tier listesi (dusuk -> yuksek ilvl).
+    fn family_list<'a>(&'a self, g: &'a Group, side: &str, family: &str) -> Option<&'a Vec<String>> {
+        g.mods.get(side)?.get(family)
+    }
+
+    fn in_group(&self, g: &Group, id: &str) -> Option<(&'static str, String)> {
+        let m = self.mods.get(id)?;
+        for side in ["prefix", "suffix", "corrupted"] {
+            if let Some(list) = self.family_list(g, side, &m.family) {
+                if list.iter().any(|x| x == id) {
+                    return Some((side, m.family.clone()));
+                }
+            }
+        }
+        None
+    }
+
+    /// Item'daki bir modu tanir. Gelismis kopyada affix adi, basit kopyada metin kalibi + deger kullanilir.
+    pub fn identify(&self, base: &Base, ilvl: Option<u32>, m: &ItemMod) -> Option<ModInfo> {
+        let g = self.group(base);
+        let lines: Vec<&str> = m.text.lines().collect();
+        let first = lines.first().copied().unwrap_or("");
+        let (sh, vals) = shape(first);
+
+        let mut cands: Vec<String> = Vec::new();
+        // 1) Gelismis kopya: ad + taraf
+        if let Some(name) = &m.name {
+            for list in g.mods.values().flat_map(|f| f.values()) {
+                for id in list {
+                    let d = &self.mods[id];
+                    let side_ok = m.affix.is_none_or(|a| d.affix == side_of(a));
+                    if d.name.eq_ignore_ascii_case(name) && side_ok {
+                        cands.push(id.clone());
+                    }
+                }
+            }
+        }
+        // 2) Metin kalibi
+        if cands.is_empty() {
+            let full = shape(&m.text.replace('\n', " / ")).0;
+            for key in [&full, &sh] {
+                if let Some(v) = self.shapes.get(key) {
+                    cands.extend(
+                        v.iter()
+                            .filter(|(id, _)| self.in_group(g, id).is_some_and(|(side, _)| side != "corrupted"))
+                            .map(|(id, _)| id.clone()),
+                    );
+                }
+                if !cands.is_empty() {
+                    break;
+                }
+            }
+            if let Some(a) = m.affix {
+                cands.retain(|id| self.mods[id].affix == side_of(a));
+            }
+        }
+        cands.sort();
+        cands.dedup();
+        if cands.is_empty() {
+            return None;
+        }
+
+        // Ayni ailede birden fazla tier aday: degeri araliga en iyi uyan tier'i sec.
+        let fit = |id: &String| -> f64 {
+            let d = &self.mods[id];
+            let parts: Vec<&str> = d.text.split(" / ").collect();
+            let idx = parts.iter().position(|p| shape(p).0 == sh).unwrap_or(0);
+            let ranges: Vec<[f64; 2]> = shape(parts.get(idx).unwrap_or(&"")).1;
+            let mut miss = 0.0;
+            for (v, r) in vals.iter().zip(ranges.iter()) {
+                let x = v[0];
+                if x < r[0] {
+                    miss += r[0] - x;
+                } else if x > r[1] {
+                    miss += x - r[1];
+                }
+            }
+            miss
+        };
+        let best = cands
+            .iter()
+            .min_by(|a, b| fit(a).partial_cmp(&fit(b)).unwrap_or(std::cmp::Ordering::Equal).then(a.cmp(b)))?;
+        let (side, family) = self.in_group(g, best)?;
+        let list = self.family_list(g, side, &family)?;
+        let pos = list.iter().position(|x| x == best)?;
+        let d = &self.mods[best];
+        let tiers = list.len() as u32;
+        let tier = tiers - pos as u32;
+        let best_tier_at_ilvl = ilvl.and_then(|lv| {
+            list.iter().rposition(|id| self.mods[id].ilvl <= lv).map(|p| tiers - p as u32)
+        });
+
+        // Deger yuzdesi
+        let parts: Vec<&str> = d.text.split(" / ").collect();
+        let idx = parts.iter().position(|p| shape(p).0 == sh).unwrap_or(0);
+        let ranges = shape(parts.get(idx).unwrap_or(&"")).1;
+        let mut pct = Vec::new();
+        for (v, r) in vals.iter().zip(ranges.iter()) {
+            if r[1] > r[0] {
+                pct.push(((v[0] - r[0]) / (r[1] - r[0]) * 100.0).clamp(0.0, 100.0));
+            }
+        }
+        let roll_pct = (!pct.is_empty()).then(|| pct.iter().sum::<f64>() / pct.len() as f64);
+
+        Some(ModInfo {
+            id: best.clone(),
+            name: d.name.clone(),
+            family,
+            affix: side.to_string(),
+            tier,
+            tiers,
+            best_tier_at_ilvl,
+            tier_ilvl: d.ilvl,
+            roll_pct,
+            template: d.text.clone(),
+        })
+    }
+
+    /// Verilen tarafta, item'da olmayan ve bu ilvl'da cikabilen aileler.
+    pub fn open_families(&self, base: &Base, ilvl: u32, side: &str, present: &HashSet<String>) -> Vec<FamilyOption> {
+        let g = self.group(base);
+        let Some(fams) = g.mods.get(side) else { return Vec::new() };
+        let mut out = Vec::new();
+        for (fam, list) in fams {
+            if present.contains(fam) {
+                continue;
+            }
+            let Some(p) = list.iter().rposition(|id| self.mods[id].ilvl <= ilvl) else { continue };
+            let d = &self.mods[&list[p]];
+            let tiers = list.len() as u32;
+            out.push(FamilyOption {
+                family: fam.clone(),
+                affix: side.to_string(),
+                best_text: d.text.clone(),
+                best_tier: tiers - p as u32,
+                tiers,
+                top_ilvl: self.mods[list.last().unwrap()].ilvl,
+            });
+        }
+        out.sort_by(|a, b| a.family.cmp(&b.family));
+        out
+    }
+
+    /// Bir base'in tum aileleri (planlayici icin).
+    pub fn families(&self, base: &Base, ilvl: u32) -> Vec<FamilyOption> {
+        let empty = HashSet::new();
+        let mut v = self.open_families(base, ilvl, "prefix", &empty);
+        v.extend(self.open_families(base, ilvl, "suffix", &empty));
+        v
+    }
+
+    /// Base grubunda bulunamayan bir satirin tarafini tum veritabanindan tahmin eder.
+    pub fn guess_affix(&self, text: &str) -> Option<String> {
+        let first = text.lines().next().unwrap_or("");
+        let v = self.shapes.get(&shape(first).0)?;
+        let mut sides: Vec<&str> = v
+            .iter()
+            .filter_map(|(id, _)| self.mods.get(id))
+            .map(|m| m.affix.as_str())
+            .filter(|a| *a == "prefix" || *a == "suffix")
+            .collect();
+        sides.sort();
+        sides.dedup();
+        (sides.len() == 1).then(|| sides[0].to_string())
+    }
+
+    /// Veritabanindaki tum aile adlari.
+    #[cfg(test)]
+    pub fn all_families(&self) -> HashSet<String> {
+        self.mods.values().map(|m| m.family.clone()).collect()
+    }
+
+    /// Sinifa gore base listesi (planlayici secicisi).
+    pub fn bases_by_class(&self) -> BTreeMap<String, Vec<(String, u32)>> {
+        let mut m: BTreeMap<String, Vec<(String, u32)>> = BTreeMap::new();
+        for (n, b) in &self.bases {
+            m.entry(b.class.clone()).or_default().push((n.clone(), b.drop_level));
+        }
+        for v in m.values_mut() {
+            v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
+        }
+        m
+    }
+}
+
+fn contains_word(hay: &str, needle: &str) -> bool {
+    let mut start = 0;
+    while let Some(i) = hay[start..].find(needle) {
+        let a = start + i;
+        let e = a + needle.len();
+        let ok_l = a == 0 || hay.as_bytes()[a - 1] == b' ';
+        let ok_r = e == hay.len() || hay.as_bytes()[e] == b' ';
+        if ok_l && ok_r {
+            return true;
+        }
+        start = a + 1;
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parser::parse;
+
+    fn db() -> ModDb {
+        ModDb::load_default().unwrap()
+    }
+
+    #[test]
+    fn shapes() {
+        assert_eq!(shape("+(10-19) to maximum Life").0, "+# to maximum life");
+        assert_eq!(shape("+120(100-129) to maximum Life").0, "+# to maximum life");
+        assert_eq!(shape("+120(100-129) to maximum Life").1, vec![[120.0, 120.0]]);
+        assert_eq!(shape("Adds (3-5) to (7-9) Fire Damage").1, vec![[3.0, 5.0], [7.0, 9.0]]);
+        assert_eq!(shape("+22% to Cold Resistance").0, "+#% to cold resistance");
+    }
+
+    #[test]
+    fn finds_magic_base() {
+        let d = db();
+        let it = parse("Item Class: Body Armours\nRarity: Magic\nHale Conqueror Plate of the Fox\n--------\nItem Level: 80\n--------\n+15 to maximum Life\n").unwrap();
+        let (n, b) = d.find_base(&it).unwrap();
+        assert_eq!(n, "Conqueror Plate");
+        assert_eq!(b.class, "Body Armour");
+    }
+
+    #[test]
+    fn identifies_life_tier_from_simple_copy() {
+        let d = db();
+        let it = parse("Item Class: Body Armours\nRarity: Rare\nDoom Shell\nConqueror Plate\n--------\nItem Level: 82\n--------\n+240 to maximum Life\n+40% to Fire Resistance\n").unwrap();
+        let (_, b) = d.find_base(&it).unwrap();
+        let life = d.identify(b, it.item_level, &it.mods[0]).unwrap();
+        assert_eq!(life.family, "IncreasedLife");
+        assert_eq!(life.tier, 1, "{life:?}");
+        assert_eq!(life.best_tier_at_ilvl, Some(1));
+        let fire = d.identify(b, it.item_level, &it.mods[1]).unwrap();
+        assert_eq!(fire.affix, "suffix");
+        assert!(fire.tier <= 2, "{fire:?}");
+    }
+
+    #[test]
+    fn identifies_by_name_in_advanced_copy() {
+        let d = db();
+        let it = parse("Item Class: Body Armours\nRarity: Rare\nDoom Shell\nConqueror Plate\n--------\nItem Level: 50\n--------\n{ Prefix Modifier \"Hale\" (Tier: 13) — Life }\n+15(10-19) to maximum Life\n").unwrap();
+        let (_, b) = d.find_base(&it).unwrap();
+        let m = d.identify(b, it.item_level, &it.mods[0]).unwrap();
+        assert_eq!(m.name, "Hale");
+        assert_eq!(m.tier, m.tiers);
+        assert!(m.best_tier_at_ilvl.unwrap() > 1);
+    }
+
+    #[test]
+    fn open_families_respect_ilvl() {
+        let d = db();
+        let b = d.base_by_name("Conqueror Plate").unwrap();
+        let low = d.open_families(b, 10, "prefix", &HashSet::new());
+        let high = d.open_families(b, 82, "prefix", &HashSet::new());
+        let life_low = low.iter().find(|f| f.family == "IncreasedLife").unwrap();
+        let life_high = high.iter().find(|f| f.family == "IncreasedLife").unwrap();
+        assert!(life_low.best_tier > life_high.best_tier);
+        assert_eq!(life_high.best_tier, 1);
+    }
+}

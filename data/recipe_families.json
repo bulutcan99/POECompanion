@@ -1,0 +1,118 @@
+[
+  {
+    "id": "essence-lesser",
+    "kind": "upgrade",
+    "name": "Lesser → normal Essence",
+    "from": "Lesser Essence of {x}",
+    "to": "Essence of {x}",
+    "how": "Forgemaster's Bench: aynı tipten 3 Lesser Essence → 1 Essence.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "essence-normal",
+    "kind": "upgrade",
+    "name": "Essence → Greater Essence",
+    "from": "Essence of {x}",
+    "to": "Greater Essence of {x}",
+    "how": "Forgemaster's Bench: aynı tipten 3 Essence → 1 Greater Essence.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "essence-greater",
+    "kind": "random",
+    "name": "3 Greater Essence → rastgele Greater Essence",
+    "input": "Greater Essence of {x}",
+    "pool": "Greater Essence of *",
+    "how": "Forgemaster's Bench: aynı tipten 3 Greater Essence → 1 rastgele Greater Essence (aynısı da çıkabilir).",
+    "note": "Sonuç ağırlıkları bilinmiyor; beklenen değer eşit olasılık varsayımıyla hesaplandı.",
+    "verified": false,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "essence-perfect",
+    "kind": "random",
+    "name": "3 Perfect Essence → rastgele Perfect Essence",
+    "input": "Perfect Essence of {x}",
+    "pool": "Perfect Essence of *",
+    "how": "Forgemaster's Bench: aynı tipten 3 Perfect Essence → 1 rastgele Perfect Essence (aynısı da çıkabilir).",
+    "note": "Sonuç ağırlıkları bilinmiyor; beklenen değer eşit olasılık varsayımıyla hesaplandı.",
+    "verified": false,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "rune-lesser",
+    "kind": "upgrade",
+    "name": "Lesser Rune → Rune",
+    "from": "Lesser {x} Rune",
+    "to": "{x} Rune",
+    "how": "Forgemaster's Bench: aynı tipten 3 Lesser Rune → 1 Rune.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "rune-normal",
+    "kind": "upgrade",
+    "name": "Rune → Greater Rune",
+    "from": "{x} Rune",
+    "to": "Greater {x} Rune",
+    "how": "Forgemaster's Bench: aynı tipten 3 Rune → 1 Greater Rune.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "liquid-emotion",
+    "kind": "ladder",
+    "name": "Liquid Emotion tier atlama",
+    "steps": [
+      "Diluted Liquid Ire",
+      "Diluted Liquid Guilt",
+      "Diluted Liquid Greed",
+      "Liquid Paranoia",
+      "Liquid Envy",
+      "Liquid Disgust",
+      "Liquid Despair",
+      "Concentrated Liquid Fear",
+      "Concentrated Liquid Suffering",
+      "Concentrated Liquid Isolation"
+    ],
+    "how": "Forgemaster's Bench: aynı tipten 3 Liquid Emotion → 1 tier üstü. Ancient emotion'larla çalışmaz.",
+    "verified": true,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "catalyst",
+    "kind": "random",
+    "name": "3 Catalyst → rastgele Catalyst",
+    "input": "{x} Catalyst",
+    "pool": "* Catalyst",
+    "exclude": ["Refined *"],
+    "how": "Forgemaster's Bench: aynı tipten 3 Catalyst → 1 rastgele Catalyst.",
+    "note": "Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
+    "verified": false,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "catalyst-refined",
+    "kind": "random",
+    "name": "3 Refined Catalyst → rastgele Refined Catalyst",
+    "input": "Refined {x} Catalyst",
+    "pool": "Refined * Catalyst",
+    "how": "Forgemaster's Bench: aynı tipten 3 Catalyst → 1 rastgele Catalyst.",
+    "note": "Refined'ların kendi havuzunda kaldığı ve eşit olasılık varsayıldı.",
+    "verified": false,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  },
+  {
+    "id": "soul-core",
+    "kind": "random",
+    "name": "3 Soul Core → rastgele Soul Core",
+    "input": "Soul Core of {x}",
+    "pool": "Soul Core of *",
+    "how": "Forgemaster's Bench: aynı tipten 3 normal Soul Core → 1 rastgele normal Soul Core.",
+    "note": "Sonuçlar ağırlıklı ama ağırlıklar bilinmiyor; eşit olasılık varsayıldı.",
+    "verified": false,
+    "source": "https://www.poe2wiki.net/wiki/Forgemaster%27s_Bench"
+  }
+]

@@ -1,0 +1,10 @@
+[package]
+name = "moddb-gen"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "RePoE (poe2) verisinden Exile Rehber'in kompakt mod veritabanini uretir."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

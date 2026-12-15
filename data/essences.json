@@ -1,0 +1,144 @@
+{
+  "_comment": "Essence -> slot -> eklenen mod. Kaynak: poe2wiki Essence sayfasi + 1.0 notlari (bkz. README). 'family' ayni ailede mod varsa essence basarisiz olur kontrolu icindir. Normal/Greater degerler wiki'den; 'perfect' Rare item'dan rastgele bir mod siler.",
+  "essences": [
+    {
+      "id": "body", "name": "the Body", "affix": "prefix", "family": "IncreasedLife",
+      "slots": [
+        { "classes": ["Belt", "Body Armour", "Helmet", "@shield"], "normal": "+85–99 maximum Life", "greater": "+100–119 maximum Life" },
+        { "classes": ["Amulet", "Boots", "Gloves", "Ring"], "normal": "+70–84 maximum Life", "greater": "+85–99 maximum Life" }
+      ],
+      "perfect": [{ "classes": ["Body Armour"], "text": "8–10% increased maximum Life", "family": "MaximumLifeIncreasePercent" }]
+    },
+    {
+      "id": "mind", "name": "the Mind", "affix": "prefix", "family": "IncreasedMana",
+      "slots": [
+        { "classes": ["Belt", "Boots", "Gloves", "Helmet"], "normal": "+65–79 maximum Mana", "greater": "+80–89 maximum Mana" },
+        { "classes": ["Ring", "Amulet"], "normal": "+80–89 maximum Mana", "greater": "+90–104 maximum Mana" }
+      ],
+      "perfect": [{ "classes": ["Ring"], "text": "4–6% increased maximum Mana", "family": "MaximumManaIncreasePercent" }]
+    },
+    {
+      "id": "enhancement", "name": "Enhancement", "affix": "prefix", "family": null,
+      "slots": [{ "classes": ["@armour", "@shield", "Focus"], "normal": "56–67% increased Armour/Evasion/Energy Shield", "greater": "68–79% increased Armour/Evasion/Energy Shield" }],
+      "perfect": [{ "classes": ["Amulet"], "text": "20–30% increased global Armour/Evasion/Energy Shield", "family": null }]
+    },
+    {
+      "id": "insulation", "name": "Insulation", "affix": "suffix", "family": "FireResistance",
+      "slots": [{ "classes": ["@armour", "@shield", "Focus", "@jewellery"], "normal": "+21–25% Fire Resistance", "greater": "+31–35% Fire Resistance" }],
+      "perfect": [{ "classes": ["Belt"], "text": "26–30% of Fire damage taken Recouped as Life", "family": null }]
+    },
+    {
+      "id": "thawing", "name": "Thawing", "affix": "suffix", "family": "ColdResistance",
+      "slots": [{ "classes": ["@armour", "@shield", "Focus", "@jewellery"], "normal": "+21–25% Cold Resistance", "greater": "+31–35% Cold Resistance" }],
+      "perfect": [{ "classes": ["Helmet"], "text": "26–30% of Cold damage taken Recouped as Life", "family": null }]
+    },
+    {
+      "id": "grounding", "name": "Grounding", "affix": "suffix", "family": "LightningResistance",
+      "slots": [{ "classes": ["@armour", "@shield", "Focus", "@jewellery"], "normal": "+21–25% Lightning Resistance", "greater": "+31–35% Lightning Resistance" }],
+      "perfect": [{ "classes": ["Gloves"], "text": "26–30% of Lightning damage taken Recouped as Life", "family": null }]
+    },
+    {
+      "id": "ruin", "name": "Ruin", "affix": "suffix", "family": "ChaosResistance",
+      "slots": [{ "classes": ["@armour", "@shield", "Focus", "@jewellery"], "normal": "+8–11% Chaos Resistance", "greater": "+16–19% Chaos Resistance" }],
+      "perfect": [{ "classes": ["Body Armour"], "text": "10–15% of Physical damage from hits taken as Chaos", "family": null }]
+    },
+    {
+      "id": "abrasion", "name": "Abrasion", "affix": "prefix", "family": "LocalPhysicalDamage",
+      "slots": [
+        { "classes": ["@martial1h", "Bow"], "normal": "Adds 10–15 to 18–26 Physical Damage", "greater": "Adds 16–24 to 28–42 Physical Damage" },
+        { "classes": ["@martial2h", "Crossbow"], "normal": "Adds 14–21 to 25–37 Physical Damage", "greater": "Adds 23–35 to 39–59 Physical Damage" }
+      ],
+      "perfect": [
+        { "classes": ["@martial1h", "Bow"], "text": "Gain 15–20% of Damage as extra Physical", "family": null },
+        { "classes": ["@martial2h", "Crossbow"], "text": "Gain 25–33% of Damage as extra Physical", "family": null }
+      ]
+    },
+    {
+      "id": "flames", "name": "Flames", "affix": "prefix", "family": "LocalFireDamage",
+      "slots": [{ "classes": ["@martial"], "normal": "Adds Fire Damage", "greater": "Adds more Fire Damage" }],
+      "perfect": [{ "classes": ["@martial"], "text": "Gain 15–33% of Damage as extra Fire", "family": null }]
+    },
+    {
+      "id": "ice", "name": "Ice", "affix": "prefix", "family": "LocalColdDamage",
+      "slots": [{ "classes": ["@martial"], "normal": "Adds Cold Damage", "greater": "Adds more Cold Damage" }],
+      "perfect": [{ "classes": ["@martial"], "text": "Gain 15–33% of Damage as extra Cold", "family": null }]
+    },
+    {
+      "id": "electricity", "name": "Electricity", "affix": "prefix", "family": "LocalLightningDamage",
+      "slots": [{ "classes": ["@martial"], "normal": "Adds Lightning Damage", "greater": "Adds more Lightning Damage" }],
+      "perfect": [{ "classes": ["@martial"], "text": "Gain 15–33% of Damage as extra Lightning", "family": null }]
+    },
+    {
+      "id": "haste", "name": "Haste", "affix": "suffix", "family": "LocalIncreasedAttackSpeed",
+      "slots": [
+        { "classes": ["@martial1h", "@martial2h"], "normal": "17–19% increased Attack Speed", "greater": "23–25% increased Attack Speed" },
+        { "classes": ["@ranged"], "normal": "11–13% increased Attack Speed", "greater": "14–16% increased Attack Speed" }
+      ],
+      "perfect": [{ "classes": ["@martial"], "text": "20–25% chance to gain Onslaught on killing hits", "family": null }]
+    },
+    {
+      "id": "battle", "name": "Battle", "affix": "prefix", "family": "LocalAccuracyRating",
+      "slots": [
+        { "classes": ["@martial"], "normal": "+124–167 Accuracy Rating", "greater": "+237–346 Accuracy Rating" },
+        { "classes": ["Gloves", "Quiver"], "greater": "+237–346 Accuracy Rating" }
+      ],
+      "perfect": [
+        { "classes": ["@martial1h", "Bow"], "text": "+2 to Level of all Attack Skills", "family": null, "affix": "suffix" },
+        { "classes": ["@martial2h", "Crossbow"], "text": "+3 to Level of all Attack Skills", "family": null, "affix": "suffix" }
+      ]
+    },
+    {
+      "id": "seeking", "name": "Seeking", "affix": "suffix", "family": "LocalCriticalStrikeChance",
+      "slots": [
+        { "classes": ["@martial"], "normal": "+2.11–2.7% Critical Hit Chance", "greater": "higher Critical Hit Chance" },
+        { "classes": ["Wand", "Focus"], "normal": "40–46% increased Critical Hit Chance for Spells", "greater": "higher spell Critical Hit Chance", "family": "SpellCriticalStrikeChance" },
+        { "classes": ["Staff"], "normal": "60–69% increased Critical Hit Chance for Spells", "greater": "higher spell Critical Hit Chance", "family": "SpellCriticalStrikeChance" }
+      ],
+      "perfect": [{ "classes": ["Body Armour"], "text": "Hits against you have 40–50% reduced Critical Damage Bonus", "family": null }]
+    },
+    {
+      "id": "sorcery", "name": "Sorcery", "affix": "prefix", "family": null,
+      "slots": [
+        { "classes": ["Wand", "Focus"], "normal": "55–64% increased Spell Damage", "greater": "75–89% increased Spell Damage" },
+        { "classes": ["Staff"], "normal": "109–128% increased Spell Damage", "greater": "149–188% increased Spell Damage" }
+      ],
+      "perfect": [
+        { "classes": ["Wand"], "text": "+2 or +3 to Level of all Spell Skills (1.0 value disputed)", "family": "GlobalIncreaseSpellSkillGemLevelWeapon", "verified": false },
+        { "classes": ["Staff"], "text": "+4 or +5 to Level of all Spell Skills (1.0 value disputed)", "family": "GlobalIncreaseSpellSkillGemLevelWeapon", "verified": false }
+      ]
+    },
+    {
+      "id": "alacrity", "name": "Alacrity", "affix": "suffix", "family": "IncreasedCastSpeed",
+      "slots": [
+        { "classes": ["Wand", "Focus"], "normal": "17–20% increased Cast Speed", "greater": "25–28% increased Cast Speed" },
+        { "classes": ["Staff"], "normal": "26–31% increased Cast Speed", "greater": "38–43% increased Cast Speed" }
+      ],
+      "perfect": [{ "classes": ["@caster", "Focus"], "text": "18–32% increased Mana Cost Efficiency", "family": null }]
+    },
+    {
+      "id": "infinite", "name": "the Infinite", "affix": "suffix", "family": null,
+      "slots": [{ "classes": ["@jewellery", "@armour"], "normal": "+17–20 to a random Attribute", "greater": "+25–27 to a random Attribute" }],
+      "perfect": [{ "classes": ["Amulet"], "text": "7–10% increased Strength, Dexterity and Intelligence", "family": null }]
+    },
+    {
+      "id": "opulence", "name": "Opulence", "affix": "suffix", "family": "ItemFoundRarityIncrease",
+      "slots": [{ "classes": ["Boots", "Gloves", "Helmet", "Ring", "Amulet"], "normal": "11–14% increased Rarity of Items found", "greater": "15–18% increased Rarity of Items found" }],
+      "perfect": [{ "classes": ["Gloves"], "text": "10–15% increased Quantity of Gold dropped", "family": null }]
+    },
+    {
+      "id": "command", "name": "Command", "affix": "prefix", "family": "AlliesInPresenceAllDamage",
+      "slots": [{ "classes": ["Sceptre"], "normal": "Allies in your Presence deal 55–64% increased Damage", "greater": "Allies in your Presence deal 75–89% increased Damage" }],
+      "perfect": [{ "classes": ["Sceptre"], "text": "Aura Skills have 15–20% increased Magnitudes", "family": null }]
+    }
+  ],
+  "special": [
+    { "name": "Essence of Hysteria", "classes": ["Boots"], "text": "30% increased Movement Speed", "affix": "prefix", "family": "MovementVelocity" },
+    { "name": "Essence of Hysteria", "classes": ["Helmet"], "text": "+1 to Level of all Minion Skills", "affix": "suffix", "family": "GlobalIncreaseMinionSpellSkillGemLevel" },
+    { "name": "Essence of Hysteria", "classes": ["Amulet"], "text": "19–21% of Damage taken Recouped as Life", "affix": "suffix", "family": "DamageTakenGainedAsLife" },
+    { "name": "Essence of Hysteria", "classes": ["@shield"], "text": "20–24% increased Block chance", "affix": "prefix", "family": "LocalIncreasedBlockPercentage" },
+    { "name": "Essence of Hysteria", "classes": ["Quiver"], "text": "43–50% increased Damage with Bow Skills", "affix": "prefix", "family": "DamageWithBowSkills" },
+    { "name": "Essence of Horror", "classes": ["Gloves", "Boots"], "text": "60% increased effect of Socketed Augment Items", "affix": "suffix", "family": null },
+    { "name": "Essence of Delirium", "classes": ["Body Armour"], "text": "Allocates a random Notable Passive", "affix": "prefix", "family": null },
+    { "name": "Essence of Insanity", "classes": ["Belt"], "text": "On Corruption, item gains two Enchantments", "affix": "suffix", "family": null }
+  ]
+}

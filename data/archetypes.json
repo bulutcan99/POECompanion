@@ -1,0 +1,188 @@
+{
+  "_comment": "Craft hedefleri. 'classes' moddb base siniflari ya da @grup. 'want' aile adlari moddb.json'daki ailelerdir (tools/moddb-gen). 'core' olmazsa olmaz aileler, 'want' istenen diger aileler.",
+  "groups": {
+    "martial1h": ["One Hand Sword", "One Hand Axe", "One Hand Mace", "Spear", "Claw", "Dagger", "Flail"],
+    "martial2h": ["Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Talisman"],
+    "ranged": ["Bow", "Crossbow"],
+    "martial": ["@martial1h", "@martial2h", "@ranged", "TrapTool"],
+    "caster": ["Wand", "Staff"],
+    "armour": ["Body Armour", "Helmet", "Gloves", "Boots"],
+    "shield": ["TowerShield", "Targe", "CrestShield", "Buckler"],
+    "jewellery": ["Ring", "Amulet", "Belt"],
+    "flask": ["LifeFlask", "ManaFlask", "UtilityFlask"]
+  },
+  "defence_families": [
+    "LocalArmourAndEnergyShield", "LocalArmourAndEvasion", "LocalArmourAndEvasionAndEnergyShield",
+    "LocalBaseArmourAndEnergyShield", "LocalBaseArmourAndEvasionRating", "LocalBaseEvasionRatingAndEnergyShield",
+    "LocalEnergyShield", "LocalEnergyShieldPercent", "LocalEvasionAndEnergyShield", "LocalEvasionRating",
+    "LocalEvasionRatingIncreasePercent", "LocalIncreasedArmourAndBase", "LocalIncreasedArmourAndEnergyShieldAndBase",
+    "LocalIncreasedArmourAndEvasionAndBase", "LocalIncreasedEnergyShieldAndBase", "LocalIncreasedEvasionAndBase",
+    "LocalIncreasedEvasionAndEnergyShieldAndBase", "LocalPhysicalDamageReductionRating",
+    "LocalPhysicalDamageReductionRatingPercent", "LocalIncreasedArmourAndEnergyShieldAndLife",
+    "LocalIncreasedArmourAndEvasionAndLife", "LocalIncreasedArmourAndLife", "LocalIncreasedEnergyShieldAndLife",
+    "LocalIncreasedEvasionAndEnergyShieldAndLife", "LocalIncreasedEvasionAndLife",
+    "LocalArmourAndEnergyShieldAndStunThreshold", "LocalArmourAndEvasionAndStunThreshold", "LocalArmourAndStunThreshold",
+    "LocalEnergyShieldAndStunThreshold", "LocalEvasionAndEnergyShieldAndStunThreshold", "LocalEvasionAndStunThreshold",
+    "LocalIncreasedArmourAndEnergyShieldAndMana", "LocalIncreasedArmourAndEvasionAndMana", "LocalIncreasedArmourAndMana",
+    "LocalIncreasedEnergyShieldAndMana", "LocalIncreasedEvasionAndEnergyShieldAndMana", "LocalIncreasedEvasionAndMana"
+  ],
+  "resist_families": ["FireResistance", "ColdResistance", "LightningResistance", "ChaosResistance", "AllResistances"],
+  "archetypes": [
+    {
+      "id": "boots-ms",
+      "classes": ["Boots"],
+      "name": { "tr": "Hareket hızı + direnç + life", "en": "Movement speed + resists + life" },
+      "core": ["MovementVelocity"],
+      "want": ["IncreasedLife", "@resist", "@defence", "Dexterity", "Strength", "Intelligence"],
+      "note": { "tr": "%35 hareket hızı ilvl 82 ister; %30 için kaynaklar 65 ve 70 arasında çelişiyor.", "en": "35% movement speed needs ilvl 82; sources disagree whether 30% needs 65 or 70." }
+    },
+    {
+      "id": "armour-life-res",
+      "classes": ["Body Armour", "Helmet", "Gloves", "@shield"],
+      "name": { "tr": "Life + direnç + savunma", "en": "Life + resists + defence" },
+      "core": ["IncreasedLife"],
+      "want": ["@resist", "@defence", "StunThreshold", "Strength", "Dexterity", "Intelligence", "BaseSpirit", "LocalIncreasedBlockPercentage", "MaximumFireResist", "MaximumColdResist", "MaximumLightningResistance", "MaximumChaosResistance", "MaximumElementalResistance"]
+    },
+    {
+      "id": "armour-es",
+      "classes": ["Body Armour", "Helmet", "Gloves", "Boots", "Focus", "CrestShield"],
+      "name": { "tr": "Energy Shield (caster)", "en": "Energy Shield (caster)" },
+      "core": ["LocalEnergyShieldPercent", "LocalEnergyShield"],
+      "want": ["LocalIncreasedEnergyShieldAndBase", "LocalIncreasedEnergyShieldAndLife", "LocalBaseArmourAndEnergyShield", "LocalBaseEvasionRatingAndEnergyShield", "@resist", "Intelligence", "EnergyShieldRegeneration", "IncreasedLife", "BaseSpirit", "MovementVelocity", "GlobalIncreaseMinionSpellSkillGemLevel"]
+    },
+    {
+      "id": "gloves-attack",
+      "classes": ["Gloves"],
+      "name": { "tr": "Saldırı eldiveni", "en": "Attack gloves" },
+      "core": ["IncreasedAttackSpeed"],
+      "want": ["PhysicalDamage", "FireDamage", "ColdDamage", "LightningDamage", "CriticalStrikeChance", "IncreasedAccuracy", "GlobalIncreaseMeleeSkillGemLevel", "IncreasedLife", "@resist", "LifeLeechPermyriad"]
+    },
+    {
+      "id": "helmet-minion",
+      "classes": ["Helmet"],
+      "name": { "tr": "Minion başlığı", "en": "Minion helmet" },
+      "core": ["GlobalIncreaseMinionSpellSkillGemLevel"],
+      "want": ["IncreasedLife", "LocalEnergyShieldPercent", "LocalIncreasedEnergyShieldAndLife", "@resist", "Intelligence", "BaseSpirit"]
+    },
+    {
+      "id": "ring-res",
+      "classes": ["Ring", "Amulet", "Belt"],
+      "name": { "tr": "Direnç + life", "en": "Resists + life" },
+      "core": ["IncreasedLife"],
+      "want": ["@resist", "AllAttributes", "Strength", "Dexterity", "Intelligence", "IncreasedMana", "ItemFoundRarityIncrease", "StunThreshold", "LifeRegeneration"]
+    },
+    {
+      "id": "ring-attack",
+      "classes": ["Ring"],
+      "name": { "tr": "Saldırı yüzüğü", "en": "Attack ring" },
+      "core": ["PhysicalDamage", "FireDamage", "ColdDamage", "LightningDamage"],
+      "want": ["IncreasedAccuracy", "IncreasedLife", "@resist", "LifeLeechPermyriad", "ManaLeechPermyriad", "Dexterity", "Strength"]
+    },
+    {
+      "id": "ring-caster",
+      "classes": ["Ring"],
+      "name": { "tr": "Büyücü yüzüğü", "en": "Caster ring" },
+      "core": ["IncreasedCastSpeed"],
+      "want": ["FireDamagePercentage", "ColdDamagePercentage", "LightningDamagePercentage", "IncreasedChaosDamage", "IncreasedMana", "IncreasedLife", "@resist", "ManaRegeneration", "Intelligence"]
+    },
+    {
+      "id": "jewellery-rarity",
+      "classes": ["Ring", "Amulet", "Helmet", "Boots", "Gloves"],
+      "name": { "tr": "Nadirlik (magic find)", "en": "Rarity (magic find)" },
+      "core": ["ItemFoundRarityIncrease", "ItemFoundRarityIncreasePrefix"],
+      "want": ["@resist", "IncreasedLife", "MovementVelocity"]
+    },
+    {
+      "id": "amulet-caster",
+      "classes": ["Amulet"],
+      "name": { "tr": "Büyücü kolyesi (+skill seviyesi)", "en": "Caster amulet (+skill levels)" },
+      "core": ["GlobalIncreaseSpellSkillGemLevel"],
+      "want": ["SpellDamage", "IncreasedCastSpeed", "EnergyShield", "GlobalEnergyShieldPercent", "MaximumManaIncreasePercent", "IncreasedMana", "BaseSpirit", "@resist", "Intelligence", "CriticalStrikeChance", "CriticalStrikeMultiplier"]
+    },
+    {
+      "id": "amulet-attack",
+      "classes": ["Amulet"],
+      "name": { "tr": "Saldırı kolyesi (+skill seviyesi)", "en": "Attack amulet (+skill levels)" },
+      "core": ["GlobalIncreaseMeleeSkillGemLevel", "GlobalIncreaseProjectileSkillGemLevel"],
+      "want": ["IncreasedLife", "MaximumLifeIncreasePercent", "IncreasedAccuracy", "CriticalStrikeChance", "CriticalStrikeMultiplier", "@resist", "AllAttributes", "Strength", "Dexterity", "BaseSpirit"]
+    },
+    {
+      "id": "amulet-minion",
+      "classes": ["Amulet"],
+      "name": { "tr": "Minion kolyesi", "en": "Minion amulet" },
+      "core": ["GlobalIncreaseMinionSpellSkillGemLevel"],
+      "want": ["BaseSpirit", "IncreasedLife", "EnergyShield", "@resist", "Intelligence", "IncreasedCastSpeed"]
+    },
+    {
+      "id": "belt-flask",
+      "classes": ["Belt"],
+      "name": { "tr": "Life + direnç + flask/charm", "en": "Life + resists + flask/charm" },
+      "core": ["IncreasedLife"],
+      "want": ["@resist", "AllFlaskChargeGeneration", "BeltFlaskLifeRecoveryRate", "BeltIncreasedCharmDuration", "BeltIncreasedCharmChargesGained", "BeltIncreasedFlaskChargesGained", "BeltReducedFlaskChargesUsed", "BeltReducedCharmChargesUsed", "Strength", "StunThreshold"]
+    },
+    {
+      "id": "caster-weapon",
+      "classes": ["@caster"],
+      "name": { "tr": "+Büyü seviyesi (wand/staff)", "en": "+Spell levels (wand/staff)" },
+      "core": ["GlobalIncreaseSpellSkillGemLevelWeapon", "GlobalIncreaseFireSpellSkillGemLevelWeapon", "GlobalIncreaseColdSpellSkillGemLevelWeapon", "GlobalIncreaseLightningSpellSkillGemLevelWeapon", "GlobalIncreaseChaosSpellSkillGemLevelWeapon", "GlobalIncreasePhysicalSpellSkillGemLevelWeapon"],
+      "want": ["WandMoreSpellDamage", "StaffMoreSpellDamage", "WandMoreSpellDamageManaHybrid", "StaffMoreSpellDamageManaHybrid", "DamageGainedAsFire", "DamageGainedAsCold", "DamageGainedAsLightning", "IncreasedCastSpeed", "SpellCriticalStrikeChance", "SpellCriticalStrikeMultiplier", "SpellChanceToFireTwoAdditionalProjectiles", "MaximumElementalInfusion"],
+      "note": { "tr": "1.0'da büyü seviyesi modları PREFIX oldu (wand +3/+4, staff +4/+5). Suffix varsayan eski rehberler geçersiz.", "en": "In 1.0 spell-level mods are PREFIXES (wand +3/+4, staff +4/+5). Older guides that assume suffixes are obsolete." }
+    },
+    {
+      "id": "focus",
+      "classes": ["Focus"],
+      "name": { "tr": "Focus (ES + büyü)", "en": "Focus (ES + spell)" },
+      "core": ["GlobalIncreaseSpellSkillGemLevel", "LocalEnergyShieldPercent"],
+      "want": ["FocusMoreSpellDamage", "LocalEnergyShield", "LocalIncreasedEnergyShieldAndMana", "IncreasedCastSpeed", "SpellCriticalStrikeChance", "SpellCriticalStrikeMultiplier", "@resist", "Intelligence", "EnergyShieldRegeneration"]
+    },
+    {
+      "id": "sceptre-minion",
+      "classes": ["Sceptre"],
+      "name": { "tr": "Minion / aura sceptre", "en": "Minion / aura sceptre" },
+      "core": ["GlobalIncreaseMinionSpellSkillGemLevelWeapon", "AlliesInPresenceAllDamage"],
+      "want": ["LocalIncreasedSpiritPercent", "LocalIncreasedSpiritAndMana", "MinionLife", "AlliesInPresenceIncreasedAttackSpeed", "AlliesInPresenceIncreasedCastSpeed", "AlliesInPresenceCriticalStrikeMultiplier", "AlliesInPresenceCriticalStrikeChance", "AlliesInPresenceAllResistances", "PresenceRadius"]
+    },
+    {
+      "id": "martial-phys",
+      "classes": ["@martial"],
+      "name": { "tr": "Fiziksel silah", "en": "Physical weapon" },
+      "core": ["LocalPhysicalDamagePercent", "LocalPhysicalDamage"],
+      "want": ["LocalIncreasedPhysicalDamagePercentAndAccuracyRating", "LocalIncreasedAttackSpeed", "LocalCriticalStrikeChance", "LocalCriticalStrikeMultiplier", "GlobalIncreaseMeleeSkillGemLevel", "GlobalIncreaseMeleeSkillGemLevelWeapon", "GlobalIncreaseProjectileSkillGemLevelWeapon", "AdditionalArrowChanceCanExceed100%", "AdditionalAmmo", "GrenadeProjectiles", "GrenadeSkillCooldownSpeed", "DamagingAilmentEffect", "GlobalIncreaseTrapSkillGemLevelWeapon"]
+    },
+    {
+      "id": "martial-ele",
+      "classes": ["@martial"],
+      "name": { "tr": "Elemental silah", "en": "Elemental weapon" },
+      "core": ["LocalFireDamage", "LocalColdDamage", "LocalLightningDamage"],
+      "want": ["IncreasedWeaponElementalDamagePercent", "LocalIncreasedAttackSpeed", "LocalCriticalStrikeChance", "LocalCriticalStrikeMultiplier", "GlobalIncreaseMeleeSkillGemLevel", "GlobalIncreaseMeleeSkillGemLevelWeapon", "GlobalIncreaseProjectileSkillGemLevelWeapon", "AdditionalArrowChanceCanExceed100%", "AdditionalAmmo", "DamagingAilmentEffect"]
+    },
+    {
+      "id": "quiver",
+      "classes": ["Quiver"],
+      "name": { "tr": "Quiver", "en": "Quiver" },
+      "core": ["DamageWithBowSkills", "GlobalIncreaseProjectileSkillGemLevel"],
+      "want": ["IncreasedAttackSpeed", "AttackCriticalStrikeChance", "AttackCriticalStrikeMultiplier", "AdditionalArrowChanceCanExceed100%", "PhysicalDamage", "ProjectileSpeed", "IncreasedAccuracy", "ChanceToPierce"]
+    },
+    {
+      "id": "jewel-attack",
+      "classes": ["Jewel"],
+      "name": { "tr": "Saldırı jewel'ı", "en": "Attack jewel" },
+      "core": ["IncreasedAttackSpeed", "AttackDamage"],
+      "want": ["CriticalStrikeMultiplier", "PhysicalDamagePercent", "ElementalDamagePercent", "MeleeDamage", "ProjectileDamage", "IncreasedAccuracyPercent", "IncreasedBowDamageForJewel", "CrossbowDamage", "SpearDamage", "IncreasedMaceDamageForJewel", "IncreasedSwordDamageForJewel"]
+    },
+    {
+      "id": "jewel-caster",
+      "classes": ["Jewel"],
+      "name": { "tr": "Büyü jewel'ı", "en": "Caster jewel" },
+      "core": ["IncreasedCastSpeed", "WeaponSpellDamage"],
+      "want": ["CriticalStrikeMultiplier", "ElementalDamagePercent", "FireDamagePercentage", "ColdDamagePercentage", "LightningDamagePercentage", "IncreasedChaosDamage", "GlobalEnergyShieldPercent", "AreaOfEffect", "ManaRegeneration"]
+    },
+    {
+      "id": "jewel-minion",
+      "classes": ["Jewel"],
+      "name": { "tr": "Minion jewel'ı", "en": "Minion jewel" },
+      "core": ["MinionDamage", "MinionLife"],
+      "want": ["MinionAttackSpeedAndCastSpeed", "MinionCriticalStrikeMultiplier", "MinionCriticalStrikeChanceIncrease", "MinionElementalResistance", "MinionAreaOfEffect", "CompanionDamage", "CompanionLife", "PresenceRadius"]
+    }
+  ]
+}

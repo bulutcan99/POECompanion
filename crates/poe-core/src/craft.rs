@@ -1167,21 +1167,83 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         }
                     }
                 }
-                if open >= 2 && keepers >= 2 {
-                    cx.step(
-                        &mut out,
-                        t(lang, "Exalt + Omen of Greater Exaltation", "Exalt + Omen of Greater Exaltation"),
-                        t(
-                            lang,
-                            "İki mod birden ekler; taraf omeni ile birlikte kullanılabilir.",
-                            "Adds two mods at once; stacks with a side omen.",
-                        ),
-                        &["Exalted Orb", "Omen of Greater Exaltation"],
-                        o.clone(),
-                        "orta",
-                        None,
-                        52 + 5 * keepers,
-                    );
+                // Omen of Greater Exaltation: two mods from one orb (with a Greater/Perfect orb both get its mod level
+                // floor); stacks with a side omen, which sends both to that side
+                if open >= 2 && keepers >= 1 {
+                    let orbs: &[(&str, u32)] = if st.ilvl >= 75 {
+                        &[("Exalted Orb", 0), ("Greater Exalted Orb", 35), ("Perfect Exalted Orb", 50)]
+                    } else {
+                        &[("Exalted Orb", 0), ("Greater Exalted Orb", 35)]
+                    };
+                    let mut lines = Vec::new();
+                    #[allow(clippy::type_complexity)]
+                    let mut options: Vec<(String, Vec<&str>, Odds, String, Option<f64>)> = Vec::new();
+                    for (orb, lvl) in orbs {
+                        #[allow(clippy::type_complexity)]
+                        let mut combos: Vec<(Option<(&str, &str)>, Option<Odds>)> = vec![(None, exalt_odds_n(st, 2, None, *lvl, cx))];
+                        // a side omen only matters while the other side still has room
+                        for (side, other, omen) in
+                            [("prefix", "suffix", "Omen of Sinistral Exaltation"), ("suffix", "prefix", "Omen of Dextral Exaltation")]
+                        {
+                            if st.open(side) >= 2 && st.open(other) > 0 {
+                                combos.push((Some((side, omen)), exalt_odds_n(st, 2, Some(side), *lvl, cx)));
+                            }
+                        }
+                        for (side, o) in combos {
+                            let Some(o) = o.filter(|o| o.p > 0.0) else { continue };
+                            let mut uses = vec![*orb, "Omen of Greater Exaltation"];
+                            uses.extend(side.map(|s| s.1));
+                            let per_hit = cx.price(&uses).map(|c| c / o.p);
+                            let name = uses.join(" + ");
+                            lines.push(match per_hit {
+                                Some(c) => format!("{name}: {:.0}% (~{c:.0} ex/hit)", o.p * 100.0),
+                                None => format!("{name}: {:.0}%", o.p * 100.0),
+                            });
+                            options.push((name, uses, o, side.map_or(String::new(), |s| s.0.to_string()), per_hit));
+                        }
+                    }
+                    // cheapest per success when every option has a price, else the best odds
+                    let cmp_f = |a: f64, b: f64| a.partial_cmp(&b).unwrap_or(std::cmp::Ordering::Equal);
+                    let best = if options.iter().all(|o| o.4.is_some()) {
+                        options.into_iter().min_by(|a, b| cmp_f(a.4.unwrap(), b.4.unwrap()))
+                    } else {
+                        // on a tie the cheaper orb (listed first) wins
+                        options.into_iter().rev().max_by(|a, b| cmp_f(a.2.p, b.2.p))
+                    }
+                    .map(|(name, uses, o, side, _)| (name, uses, o, side));
+                    if let Some((name, uses, o, side)) = best {
+                        let pct = o.p * 100.0;
+                        let side_tr = match side.as_str() {
+                            "prefix" => " İkisi de prefix olur.",
+                            "suffix" => " İkisi de suffix olur.",
+                            _ => "",
+                        };
+                        let side_en = match side.as_str() {
+                            "prefix" => " Both are prefixes.",
+                            "suffix" => " Both are suffixes.",
+                            _ => "",
+                        };
+                        let cmp = if lines.len() > 1 { lines.join(" · ") } else { String::new() };
+                        let (cmp_tr, cmp_en) = if cmp.is_empty() {
+                            (String::new(), String::new())
+                        } else {
+                            (format!(" Seçenekler: {cmp}."), format!(" Options: {cmp}."))
+                        };
+                        cx.step(
+                            &mut out,
+                            name,
+                            t(
+                                lang,
+                                &format!("Tek orb'la iki mod ekler.{side_tr} En az bir hedef mod gelme şansı ~%{pct:.0}.{cmp_tr}"),
+                                &format!("Adds two mods with one orb.{side_en} Chance at least one is a target mod ~{pct:.0}%.{cmp_en}"),
+                            ),
+                            &uses,
+                            Some(o),
+                            "orta",
+                            None,
+                            58 + 5 * keepers,
+                        );
+                    }
                 }
                 if st.ilvl >= 75 && keepers >= 2 {
                     cx.step(
@@ -1655,6 +1717,66 @@ fn reforge_odds(st: &State, removed: &[&ModEval], marks: &[&ModEval], min_lvl: u
     Some(Odds { hit: 0, of: 0, p, weighted, w: None })
 }
 
+/// Chance that at least one of `n` mods added one after another (Omen of Greater Exaltation: two) is a target mod.
+/// Each pick is weighted over the open families of every side with room (or only `side` with a side omen); a missed
+/// pick takes its family and its slot before the next one.
+fn exalt_odds_n(st: &State, n: u32, side: Option<&str>, min_lvl: u32, cx: &Ctx) -> Option<Odds> {
+    #[allow(clippy::too_many_arguments)]
+    fn go(
+        st: &State,
+        cx: &Ctx,
+        n: u32,
+        side: Option<&str>,
+        min_lvl: u32,
+        present: &mut HashSet<String>,
+        used: (u32, u32),
+        weighted: &mut bool,
+    ) -> f64 {
+        if n == 0 {
+            return 0.0;
+        }
+        let mut cands = Vec::new();
+        for (i, s) in ["prefix", "suffix"].into_iter().enumerate() {
+            let taken = if i == 0 { used.0 } else { used.1 };
+            if side.is_some_and(|x| x != s) || taken >= st.max {
+                continue;
+            }
+            for f in cx.db.open_families_min(st.base, st.ilvl, s, present, min_lvl) {
+                cands.push((i, f.family.clone(), f.weight));
+            }
+        }
+        let total: f64 = cands.iter().map(|c| c.2.unwrap_or(1) as f64).sum();
+        if total <= 0.0 {
+            return 0.0;
+        }
+        let mut p = 0.0;
+        for (i, fam, w) in &cands {
+            *weighted &= w.is_some();
+            let w = w.unwrap_or(1) as f64 / total;
+            if st.wanted(fam) {
+                p += w;
+            } else {
+                present.insert(fam.clone());
+                let next = if *i == 0 { (used.0 + 1, used.1) } else { (used.0, used.1 + 1) };
+                p += w * go(st, cx, n - 1, side, min_lvl, present, next, weighted);
+                present.remove(fam);
+            }
+        }
+        p
+    }
+    let room = match side {
+        Some(s) => st.open(s),
+        None => st.open("prefix") + st.open("suffix"),
+    };
+    if room == 0 {
+        return None;
+    }
+    let mut weighted = true;
+    let mut present = st.present.clone();
+    let p = go(st, cx, n.min(room), side, min_lvl, &mut present, (st.pre, st.suf), &mut weighted);
+    Some(Odds { hit: 0, of: 0, p, weighted, w: None })
+}
+
 /// The item after one of its mods is removed (Chaos, Annulment): its slot and its family are free again.
 fn without<'a>(s: &State<'a>, m: &ModEval) -> State<'a> {
     let mut n = clone_state(s);
@@ -2043,6 +2165,35 @@ Item Level: 82
         let r = report(&bow, Some("martial-phys"), &f.cx()).unwrap();
         assert!(r.steps.iter().any(|s| s.title.contains("Forgemaster's Bench")));
         assert!(t0.elapsed().as_millis() < 3000, "{:?}", t0.elapsed());
+    }
+
+    #[test]
+    fn greater_exaltation_adds_two_mods_with_exact_odds() {
+        // the ring from a 1.0 streamer craft: one prefix, full suffixes, then Greater Exalted Orb + Omen of Greater
+        // Exaltation puts two prefixes on it
+        let f = fx();
+        let it = parse(
+            "Item Class: Rings
+Rarity: Rare
+Hypnotic Loop
+Sapphire Ring
+--------
+Item Level: 82
+--------
++21% to Cold Resistance
++124 to maximum Life
++38% to Fire Resistance
++16% to Chaos Resistance
+",
+        )
+        .unwrap();
+        let r = report(&it, None, &f.cx()).unwrap();
+        let ge = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Omen of Greater Exaltation")).expect("greater exaltation step");
+        let one = r.steps.iter().find(|s| s.title == "Exalted Orb").and_then(|s| s.odds.as_ref()).expect("exalt").p;
+        let two = ge.odds.as_ref().unwrap().p;
+        // two picks from the same prefix pool: 1 - (1-p)(1-p') with p' a little higher, so above 1-(1-p)^2 and below 1
+        assert!(two > 1.0 - (1.0 - one).powi(2) - 1e-9 && two < 1.0, "one {one} two {two}");
+        assert!(!ge.uses.iter().any(|u| u.contains("Sinistral")), "suffixes are full, no side omen needed: {:?}", ge.uses);
     }
 
     #[test]

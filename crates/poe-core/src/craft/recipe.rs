@@ -849,71 +849,7 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
         }
     }
 
-    // 5. Perfect Essence and Bloodvial (they take a weak mod's place, so they come once the item is rare)
-    if let Some((name, side, text)) = &perfect_ess {
-        // with the side omen it removes one random mod of that side before adding its own: add a filler there
-        // first (an Exalt, any mod), then the filler goes with chance 1/(mods there). A lost target is rolled again.
-        let side = side.as_str();
-        let omen = side_omen("Crystallisation", side);
-        let on_side = plan.used(side);
-        let mut uses: Vec<String> = Vec::new();
-        if on_side < 3 {
-            uses.push("Exalted Orb".into());
-            if plan.used(other(side)) < 3 {
-                uses.push(side_omen("Exaltation", side));
-            }
-        }
-        uses.push(name.clone());
-        uses.push(omen.clone());
-        let n = (on_side + u32::from(on_side < 3)).max(1);
-        let p = 1.0 / n as f64;
-        // cost of rolling a removed target again: one side-omen slam for any of the targets now on that side
-        let lost: Vec<Want> = targets
-            .iter()
-            .filter(|x| x.kind == "normal" || x.kind == "essence")
-            .filter(|x| x.affix.as_deref() == Some(side) && x.family.as_ref().is_some_and(|f| plan.present.contains(f)))
-            .map(|x| Want {
-                text: x.text.clone(),
-                family: x.family.clone().unwrap_or_default(),
-                side: side.to_string(),
-                level: x.level.unwrap_or(0),
-            })
-            .collect();
-        for w in &lost {
-            plan.present.remove(&w.family);
-        }
-        let reslam = (!lost.is_empty())
-            .then(|| {
-                let pw = |lvl: u32| {
-                    let w = plan.weights(side, lvl, &lost);
-                    if w.total > 0.0 {
-                        w.hit / w.total
-                    } else {
-                        0.0
-                    }
-                };
-                plan.pick(&EXALTS, &[side_omen("Exaltation", side)], pw, plan.fix_cost(side)).and_then(|x| x.2)
-            })
-            .flatten();
-        for w in &lost {
-            plan.present.insert(w.family.clone());
-        }
-        let e = plan.price(&uses).map(|c| c + (1.0 - p) * reslam.unwrap_or(0.0));
-        plan.push(
-            uses.join(" + "),
-            t(
-                lang,
-                &format!("Garanti ekler: \"{text}\". {omen} ile yalnızca {side} silinir: önce o tarafa bir dolgu mod ekle (Exalt), essence {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.", p * 100.0),
-                &format!("Guarantees: \"{text}\". With {omen} only a {side} is removed: add a filler there first (Exalt); the essence removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.", p * 100.0),
-            ),
-            uses,
-            vec![text.clone()],
-            Some(p),
-            e,
-            Some(t(lang, "Hedef mod silinirse onu yeniden slam et.", "If a target is removed, slam it again.")),
-        );
-        plan.add(side, None);
-    }
+    // 5. Bloodvial (it takes a weak mod's place, so it comes once the item is rare)
     if let Some((b, text)) = &blood {
         if let Some(vial) = blood_for(&class, cx.k) {
             let pool = crate::bloodforged::pool(&base.tags, vial, &HashSet::new());
@@ -1193,6 +1129,88 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
         plan.add(side, None);
     }
 
+    // 8. Perfect / special essence last: on a full item it must take a mod of its own side, so no Crystallisation
+    // omen is needed (FGKorbyn21's and Arkk's 1.0 crafts)
+    if let Some((name, side, text)) = &perfect_ess {
+        // with the side omen it removes one random mod of that side before adding its own: add a filler there
+        // first (an Exalt, any mod), then the filler goes with chance 1/(mods there). A lost target is rolled again.
+        let side = side.as_str();
+        let omen = side_omen("Crystallisation", side);
+        let on_side = plan.used(side);
+        let mut uses: Vec<String> = Vec::new();
+        if on_side < 3 {
+            uses.push("Exalted Orb".into());
+            if plan.used(other(side)) < 3 {
+                uses.push(side_omen("Exaltation", side));
+            }
+        }
+        uses.push(name.clone());
+        let n = (on_side + u32::from(on_side < 3)).max(1);
+        // on a full item the essence has to take a mod of its own side to make room (FGKorbyn21's and Arkk's 1.0
+        // crafts): no Crystallisation omen needed
+        let full = n >= 3 && plan.used(other(side)) >= 3;
+        if !full {
+            uses.push(omen.clone());
+        }
+        let p = 1.0 / n as f64;
+        // cost of rolling a removed target again: one side-omen slam for any of the targets now on that side
+        let lost: Vec<Want> = targets
+            .iter()
+            .filter(|x| x.kind == "normal" || x.kind == "essence")
+            .filter(|x| x.affix.as_deref() == Some(side) && x.family.as_ref().is_some_and(|f| plan.present.contains(f)))
+            .map(|x| Want {
+                text: x.text.clone(),
+                family: x.family.clone().unwrap_or_default(),
+                side: side.to_string(),
+                level: x.level.unwrap_or(0),
+            })
+            .collect();
+        for w in &lost {
+            plan.present.remove(&w.family);
+        }
+        let reslam = (!lost.is_empty())
+            .then(|| {
+                let pw = |lvl: u32| {
+                    let w = plan.weights(side, lvl, &lost);
+                    if w.total > 0.0 {
+                        w.hit / w.total
+                    } else {
+                        0.0
+                    }
+                };
+                plan.pick(&EXALTS, &[side_omen("Exaltation", side)], pw, plan.fix_cost(side)).and_then(|x| x.2)
+            })
+            .flatten();
+        for w in &lost {
+            plan.present.insert(w.family.clone());
+        }
+        let e = plan.price(&uses).map(|c| c + (1.0 - p) * reslam.unwrap_or(0.0));
+        plan.push(
+            uses.join(" + "),
+            t(
+                lang,
+                &format!(
+                    "Garanti ekler: \"{text}\". {}{} Essence {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.",
+                    if full { format!("Item dolu: essence yer açmak için bir {side} silmek zorunda, Crystallisation omen'i gerekmez.") } else { format!("{omen} ile yalnızca {side} silinir.") },
+                    if on_side < 3 { " Önce o tarafa bir dolgu mod ekle (Exalt)." } else { "" },
+                    p * 100.0
+                ),
+                &format!(
+                    "Guarantees: \"{text}\". {}{} The essence removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.",
+                    if full { format!("The item is full: the essence must remove a {side} to make room, so no Crystallisation omen is needed.") } else { format!("With {omen} only a {side} is removed.") },
+                    if on_side < 3 { " Add a filler there first (Exalt)." } else { "" },
+                    p * 100.0
+                ),
+            ),
+            uses,
+            vec![text.clone()],
+            Some(p),
+            e,
+            Some(t(lang, "Hedef mod silinirse onu yeniden slam et.", "If a target is removed, slam it again.")),
+        );
+        plan.add(side, None);
+    }
+
     if item.corrupted {
         notes.push(t(
             lang,
@@ -1214,6 +1232,25 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
     ));
 
     let total = (!plan.steps.is_empty()).then_some(plan.total);
+    // one step carrying most of the cost is usually one exact high tier: a tier lower is far cheaper
+    if let Some(top) = plan
+        .steps
+        .iter()
+        .filter(|x| !x.adds.is_empty())
+        .max_by(|a, b| a.expected_ex.unwrap_or(0.0).total_cmp(&b.expected_ex.unwrap_or(0.0)))
+    {
+        if total.is_some_and(|tot| tot > 0.0 && top.expected_ex.unwrap_or(0.0) > 0.5 * tot) {
+            let list = top.adds.join(" / ");
+            notes.push(t(
+                lang,
+                &format!("Maliyetin çoğu \"{}\" adımında ({list}). Bu modun bir alt tier'ını kabul etmek rotayı çok ucuzlatır.", top.title),
+                &format!(
+                    "Most of the cost is the \"{}\" step ({list}). Accepting a lower tier of that mod makes the route far cheaper.",
+                    top.title
+                ),
+            ));
+        }
+    }
     Some(Recipe {
         base: base_name.to_string(),
         class: plan.class.clone(),
@@ -1329,7 +1366,9 @@ mod tests {
         assert_eq!(ms.kind, "special_essence");
         let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
         let h = r.steps.iter().find(|s| s.title.contains("Essence of Hysteria")).expect("{titles:?}");
-        assert!(h.title.contains("Sinistral Crystallisation"), "{}", h.title);
+        // six mods: the item is full when the essence goes on, so it takes a prefix without a Crystallisation omen
+        assert!(!h.title.contains("Crystallisation"), "{}", h.title);
+        assert_eq!(r.steps.last().map(|s| s.title.as_str()), Some(h.title.as_str()));
         // the only crafted mod: no Greater Essence before it
         assert!(!titles.iter().any(|t| t.starts_with("Greater Essence")), "{titles:?}");
         // T1 movement speed (35%) is beyond the essence: slammed instead

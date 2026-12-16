@@ -1331,8 +1331,8 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
     if item.corrupted {
         notes.push(t(
             lang,
-            "Hedef item corrupted: Vaal Orb en son, her şey bittikten sonra.",
-            "The target is corrupted: Vaal Orb goes last, after everything else.",
+            "Hedef item corrupted: Vaal Orb en son, her şey bittikten sonra. Omen of Corruption ile Vaal hiç \"değişiklik yok\" sonucu vermez.",
+            "The target is corrupted: Vaal Orb goes last, after everything else. With Omen of Corruption the Vaal Orb always changes something.",
         ));
     }
     if item.quality.is_some_and(|q| q > 0) {

@@ -371,7 +371,31 @@ fn clean_ocr(line: &str) -> String {
         })
         .collect();
     let s = s.replace(" %", "%").replace("°/o", "%").replace("0/o", "%");
+    let s = drop_garbled_ranges(&s);
     s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Removes a tier range the OCR garbled, right after a value: "+115(10M19) to" -> "+115 to", "44(37•46)%" -> "44%". A
+/// clean range ("(100-119)") stays for the template match.
+fn drop_garbled_ranges(s: &str) -> String {
+    let cs: Vec<char> = s.chars().collect();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < cs.len() {
+        if cs[i] == '(' && i > 0 && cs[i - 1].is_ascii_digit() {
+            if let Some(end) = cs[i..].iter().take(14).position(|c| *c == ')') {
+                let inner = &cs[i + 1..i + end];
+                let clean = inner.iter().all(|c| c.is_ascii_digit() || matches!(c, '-' | '.' | '–' | '—'));
+                if !clean && inner.len() >= 3 && inner.iter().any(char::is_ascii_digit) && !inner.contains(&' ') {
+                    i += end + 1;
+                    continue;
+                }
+            }
+        }
+        out.push(cs[i]);
+        i += 1;
+    }
+    out
 }
 
 /// Letters to change, add or remove to turn `a` into `b`.
@@ -513,7 +537,10 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
             let (sh, vals) = shape(&words[drop..].join(" "));
             let toks: Vec<String> =
                 sh.split(' ').map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '#' && c != '%').to_string()).collect();
-            if toks.len() < 4 || toks.iter().filter(|w| w.chars().all(char::is_alphabetic)).count() < 3 {
+            let alpha = toks.iter().filter(|w| w.chars().all(char::is_alphabetic)).count();
+            // a short line ("28% INCREASED SPtQIT" for Spirit): only whole, from its value on, with a clear winner
+            let short = toks.len() == 3 && drop == 0 && alpha == 2 && toks[0].contains('#');
+            if !short && (toks.len() < 4 || alpha < 3) {
                 continue;
             }
             let mut scored: Vec<(usize, &str)> = Vec::new();
@@ -522,7 +549,7 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
                 // the same trimming as the read words ("+#%" and "•#%" are both "#%")
                 let tt: Vec<&str> =
                     tsh.split(' ').map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '#' && c != '%')).collect();
-                if tt.len() < toks.len() || tv.len() != vals.len() || (drop > 0 && tt.len() == toks.len()) {
+                if tt.len() < toks.len() || tv.len() != vals.len() || (drop > 0 && tt.len() == toks.len()) || (short && tt.len() != 3) {
                     continue;
                 }
                 let tail = &tt[tt.len() - toks.len()..];
@@ -544,15 +571,17 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
                     cost += d;
                 }
                 // 2 letters off, more on a long line (two misread words: "APPUES TO ELEMENTAL DAMACE")
-                if cost <= (toks.len() * 2 / 3).max(2) && (cost > 0 || tt.len() > toks.len()) {
+                let most = if short { 3 } else { (toks.len() * 2 / 3).max(2) };
+                if cost <= most && (cost > 0 || tt.len() > toks.len()) {
                     scored.push((cost, p));
                 }
             }
             scored.sort();
             scored.dedup_by(|a, b| shape(a.1).0 == shape(b.1).0);
+            let margin = if short { 3 } else { 1 };
             match scored.as_slice() {
                 [(_, p)] => return Some(fill(p, &vals)),
-                [(a, p), (b, _), ..] if a < b => return Some(fill(p, &vals)),
+                [(a, p), (b, _), ..] if a + margin <= *b => return Some(fill(p, &vals)),
                 [_, _, ..] => return None,
                 [] => {}
             }
@@ -701,6 +730,10 @@ pub fn item_text_from_ocr_passes(raws: &[String], db: &crate::moddb::ModDb) -> O
         }
     }
     keep.sort_by(|a, b| a.0.total_cmp(&b.0));
+    // a line whose value OCR lost ("TO FIRE RESISTANCE") goes when another line has the same words with its value
+    let words = |l: &str| l.to_lowercase().split(' ').filter(|w| !w.contains(|c: char| c.is_ascii_digit())).collect::<Vec<_>>().join(" ");
+    let valued: Vec<String> = keep.iter().filter(|(_, m)| m.contains(|c: char| c.is_ascii_digit())).map(|(_, m)| words(m)).collect();
+    keep.retain(|(_, m)| m.contains(|c: char| c.is_ascii_digit()) || !valued.iter().any(|v| v.ends_with(&m.to_lowercase())));
     // a rare has at most 6 explicit mods: lines no mod template matches go first, then the top ones (the implicit block)
     let known = |line: &str| {
         let m = ItemMod { text: line.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
@@ -2681,6 +2714,23 @@ mod tests {
         let text = item_text_from_ocr(raw, &db).expect("base");
         assert!(text.contains("\nAllies in your Presence Regenerate 28.4 Life per second\n"), "{text}");
         assert!(text.contains("\nAllies in your Presence deal 80% increased Damage\n"), "{text}");
+    }
+
+    #[test]
+    fn ocr_reads_garbled_ranges_and_short_misreads() {
+        // a scaled-down JPEG of Arkk's 1.0 boots and MinionCasualMaster's sceptre: a garbled tier range after the value,
+        // a short line with a misread word, and a line whose value is read in another pass only
+        let db = ModDb::load_default().unwrap();
+        let raw = "ONSLAUGHT TRACK\nTASALIAN GREAVES\nItem Level: 81\n30% INCREASED MOVEMENT SPEED\n+115(10M19) TO MAXIMUM LIFE\n+35% TO FIRE RESISTANCE\n";
+        let t = item_text_from_ocr(raw, &db).unwrap();
+        assert!(t.contains("\n+115 to maximum Life\n"), "{t}");
+        let raw = "APOCALYPSE BLOW\nRATTLING SCEPTRE\nItem Level: 82\n+33 TO INTELLIGENCE\n28% 'NCREASED SPtQIT\n";
+        let t = item_text_from_ocr(raw, &db).unwrap();
+        assert!(t.contains("\n28% increased Spirit\n"), "{t}");
+        let a = "ONSLAUGHT TRACK\nTASALIAN GREAVES\nItem Level: 81\n30% INCREASED MOVEMENT SPEED\n+35% TO FIRE RESISTANCE\n".to_string();
+        let b = "ONSLAUGHT TRACK\nTASALIAN GREAVES\nItem Level: 81\n30% INCREASED MOVEMENT SPEED\nTO FIRE RESISTANCE\n".to_string();
+        let t = item_text_from_ocr_passes(&[b.clone(), b, a], &db).unwrap();
+        assert!(t.contains("+35% to Fire Resistance") && !t.contains("TO FIRE"), "{t}");
     }
 
     #[test]

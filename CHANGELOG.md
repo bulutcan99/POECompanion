@@ -14,6 +14,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   - Below item level 40 the route uses a plain bone, not an Ancient one: an Ancient bone only offers mods of level 40 or more.
   - Omen of Catalysing Exaltation now shows odds: Craft of Exile gives the mods of the quality's type 5 times their weight at 20% quality.
   - An amulet's Bloodforged mod that only Bloodvial of Sevira gives now gets Sevira in the route, not Rithva (it showed a 0% chance).
+  - Screenshot reading copes better with small or compressed images: a garbled tier range after a value is dropped, a short line with one misread word ("28% INCREASED SPtQIT") is matched, and a line that lost its value goes when another reading has it.
   - An essence's tier is read from its exact ranges: overlapping tiers made some Greater Essences look a tier lower than they are, so routes used a Regal or slam where the essence already gives the mod (life on jewellery, chaos resistance, flat physical).
   - Screenshots are read three times (enlarged 2× and 3×, and with dim text brightened) and the readings merged: a coloured line or digit one reading loses another keeps. A line misread in two words ("APPUES TO ELEMENTAL DAMACE") is still matched, and a line that starts with its value no longer fails the match (Arkk's 1.0 Warlord Cuirass now reads 6/6 mods).
   - Advisor: the Fracturing Orb step says to remove weak mods first when the item has more than 4 fracturable mods (Annul + side omen, or Chaos + Omen of Whittling), and shows the better odds.

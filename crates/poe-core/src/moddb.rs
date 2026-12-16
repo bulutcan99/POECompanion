@@ -350,6 +350,20 @@ impl ModDb {
         self.shapes.get(&key).is_some_and(|v| v.iter().any(|(id, _)| self.in_group(g, id).is_some()))
     }
 
+    /// The lines of this base's prefix and suffix mods (each hybrid part on its own), as templates of the best tier.
+    pub fn line_templates(&self, base: &Base) -> Vec<&str> {
+        let g = self.group(base);
+        let mut out = Vec::new();
+        for side in ["prefix", "suffix"] {
+            for ids in g.mods.get(side).into_iter().flat_map(|f| f.values()) {
+                if let Some(d) = ids.last().and_then(|id| self.mods.get(id)) {
+                    out.extend(d.text.split(" / "));
+                }
+            }
+        }
+        out
+    }
+
     /// A tooltip line summed from two mods: a plain copy or a screenshot shows equal stats as one line ("137% increased
     /// Energy Shield" = 95% from the % mod + 42% from the Energy Shield / Life hybrid; Fre drik's 1.0 helmet). When the
     /// first value of `m` (one mod, maybe a hybrid's joined lines) is above every tier of the family it matches, and the

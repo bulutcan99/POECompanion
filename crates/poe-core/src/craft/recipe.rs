@@ -397,7 +397,7 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
     let variants = |text: &str| -> Option<String> {
         let mut v = vec![text.to_string()];
         // a lost or misread leading "+"
-        let t = text.trim_start_matches(['•', '*', '·', '-', '‡', '†']);
+        let t = text.trim_start_matches(['•', '*', '·', '-', '‡', '†', '.', ',']);
         if t.starts_with(|c: char| c.is_ascii_digit()) {
             v.push(format!("+{t}"));
             v.push(t.to_string());
@@ -418,6 +418,25 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
         }
         v.into_iter().find_map(|x| canonical(&x))
     };
+    // a line cut off at the screenshot's edge ("35% REDUCED ATTRIBUTE REQUIREMEN"): the one mod line of this base that
+    // starts with it
+    let templates = db.line_templates(base);
+    let truncated = |text: &str| -> Option<String> {
+        [text.to_string(), format!("+{text}")].iter().find_map(|t| {
+            let (sh, vals) = shape(t);
+            if sh.len() < 12 || vals.is_empty() {
+                return None;
+            }
+            let mut hits: Vec<(String, &str)> =
+                templates.iter().map(|p| (shape(p).0, *p)).filter(|(s, _)| s.len() > sh.len() && s.starts_with(&sh)).collect();
+            hits.sort();
+            hits.dedup_by(|a, b| a.0 == b.0);
+            match hits.as_slice() {
+                [(_, p)] if shape(p).1.len() == vals.len() => Some(fill(p, &vals)),
+                _ => None,
+            }
+        })
+    };
     let skip = |l: &str| {
         let low = l.to_lowercase();
         l.contains(':')
@@ -435,7 +454,7 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
             i += 1;
             continue;
         }
-        if let Some(m) = variants(l) {
+        if let Some(m) = variants(l).or_else(|| truncated(l)) {
             mods.push(m);
             i += 1;
             continue;
@@ -447,8 +466,11 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
                 continue;
             }
         }
-        // an unread line with a number is likely a mod: keep it so the user sees it
-        if l.chars().any(|c| c.is_ascii_digit()) {
+        // an unread line with a number is likely a mod, and so is one that ends like a mod line whose value OCR lost
+        // ("TO MAXIMUM LIFE" from "+115(100-119) to maximum Life" over a coloured mark): keep it so the user sees it
+        let low = l.to_lowercase();
+        let tail = low.len() >= 10 && !low.contains(char::is_numeric) && templates.iter().any(|p| shape(p).0.ends_with(&format!(" {low}")));
+        if l.chars().any(|c| c.is_ascii_digit()) || tail {
             mods.push(format!("?{l}"));
         }
         i += 1;
@@ -2279,5 +2301,29 @@ mod tests {
         assert!(!text.to_lowercase().contains("armour, evasion"), "implicit/rune line dropped: {text}");
         let item = parse(&text).unwrap();
         assert_eq!(item.explicit_mods().count(), 6, "{text}");
+    }
+
+    #[test]
+    fn ocr_completes_a_line_cut_at_the_edge() {
+        let db = ModDb::load_default().unwrap();
+        // Sheepishly's 1.0 bow, the tooltip cut at the frame's right edge
+        let raw = "DEMON TWINE\nWARMONGER Bow\nBow\nPHYSICAL DAMAGE: 247-362\nREQUIRES: LEVEL 77, 105 DEX\n138% INCREASED PHYSICAL DAMAGE\n19% INCREASED ATTACK SPEED\n35% REDUCED ATTRIBUTE REQUIREMEN\nGAIN 75 LIFE PER ENEMY KILLED\n71% INCREASED PHYSICAL DAMAGE\n+170 TO ACCURACY RATING\nADDS 24 TO 33 PHYSICAL DAMAGE\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(text.contains("\n35% reduced Attribute Requirements\n"), "{text}");
+        // too short to say which mod it is: left as it was read
+        let raw = "DEMON TWINE\nWARMONGER Bow\n138% INCREASED PHYSICAL DAMAGE\n19% INCREASED\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(!text.contains("19% increased Attack Speed"), "{text}");
+    }
+
+    #[test]
+    fn ocr_keeps_a_mod_line_whose_value_was_lost() {
+        let db = ModDb::load_default().unwrap();
+        // Arkk's 1.0 boots: the life roll sat on a red mark and OCR kept only its words; "+4" read as ".4"
+        let raw = "ONSLAUGHT TRACK\nTASALIAN GREAVES\nBoors: ITEM LEVEL 81\n30% INCREASED MOVEMENT SPEED\n66(56-67)% INCREASED ARMOUR\nTO MAXIMUM LIFE\n•26(24-27)% TO CHAOS RESISTANCE\n.35% TO FIRE RESISTANCE\nCOMPARE\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(text.contains("\nTO MAXIMUM LIFE\n"), "{text}");
+        assert!(text.contains("\n+35% to Fire Resistance\n"), "{text}");
+        assert!(!text.contains("COMPARE"), "{text}");
     }
 }

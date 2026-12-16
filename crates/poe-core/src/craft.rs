@@ -517,9 +517,17 @@ struct State<'a> {
 }
 
 impl State<'_> {
+    /// Most mods on one side: a rare takes what its base allows (Absent Amulet 2/2, Penumbra Ring 5/1).
+    fn cap(&self, side: &str) -> u32 {
+        if self.max == 3 {
+            self.base.side_cap(side)
+        } else {
+            self.max
+        }
+    }
     fn open(&self, side: &str) -> u32 {
         let used = if side == "prefix" { self.pre } else { self.suf };
-        self.max.saturating_sub(used)
+        self.cap(side).saturating_sub(used)
     }
     fn wanted(&self, fam: &str) -> bool {
         self.core.contains(fam) || self.want.contains(fam)
@@ -2057,7 +2065,7 @@ fn exalt_odds_n(st: &State, n: u32, side: Option<&str>, min_lvl: u32, cx: &Ctx) 
         let mut cands = Vec::new();
         for (i, s) in ["prefix", "suffix"].into_iter().enumerate() {
             let taken = if i == 0 { used.0 } else { used.1 };
-            if side.is_some_and(|x| x != s) || taken >= st.max {
+            if side.is_some_and(|x| x != s) || taken >= st.cap(s) {
                 continue;
             }
             for f in cx.db.open_families_min(st.base, st.ilvl, s, present, min_lvl) {

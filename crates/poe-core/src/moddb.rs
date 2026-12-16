@@ -54,6 +54,20 @@ pub struct Base {
     pub drop_level: u32,
     #[serde(default)]
     pub tags: Vec<String>,
+    /// Change to how many prefixes / suffixes a rare of this base can have (an implicit: Absent Amulet -1/-1,
+    /// Penumbra Ring +2/-2).
+    #[serde(default)]
+    pub prefixes: i32,
+    #[serde(default)]
+    pub suffixes: i32,
+}
+
+impl Base {
+    /// Most mods a rare of this base can have on one side.
+    pub fn side_cap(&self, side: &str) -> u32 {
+        let d = if side == "prefix" { self.prefixes } else { self.suffixes };
+        (3 + d).max(0) as u32
+    }
 }
 
 #[derive(Deserialize)]

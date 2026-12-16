@@ -35,6 +35,8 @@ struct RawMod {
 
 #[derive(Deserialize)]
 struct RawStat {
+    #[serde(default)]
+    id: String,
     min: f64,
     max: f64,
 }
@@ -51,6 +53,8 @@ struct RawBase {
     tags: Vec<String>,
     #[serde(default)]
     properties: Value,
+    #[serde(default)]
+    implicits: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -178,10 +182,16 @@ fn main() {
                 def.insert(k.into(), json!(v));
             }
         }
-        out_bases.insert(
-            b.name.clone(),
-            json!({ "class": b.item_class, "group": g, "drop_level": b.drop_level, "tags": b.tags, "defence": def }),
-        );
+        let mut v = json!({ "class": b.item_class, "group": g, "drop_level": b.drop_level, "tags": b.tags, "defence": def });
+        // an implicit that changes how many prefixes / suffixes a rare can have (Absent Amulet -1/-1, Penumbra Ring
+        // +2/-2): written only when not zero, so other bases stay as they were
+        for (stat, key) in [("local_maximum_prefixes_allowed_+", "prefixes"), ("local_maximum_suffixes_allowed_+", "suffixes")] {
+            let d: f64 = b.implicits.iter().filter_map(|i| mods.get(i)).flat_map(|m| &m.stats).filter(|x| x.id == stat).map(|x| x.min).sum();
+            if d != 0.0 {
+                v[key] = json!(d as i64);
+            }
+        }
+        out_bases.insert(b.name.clone(), v);
     }
 
     let mut out_mods: BTreeMap<String, Value> = BTreeMap::new();

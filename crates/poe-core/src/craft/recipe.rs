@@ -158,6 +158,10 @@ impl Plan<'_> {
         uses.iter().map(|u| self.cx.prices.ex(u)).sum()
     }
 
+    /// Most mods this base takes on one side (3, or what its implicit allows).
+    fn cap(&self, side: &str) -> u32 {
+        self.base.side_cap(side)
+    }
     fn used(&self, side: &str) -> u32 {
         if side == "prefix" {
             self.pre
@@ -1034,7 +1038,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             }
         };
         let need = wants.iter().filter(|w| w.side == side).count() as u32;
-        if plan.used(side) >= 3 {
+        if plan.used(side) >= plan.cap(side) {
             notes.push(t(
                 lang,
                 &format!("{side} tarafında yer kalmadı; kalan hedefler alınamadı."),
@@ -1043,7 +1047,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             wants.retain(|w| w.side != side);
             continue;
         }
-        let other_open = plan.used(other(side)) < 3;
+        let other_open = plan.used(other(side)) < plan.cap(other(side));
         let mut extra: Vec<String> = Vec::new();
         if other_open {
             extra.push(side_omen("Exaltation", side));
@@ -1060,7 +1064,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         let single = plan.pick(&EXALTS, &extra, p_one, fix);
         // two at once: both must be targets
         let mut double: Option<(&'static str, f64, Option<f64>)> = None;
-        if need >= 2 && plan.used(side) + 2 <= 3 {
+        if need >= 2 && plan.used(side) + 2 <= plan.cap(side) {
             let mut ex2 = extra.clone();
             ex2.push("Omen of Greater Exaltation".into());
             let p_two = |lvl: u32| {
@@ -1242,7 +1246,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         let bone = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
         let side = d.affix.as_str();
         let mut uses = vec![bone.clone()];
-        if plan.used(other(side)) < 3 {
+        if plan.used(other(side)) < plan.cap(other(side)) {
             uses.push(side_omen("Necromancy", side));
         }
         let lich = d.lich.as_deref().filter(|_| b == "Jawbone" || b == "Collarbone");
@@ -1288,17 +1292,17 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         let omen = side_omen("Crystallisation", side);
         let on_side = plan.used(side);
         let mut uses: Vec<String> = Vec::new();
-        if on_side < 3 {
+        if on_side < plan.cap(side) {
             uses.push("Exalted Orb".into());
-            if plan.used(other(side)) < 3 {
+            if plan.used(other(side)) < plan.cap(other(side)) {
                 uses.push(side_omen("Exaltation", side));
             }
         }
         uses.push(name.clone());
-        let n = (on_side + u32::from(on_side < 3)).max(1);
+        let n = (on_side + u32::from(on_side < plan.cap(side))).max(1);
         // on a full item the essence has to take a mod of its own side to make room (FGKorbyn21's and Arkk's 1.0
         // crafts): no Crystallisation omen needed
-        let full = n >= 3 && plan.used(other(side)) >= 3;
+        let full = n >= plan.cap(side) && plan.used(other(side)) >= plan.cap(other(side));
         if !full {
             uses.push(omen.clone());
         }
@@ -1342,13 +1346,13 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 &format!(
                     "Garanti ekler: \"{text}\". {}{} {name} {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.",
                     if full { format!("Item dolu: essence yer açmak için bir {side} silmek zorunda, Crystallisation omen'i gerekmez.") } else { format!("{omen} ile yalnızca {side} silinir.") },
-                    if on_side < 3 { " Önce o tarafa bir dolgu mod ekle (Exalt)." } else { "" },
+                    if on_side < plan.cap(side) { " Önce o tarafa bir dolgu mod ekle (Exalt)." } else { "" },
                     p * 100.0
                 ),
                 &format!(
                     "Guarantees: \"{text}\". {}{} {name} removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.",
                     if full { format!("The item is full: the essence must remove a {side} to make room, so no Crystallisation omen is needed.") } else { format!("With {omen} only a {side} is removed.") },
-                    if on_side < 3 { " Add a filler there first (Exalt)." } else { "" },
+                    if on_side < plan.cap(side) { " Add a filler there first (Exalt)." } else { "" },
                     p * 100.0
                 ),
             ),
@@ -1599,6 +1603,20 @@ mod tests {
         let r = recipe(&it, &cx).expect("recipe");
         assert_eq!(r.targets.len(), 1, "{:?}", r.targets);
         assert_eq!(r.targets[0].via.as_deref(), Some("Transcendent Alloy"));
+    }
+
+    #[test]
+    fn a_base_implicit_changes_room_per_side() {
+        let db = ModDb::load_default().unwrap();
+        assert_eq!(db.base_by_name("Absent Amulet").map(|b| (b.side_cap("prefix"), b.side_cap("suffix"))), Some((2, 2)));
+        assert_eq!(db.base_by_name("Penumbra Ring").map(|b| (b.side_cap("prefix"), b.side_cap("suffix"))), Some((5, 1)));
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // an Absent Amulet holds two prefixes: the route can not add a third
+        let it = parse("Item Class: Amulets\nRarity: Rare\nX\nAbsent Amulet\n--------\nItem Level: 82\n--------\n+129 to maximum Life\n+40 to maximum Energy Shield\n+160 to maximum Mana\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(r.notes.iter().any(|n| n.contains("No room")), "{:?}", r.notes);
     }
 
     #[test]

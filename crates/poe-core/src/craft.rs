@@ -2835,6 +2835,21 @@ Item Level: 82
         assert!(!p.routes.is_empty());
     }
 
+    /// Prints the advisor's steps for an item text file and target:
+    /// ADVISOR_ITEM=path ADVISOR_TARGET=boots-ms cargo test -p poe-core print_advice -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn print_advice() {
+        let text = std::fs::read_to_string(std::env::var("ADVISOR_ITEM").expect("ADVISOR_ITEM")).unwrap();
+        let target = std::env::var("ADVISOR_TARGET").ok();
+        let f = fx();
+        let cx = Ctx { db: &f.db, k: &f.k, prices: &f.p, lang: Lang::En, league: true };
+        let r = report(&parse(&text).unwrap(), target.as_deref(), &cx).unwrap();
+        for s in &r.steps {
+            println!("STEP {} | {:?} | p={:?}", s.title, s.uses, s.odds.as_ref().map(|o| o.p));
+        }
+    }
+
     /// Arayuz onizlemesi icin ornek veri uretir: FIXTURE_OUT=yol cargo test dump_ui_fixture -- --ignored
     #[test]
     #[ignore]

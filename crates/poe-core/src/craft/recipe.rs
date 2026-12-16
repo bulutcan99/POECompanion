@@ -519,7 +519,9 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
             let mut scored: Vec<(usize, &str)> = Vec::new();
             for p in &templates {
                 let (tsh, tv) = shape(p);
-                let tt: Vec<&str> = tsh.split(' ').collect();
+                // the same trimming as the read words ("+#%" and "•#%" are both "#%")
+                let tt: Vec<&str> =
+                    tsh.split(' ').map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '#' && c != '%')).collect();
                 if tt.len() < toks.len() || tv.len() != vals.len() || (drop > 0 && tt.len() == toks.len()) {
                     continue;
                 }
@@ -533,11 +535,16 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
                             9
                         }
                     } else {
-                        edit_distance(a, b)
+                        // one word at most 2 letters off
+                        match edit_distance(a, b) {
+                            d if d > 2 => 9,
+                            d => d,
+                        }
                     };
                     cost += d;
                 }
-                if cost <= 2 && (cost > 0 || tt.len() > toks.len()) {
+                // 2 letters off, more on a long line (two misread words: "APPUES TO ELEMENTAL DAMACE")
+                if cost <= (toks.len() * 2 / 3).max(2) && (cost > 0 || tt.len() > toks.len()) {
                     scored.push((cost, p));
                 }
             }
@@ -613,6 +620,109 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
     if sanctified {
         out.push_str("--------\nSanctified\n");
     }
+    Some(out)
+}
+
+/// Item text from several OCR readings of one screenshot (differently prepared images: each loses some coloured lines
+/// or digits the others keep). A mod line read the same way in two readings is kept; a mod family only one reading has
+/// comes from the first reading that has it. Two lines of one family both stay when both are confirmed (the recipe
+/// keeps the better: an implicit and an explicit of one family, as on Arkk's 1.0 Warlord Cuirass).
+pub fn item_text_from_ocr_passes(raws: &[String], db: &crate::moddb::ModDb) -> Option<String> {
+    let reads: Vec<(usize, String)> = raws.iter().enumerate().filter_map(|(i, r)| item_text_from_ocr(r, db).map(|t| (i, t))).collect();
+    let (_, first) = reads.first()?;
+    if reads.len() == 1 {
+        return Some(first.clone());
+    }
+    // header up to the mods (an item level read in any pass beats the 82 put in for a missing one)
+    let split = |t: &str| -> (String, Vec<String>, String) {
+        let parts: Vec<&str> = t.splitn(3, "--------\n").collect();
+        let head = format!("{}--------\n{}--------\n", parts[0], parts.get(1).unwrap_or(&""));
+        let rest = parts.get(2).copied().unwrap_or("");
+        let (mods, tail) = rest.split_once("--------\n").map_or((rest, String::new()), |(m, t)| (m, format!("--------\n{t}")));
+        (head, mods.lines().map(str::to_string).collect(), tail)
+    };
+    let base_line = first.lines().nth(3).unwrap_or("").to_string();
+    let same_base: Vec<(usize, String)> = reads.iter().filter(|(_, t)| t.lines().nth(3) == Some(base_line.as_str())).cloned().collect();
+    let base = db.base_by_name(&base_line)?;
+    let (mut head, _, mut tail) = split(first);
+    if let Some((i, t)) = same_base.iter().find(|(i, _)| raws[*i].to_lowercase().contains("item level")) {
+        if *i != reads[0].0 {
+            head = split(t).0;
+        }
+    }
+    let family = |line: &str| -> String {
+        let m = ItemMod { text: line.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
+        db.identify(base, None, &m).map(|i| i.family).unwrap_or_else(|| shape(line).0)
+    };
+    // per line: in how many readings, and its mean relative position (to keep the tooltip's order)
+    let mut seen: Vec<(String, String, usize, f64, usize)> = Vec::new();
+    for (pass, (_, t)) in same_base.iter().enumerate() {
+        let (_, mods, tl) = split(t);
+        if tail.is_empty() {
+            tail = tl;
+        }
+        let n = mods.len().max(1) as f64;
+        let mut here: HashSet<String> = HashSet::new();
+        for (k, m) in mods.iter().enumerate() {
+            if !here.insert(m.clone()) {
+                continue;
+            }
+            // a line whose value OCR lost counts only when another reading has it the same way
+            if !m.chars().any(|c| c.is_ascii_digit())
+                && same_base.len() > 1
+                && !same_base.iter().filter(|(_, o)| o != t).any(|(_, o)| o.lines().any(|x| x == m))
+            {
+                continue;
+            }
+            match seen.iter_mut().find(|s| s.0 == *m) {
+                Some(s) => {
+                    s.2 += 1;
+                    s.3 += k as f64 / n;
+                }
+                None => seen.push((m.clone(), family(m), 1, k as f64 / n, pass)),
+            }
+        }
+    }
+    let mut keep: Vec<(f64, String)> = Vec::new();
+    let mut fams: Vec<String> = Vec::new();
+    for s in &seen {
+        if !fams.contains(&s.1) {
+            fams.push(s.1.clone());
+        }
+    }
+    for fam in fams {
+        let lines: Vec<&(String, String, usize, f64, usize)> = seen.iter().filter(|s| s.1 == fam).collect();
+        let sure: Vec<&&(String, String, usize, f64, usize)> = lines.iter().filter(|s| s.2 >= 2).collect();
+        if sure.is_empty() {
+            let pass = lines.iter().map(|s| s.4).min().unwrap_or(0);
+            keep.extend(lines.iter().filter(|s| s.4 == pass).map(|s| (s.3 / s.2 as f64, s.0.clone())));
+        } else {
+            keep.extend(sure.iter().map(|s| (s.3 / s.2 as f64, s.0.clone())));
+        }
+    }
+    keep.sort_by(|a, b| a.0.total_cmp(&b.0));
+    // a rare has at most 6 explicit mods: lines no mod template matches go first, then the top ones (the implicit block)
+    let known = |line: &str| {
+        let m = ItemMod { text: line.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
+        let sh = shape(line).0;
+        db.identify(base, None, &m).is_some()
+            || crate::desecrated::all()
+                .iter()
+                .map(|d| d.text.as_str())
+                .chain(crate::bloodforged::all().iter().map(|b| b.text.as_str()))
+                .flat_map(|t| t.split(" / "))
+                .any(|p| shape(p).0 == sh)
+    };
+    while keep.len() > 6 {
+        let i = keep.iter().position(|(_, m)| !known(m)).unwrap_or(0);
+        keep.remove(i);
+    }
+    let mut out = head;
+    for (_, m) in keep.iter() {
+        out.push_str(m);
+        out.push('\n');
+    }
+    out.push_str(&tail);
     Some(out)
 }
 
@@ -2553,6 +2663,34 @@ mod tests {
         let text = item_text_from_ocr(raw, &db).expect("base");
         assert!(text.contains("\nAllies in your Presence Regenerate 28.4 Life per second\n"), "{text}");
         assert!(text.contains("\nAllies in your Presence deal 80% increased Damage\n"), "{text}");
+    }
+
+    #[test]
+    fn ocr_passes_are_merged() {
+        let db = ModDb::load_default().unwrap();
+        // Arkk's 1.0 Warlord Cuirass read three ways: each pass loses a line the others keep; "+22%" is the implicit
+        let head = "GALE PELT\nWARLORD CUIRASS\nBODY ARMOUR\nQUALITY: •20%\n";
+        let raws = [
+            format!("{head}•22% OF ARMOUR ALSO APPLIES TO ELEMENTAL DAMAGE\n•172 TO ARMOUR\n.49 TO SPIRIT\n103% INCREASED ARMOUR\nOf ARMOUR ALSO APPUES TO ELEMENTAL DAMAGE\n• TO FIRE AND CHAOS RESISTANCES\n•35% TO COLD RESISTANCE\n"),
+            format!("{head}•22% OF ARMOUR ALSO APPUES TO ELEMENTAL DAMAGE\n•172 TO ARMOUR\n•49 TO SPIRIT\n103% INCREASED ARMOUR\n•48% Of ARMOUR ALSO APPLIES TO ELEMENTAL DAMACE\n• TO FIRE AND CHAOS RESISTANCES\n•35% TO COLD RESISTANCE\n"),
+            format!("{head}•172 TO ARMOUR\n•49 TO SPIRIT\n103% INCREASED ARMOUR\n•48% OF ARMOUR ALSO APPUES TO ELEMENTAL DAMACÉ\n•13% TO FIRE AND CHAOS RESISTANCES\n•35% TO COLD RESISTANCE\n"),
+        ];
+        let one = item_text_from_ocr(&raws[1], &db).unwrap();
+        assert!(one.contains("\n+48% of Armour also applies to Elemental Damage\n"), "{one}");
+        let text = item_text_from_ocr_passes(&raws, &db).expect("base");
+        let mods: Vec<&str> = text.split("--------\n").nth(2).unwrap().lines().collect();
+        assert_eq!(
+            mods,
+            [
+                "+172 to Armour",
+                "+49 to Spirit",
+                "103% increased Armour",
+                "+48% of Armour also applies to Elemental Damage",
+                "+13% to Fire and Chaos Resistances",
+                "+35% to Cold Resistance"
+            ],
+            "{text}"
+        );
     }
 
     #[test]

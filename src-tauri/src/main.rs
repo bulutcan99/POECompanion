@@ -169,10 +169,10 @@ struct OcrOut {
 }
 
 async fn ocr_to_text(img: image::RgbaImage, state: &AppState) -> Result<OcrOut, String> {
-    let raw = tokio::task::spawn_blocking(move || ocr::recognize(&img)).await.map_err(|e| e.to_string())??;
-    Ok(match craft::recipe::item_text_from_ocr(&raw, &state.moddb) {
+    let raws = tokio::task::spawn_blocking(move || ocr::recognize_passes(&img)).await.map_err(|e| e.to_string())??;
+    Ok(match craft::recipe::item_text_from_ocr_passes(&raws, &state.moddb) {
         Some(text) => OcrOut { text, found: true },
-        None => OcrOut { text: raw, found: false },
+        None => OcrOut { text: raws.into_iter().next().unwrap_or_default(), found: false },
     })
 }
 
@@ -608,10 +608,15 @@ mod tests {
     fn ocr_reads_a_tooltip() {
         let path = std::env::var("OCR_IMG").expect("OCR_IMG");
         let img = ocr::decode(&std::fs::read(path).unwrap()).unwrap();
-        let raw = ocr::recognize(&img).unwrap();
-        eprintln!("RAW:\n{raw}");
+        let raws = ocr::recognize_passes(&img).unwrap();
+        for raw in &raws {
+            eprintln!("RAW:\n{raw}");
+        }
         let db = moddb::ModDb::load_default().unwrap();
-        let text = craft::recipe::item_text_from_ocr(&raw, &db).expect("base found");
+        for raw in &raws {
+            eprintln!("PASS:\n{}", craft::recipe::item_text_from_ocr(raw, &db).unwrap_or_default());
+        }
+        let text = craft::recipe::item_text_from_ocr_passes(&raws, &db).expect("base found");
         eprintln!("ITEM:\n{text}");
         let k = craft::Knowledge::load().unwrap();
         let p = prices::PriceDb::default();

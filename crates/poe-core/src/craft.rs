@@ -1629,6 +1629,30 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 );
             }
 
+            // Forgemark over the bad desecrated mod (Keyson's 1.0 boots): a marked mod no longer counts as desecrated,
+            // so a bone can go on again, for a fraction of an Omen of Light. The mark becomes a random fractured mod at
+            // the Reforging Bench, and a bone on a full side deletes a random mod of that side: for items whose other
+            // mods on that side matter little
+            if cx.league && !st.fractured && st.mods.iter().any(|m| m.source == ModSource::Desecrated && State::junk(m)) {
+                if let Some(tiers) = forgemark_tiers(class, cx.k) {
+                    let mat = if st.ilvl <= 64 { tiers[0] } else { tiers[1] };
+                    cx.step(
+                        &mut out,
+                        t(lang, &format!("{mat}: desecrated modu işaretle, yeniden desecrate et"), &format!("{mat}: mark the desecrated mod, desecrate again")),
+                        t(
+                            lang,
+                            &format!("Kötü desecrated modun üzerine {mat} (Forgemark) koy: artık desecrated sayılmaz, yeni bir kemik atabilirsin; Omen of Light'tan çok daha ucuz. İşaret Reforging Bench'te rastgele bir fractured moda döner. Item doluyken kemik, yan omen'in tarafından rastgele bir mod siler (işaretler dahil): o taraftaki diğer modlar önemsizken kullan."),
+                            &format!("Put {mat} (a Forgemark) on the bad desecrated mod: it no longer counts as desecrated, so another bone can go on, far cheaper than Omen of Light. The mark turns into a random fractured mod at the Reforging Bench. On a full item the bone deletes a random mod of the omen's side (marks included): use it when that side's other mods matter little."),
+                        ),
+                        &[mat],
+                        Some(Odds { hit: 1, of: 1, p: 1.0, weighted: false, w: None }),
+                        "orta",
+                        None,
+                        62,
+                    );
+                }
+            }
+
             // Upgrading Forgemark (Crimson Copper / Leather / Silver, item level 35 or lower): the chosen mod goes up
             // one tier at the Reforging Bench and becomes fractured. A leveling tool; the bench reforges an item once,
             // so other marks belong on the same item before it goes in.
@@ -1665,8 +1689,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         format!("{mat}: {}", t(lang, &format!("{n} modu bir tier yükselt"), &format!("upgrade {n} mod(s) one tier"))),
                         t(
                             lang,
-                            &format!("Her birine bir Upgrading Forgemark koy (item level 35'e kadar; essence ve desecrated modlarda da çalışır): {list}. Reforging Bench'te hepsi bir tier yükselir ve fractured kalır. Bench item'ı bir kez reforge eder; zayıf modlara Forgemark'ları da aynı seferde koy."),
-                            &format!("Put an Upgrading Forgemark on each (item level 35 or lower; works on essence and desecrated mods too): {list}. At the Reforging Bench each goes up one tier and stays fractured. The bench reforges an item once, so mark weak mods with Forgemarks in the same go."),
+                            &format!("Her birine bir Upgrading Forgemark koy (item level 35'e kadar; essence ve desecrated modlarda da çalışır): {list}. Reforging Bench'te hepsi bir tier yükselir (item level'ın izin verdiğinin üstüne de) ve fractured kalır. İşaretlenen desecrated mod artık desecrated sayılmaz: yeniden desecrate edebilirsin. Bench item'ı bir kez reforge eder; zayıf modlara Forgemark'ları da aynı seferde koy."),
+                            &format!("Put an Upgrading Forgemark on each (item level 35 or lower; works on essence and desecrated mods too): {list}. At the Reforging Bench each goes up one tier (even past what the item level allows) and stays fractured. A marked desecrated mod no longer counts as desecrated, so you can desecrate again. The bench reforges an item once, so mark weak mods with Forgemarks in the same go."),
                         ),
                         &mats,
                         Some(Odds { hit: 1, of: 1, p: 1.0, weighted: false, w: None }),
@@ -2587,6 +2611,18 @@ Item Level: 82
         let aug = r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Orb of Augmentation")).unwrap();
         assert!(regal.warn.is_some());
         assert!(aug < r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Regal Orb")).unwrap());
+    }
+
+    #[test]
+    fn forgemark_frees_a_bad_desecrated_mod() {
+        let f = fx();
+        // a resist amulet with an off-goal desecrated suffix: a Forgemark lets the bone go on again
+        let it = parse("Item Class: Amulets\nRarity: Rare\nHypnotic Choker\nAmber Amulet\n--------\nItem Level: 82\n--------\n+120 to maximum Life\n+38% to Fire Resistance\n+35% to Cold Resistance\nAura Skills have 12% increased Magnitudes (desecrated)\n").unwrap();
+        let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
+        let fm = r.steps.iter().find(|s| s.title.contains("desecrated modu işaretle"));
+        assert!(r.steps.iter().any(|s| s.uses.iter().any(|u| u == "Omen of Light")));
+        let fm = fm.expect("forgemark step next to Omen of Light");
+        assert_eq!(fm.uses, vec!["Auric Gold".to_string()]);
     }
 
     #[test]

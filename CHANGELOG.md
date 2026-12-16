@@ -8,6 +8,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   - A Perfect Essence step adds a filler mod on its side first (Exalt) and prices the chance it removes a target instead; a desecration can fill any open slot when it is cheaper than a slam (from Arkk's 1.0 sword craft).
   - Bases without known weights (swords, axes...) count mod families instead of showing no chance.
   - Essence of Hysteria/Delirium/Horror/Insanity count as the way to their mod (e.g. 30% movement speed on boots) when they give it at its value or better; like a Perfect Essence they are the item's one crafted mod, so no Greater Essence goes before them (from Arkk's 1.0 boots craft).
+- **Forgemark instead of Omen of Light** for a bad desecrated mod: a marked mod stops counting as desecrated, so another bone can go on for a fraction of the price (the mark turns into a random fractured mod at the bench; a bone on a full side can delete one of its mods). Upgrading Forgemarks also go past what the item level allows (from Keyson's 1.0 video).
 - The Upgrading Forgemark step now marks every valuable mod below the top tier in one go, essence and desecrated mods included: the bench reforges an item once (from GhazzyTV's 1.0 crafting currency video).
 From 1.0 craft videos (GhazzyTV, SaVeQ, P4wnyhof, Belton, MazBro, XTheFarmerX, Raxxanterax):
 

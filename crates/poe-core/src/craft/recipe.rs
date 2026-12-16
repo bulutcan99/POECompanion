@@ -903,6 +903,22 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         }
     }
 
+    // a Greater Forgemark on a missed mod rerolls just that mod at the Reforging Bench; the item comes out fractured,
+    // so it works once per item (Fre drik's ES helmets): a cheap save before throwing the base away
+    let mark = (cx.league && !targets.iter().any(|t| t.kind == "fractured"))
+        .then(|| crate::craft::forgemark_tiers(&class, cx.k))
+        .flatten()
+        .map(|t| if ilvl <= 64 { t[0] } else { t[1] });
+    let mark_tip = |lang: crate::craft::Lang| -> String {
+        match mark {
+            Some(m) => t(
+                lang,
+                &format!(" Ya da bir kereye mahsus: kaçan moda {m} ile Forgemark koy, Reforging Bench'te yalnızca o mod yeniden gelir (item fractured olur, ikinci Forgemark olmaz)."),
+                &format!(" Or, once per item: mark the missed mod with {m} and reforge it at the Reforging Bench; only that mod rerolls (the item becomes fractured, so no second Forgemark)."),
+            ),
+            None => String::new(),
+        }
+    };
     // 6. Exalts with side omens, two at once with Omen of Greater Exaltation where cheaper; one desecration per item
     // where it beats a slam (3 options to pick from, and a miss costs only Annul + Omen of Light)
     let mut desec_used = !desecrated.is_empty();
@@ -983,11 +999,13 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 adds,
                 Some(p),
                 e,
-                Some(t(
-                    lang,
-                    "Kaçan modları Annul + Annulment omen'i ile sil (maliyete yaklaşık dahil).",
-                    "Remove missed mods with Annul + the Annulment omen (roughly included in the cost).",
-                )),
+                Some(
+                    t(
+                        lang,
+                        "Kaçan modları Annul + Annulment omen'i ile sil (maliyete yaklaşık dahil).",
+                        "Remove missed mods with Annul + the Annulment omen (roughly included in the cost).",
+                    ) + &mark_tip(lang),
+                ),
             );
             for _ in 0..2 {
                 if let Some(g) = plan.likely(side, 0, &wants) {
@@ -1090,17 +1108,19 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             adds,
             Some(p),
             e,
-            Some(t(
-                lang,
-                &format!(
-                    "Kaçan modu Orb of Annulment + {} ile sil (yalnızca {side} siler; maliyete yaklaşık dahil).",
-                    side_omen("Annulment", side)
-                ),
-                &format!(
-                    "Remove the missed mod with Orb of Annulment + {} (removes only a {side}; roughly included in the cost).",
-                    side_omen("Annulment", side)
-                ),
-            )),
+            Some(
+                t(
+                    lang,
+                    &format!(
+                        "Kaçan modu Orb of Annulment + {} ile sil (yalnızca {side} siler; maliyete yaklaşık dahil).",
+                        side_omen("Annulment", side)
+                    ),
+                    &format!(
+                        "Remove the missed mod with Orb of Annulment + {} (removes only a {side}; roughly included in the cost).",
+                        side_omen("Annulment", side)
+                    ),
+                ) + &mark_tip(lang),
+            ),
         );
         if let Some(g) = plan.likely(side, 0, &wants) {
             plan.add(side, Some(&g.family));
@@ -1467,6 +1487,20 @@ mod tests {
         // the shopping list counts each item over the expected tries
         let ex = all.shopping.iter().find(|x| x.item == "Orb of Transmutation" || x.item.ends_with("Orb of Transmutation")).unwrap();
         assert!(ex.qty >= 1.0 && ex.unit_ex.is_some());
+    }
+
+    #[test]
+    fn a_missed_slam_suggests_one_forgemark() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let it = parse("Item Class: Boots\nRarity: Rare\nOnslaught Track\nVaal Greaves\n--------\nItem Level: 82\n--------\n+150 to maximum Life\n85% increased Armour\n30% increased Movement Speed\n+38% to Fire Resistance\n+21% to Chaos Resistance\n+30% to Cold Resistance\n").unwrap();
+        let miss = |league| {
+            let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league };
+            recipe(&it, &cx).unwrap().steps.iter().filter_map(|s| s.on_miss.clone()).collect::<Vec<_>>().join(" ")
+        };
+        assert!(miss(true).contains("Incurable Hide"), "{}", miss(true));
+        assert!(!miss(false).contains("Forgemark"));
     }
 
     /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture

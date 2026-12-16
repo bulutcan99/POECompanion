@@ -468,7 +468,7 @@ fn k_class(class: &str, k: &Knowledge, list: &[&str]) -> bool {
     k.class_in(class, &list.iter().map(|s| s.to_string()).collect::<Vec<_>>())
 }
 
-fn forgemark_tiers(class: &str, k: &Knowledge) -> Option<[&'static str; 3]> {
+pub(crate) fn forgemark_tiers(class: &str, k: &Knowledge) -> Option<[&'static str; 3]> {
     if class == "Jewel" {
         Some(["Raw Bloodstone"; 3])
     } else if k.class_in(class, &["Ring".into(), "Amulet".into()]) {

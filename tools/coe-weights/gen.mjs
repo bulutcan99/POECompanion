@@ -10,7 +10,7 @@
 // the Craft of Exile base that our base group's items belong to.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { betaWeights, BETA_NOTE } from "./beta.mjs";
+import { applyOverrides, betaWeights, BETA_NOTE } from "./beta.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const URL_DATA = "https://www.craftofexile.com/json/poe2/main/poec_data.json";
@@ -167,6 +167,8 @@ for (const [gi, g] of Object.entries(db.groups)) {
   if (Object.keys(borrowed).length && !placeholder) groups[gi].borrowed = borrowed;
   if (placeholder) groups[gi].placeholder = true;
 }
+
+console.log("1.0 changes from the beta:", applyOverrides(db, groups).join(", "));
 
 const result = {
   _comment:

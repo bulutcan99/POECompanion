@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 const beta = JSON.parse(readFileSync(root + "tools/coe-weights/beta-1.0.0.1.json", "utf8"));
 
 export const BETA_NOTE =
-  "Groups marked placeholder (Craft of Exile's main data has only the placeholder 1 there) and beta take the class weights of Craft of Exile beta's PoE2 1.0.0.1 data (tools/coe-weights/beta-1.0.0.1.json).";
+  "Groups marked placeholder (Craft of Exile's main data has only the placeholder 1 there) and beta take the class weights of Craft of Exile beta's PoE2 1.0.0.1 data, and groups marked beta_overrides its 1.0 changes (tools/coe-weights/beta-1.0.0.1.json).";
 
 // the beta's class for a group: weapon classes by name, armour by class and STR/DEX/INT tag
 const PLURAL = { "Body Armour": "Body Armours", Helmet: "Helmets", Gloves: "Gloves", Boots: "Boots" };
@@ -39,6 +39,25 @@ export function betaWeights(db, gi) {
   return { cls, weights: out };
 }
 
+// PoE2 1.0's changes in groups the main data has weights for: our mod id -> weight, by group; checked that every
+// mod is in the group with a weight already
+export function applyOverrides(db, groups) {
+  const done = [];
+  for (const [baseName, w] of Object.entries(beta.overrides ?? {})) {
+    if (baseName.startsWith("_")) continue;
+    const gi = db.bases[baseName]?.group;
+    const g = groups[gi];
+    if (!g) throw new Error(`override base ${baseName} has no group`);
+    for (const [id, v] of Object.entries(w)) {
+      if (!(id in g.weights)) throw new Error(`override ${id} is not weighted in group ${gi}`);
+      g.weights[id] = v;
+    }
+    g.beta_overrides = Object.keys(w).length;
+    done.push(`${gi} ${baseName} (${Object.keys(w).length})`);
+  }
+  return done;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const db = JSON.parse(readFileSync(root + "data/moddb.json", "utf8"));
   const file = root + "data/weights.json";
@@ -52,6 +71,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     g.beta = b.cls;
     filled.push(`${gi} ${b.cls}`);
   }
+  const over = applyOverrides(db, w.groups);
+  console.log(`1.0 changes from the beta: ${over.join(", ")}`);
   if (!w._comment.includes(BETA_NOTE)) w._comment += " " + BETA_NOTE;
   writeFileSync(file, JSON.stringify(w));
   console.log(`filled from Craft of Exile beta ${beta.version}: ${filled.join(", ") || "none"}`);

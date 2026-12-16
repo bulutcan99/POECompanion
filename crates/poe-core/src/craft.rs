@@ -119,6 +119,9 @@ struct SpecialEssence {
     text: String,
     affix: String,
     family: Option<String>,
+    /// the second line of a two-stat mod (Celestial and Transcendent Alloy)
+    #[serde(default)]
+    also: Option<String>,
 }
 
 #[derive(Deserialize)]

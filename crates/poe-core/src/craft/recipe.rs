@@ -452,11 +452,20 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                                                                   // join the lines of a hybrid mod (a plain copy or a screenshot shows them one under the other)
     let raw: Vec<&ItemMod> = item.explicit_mods().collect();
     let mut mods: Vec<ItemMod> = Vec::new();
+    // a two-stat special mod (Celestial / Transcendent Alloy) for this class whose lines are a and b
+    let special_pair = |a: &str, b: &str| {
+        cx.k.special.iter().find(|e| {
+            cx.k.class_in(&class, &e.classes)
+                && same_shape(&mid_value(&e.text), a)
+                && e.also.as_deref().is_some_and(|x| same_shape(&mid_value(x), b))
+        })
+    };
     let mut i = 0;
     while i < raw.len() {
         let m = raw[i];
         if let Some(n) = raw.get(i + 1) {
-            if !m.text.contains('\n') && n.source == m.source && cx.db.is_hybrid_pair(base, &m.text, &n.text) {
+            let pair = special_pair(&m.text, &n.text).is_some() || cx.db.is_hybrid_pair(base, &m.text, &n.text);
+            if !m.text.contains('\n') && n.source == m.source && pair {
                 let mut j = m.clone();
                 j.text = format!("{}\n{}", m.text, n.text);
                 mods.push(j);
@@ -481,6 +490,36 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 level: None,
                 via: None,
             });
+            continue;
+        }
+        // an Alloy's two-stat mod: its lines can look like low tiers of normal mods, so it's matched first
+        let alloy_pair = m.text.split_once('\n').and_then(|(a, b)| special_pair(a, b));
+        let special_line = alloy_pair.or_else(|| {
+            if m.source == ModSource::Fractured || cx.db.identify(base, Some(probe_ilvl), m).is_some() {
+                return None;
+            }
+            // Alloys (Runes of Aldur, core in 1.0) and the corrupted essences give mods outside the normal pool
+            cx.k.special.iter().find(|e| e.also.is_none() && cx.k.class_in(&class, &e.classes) && same_shape(&mid_value(&e.text), &text))
+        });
+        if let Some(e) = special_line {
+            targets.push(TargetMod {
+                text: text.clone(),
+                kind: "special_essence",
+                family: e.family.clone(),
+                affix: Some(e.affix.clone()),
+                tier: None,
+                tiers: None,
+                level: None,
+                via: Some(e.name.clone()),
+            });
+            match &perfect_ess {
+                None => perfect_ess = Some((e.name.clone(), e.affix.clone(), text)),
+                Some((other, _, _)) => notes.push(t(
+                    lang,
+                    &format!("Bir item'da yalnızca bir crafted mod olur: {other} ve {} ikisi birden konamaz. Rota ilkini kurar.", e.name),
+                    &format!("An item holds one crafted mod only: {other} and {} can't both go on. The route builds the first.", e.name),
+                )),
+            }
             continue;
         }
         if let Some(info) = cx.db.identify(base, Some(probe_ilvl), m) {
@@ -1240,13 +1279,13 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             t(
                 lang,
                 &format!(
-                    "Garanti ekler: \"{text}\". {}{} Essence {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.",
+                    "Garanti ekler: \"{text}\". {}{} {name} {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.",
                     if full { format!("Item dolu: essence yer açmak için bir {side} silmek zorunda, Crystallisation omen'i gerekmez.") } else { format!("{omen} ile yalnızca {side} silinir.") },
                     if on_side < 3 { " Önce o tarafa bir dolgu mod ekle (Exalt)." } else { "" },
                     p * 100.0
                 ),
                 &format!(
-                    "Guarantees: \"{text}\". {}{} The essence removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.",
+                    "Guarantees: \"{text}\". {}{} {name} removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.",
                     if full { format!("The item is full: the essence must remove a {side} to make room, so no Crystallisation omen is needed.") } else { format!("With {omen} only a {side} is removed.") },
                     if on_side < 3 { " Add a filler there first (Exalt)." } else { "" },
                     p * 100.0
@@ -1448,6 +1487,26 @@ mod tests {
                 .unwrap();
         let r = recipe(&it, &cx).expect("recipe");
         assert_eq!(r.targets[0].kind, "normal");
+    }
+
+    #[test]
+    fn alloy_mods_come_from_their_alloy() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // attack speed on a ring only comes from Swift Alloy (poe2db: Rings, suffix)
+        let it = parse("Item Class: Rings\nRarity: Rare\nX\nSapphire Ring\n--------\nItem Level: 82\n--------\n+80 to maximum Life\n+40% to Fire Resistance\n8% increased Attack Speed\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        let a = r.targets.iter().find(|t| t.text.contains("Attack Speed")).unwrap();
+        assert_eq!((a.kind, a.via.as_deref(), a.affix.as_deref()), ("special_essence", Some("Swift Alloy"), Some("suffix")));
+        assert!(r.steps.iter().any(|s| s.title.contains("Swift Alloy")), "{:?}", r.steps.iter().map(|s| &s.title).collect::<Vec<_>>());
+        assert!(!r.notes.iter().any(|n| n.contains("not recognised")), "{:?}", r.notes);
+        // Transcendent Alloy's two lines on a sword are one mod, not a low tier of physical damage
+        let it = parse("Item Class: One Hand Swords\nRarity: Rare\nX\nDark Blade\n--------\nItem Level: 82\n--------\n18% increased Physical Damage\n+8 to all Attributes\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert_eq!(r.targets.len(), 1, "{:?}", r.targets);
+        assert_eq!(r.targets[0].via.as_deref(), Some("Transcendent Alloy"));
     }
 
     #[test]

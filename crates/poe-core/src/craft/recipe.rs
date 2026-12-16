@@ -524,6 +524,34 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         mods.push(m.clone());
         i += 1;
     }
+    // a screenshot or plain copy sums equal stats of two mods into one line: split it back
+    let mut k = 0;
+    while k < mods.len() {
+        if let Some((a, b)) = cx.db.split_sum(base, probe_ilvl, &mods[k]) {
+            notes.push(t(
+                lang,
+                &format!(
+                    "\"{}\" satırı iki modun toplamı olarak okundu: \"{}\" + \"{b}\" (oyun aynı stat'ları tek satırda gösterir).",
+                    mods[k].text.lines().next().unwrap_or(""),
+                    a.replace('\n', " / ")
+                ),
+                &format!(
+                    "Read \"{}\" as the sum of two mods: \"{}\" + \"{b}\" (the game shows equal stats on one line).",
+                    mods[k].text.lines().next().unwrap_or(""),
+                    a.replace('\n', " / ")
+                ),
+            ));
+            let mut n = mods[k].clone();
+            n.text = b;
+            n.affix = None;
+            n.tier = None;
+            mods[k].text = a;
+            mods.insert(k + 1, n);
+            k += 2;
+        } else {
+            k += 1;
+        }
+    }
     for m in &mods {
         let text = m.text.clone();
         if optional.iter().any(|o| o.trim() == text.trim()) {
@@ -1792,6 +1820,22 @@ mod tests {
         let it = parse("Item Class: Bows\nRarity: Rare\nX\nWarmonger Bow\n--------\nItem Level: 82\n--------\n138% increased Physical Damage\nAdds 24 to 33 Physical Damage\n19% increased Attack Speed\n").unwrap();
         let r = recipe(&it, &cx).expect("recipe");
         assert!(r.targets.iter().any(|t| t.via.as_deref() == Some("Greater Essence of Abrasion")), "{:?}", r.targets);
+    }
+
+    #[test]
+    fn a_summed_line_splits_into_two_mods() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // Fre drik's 1.0 helmet: 137% = the % mod + the Energy Shield / Life hybrid, shown as one line
+        let it = parse("Item Class: Helmets\nRarity: Rare\nX\nSorcerous Tiara\n--------\nItem Level: 82\n--------\n+29% to Cold Resistance\n137% increased Energy Shield\n+48 to maximum Life\n+38% to Lightning Resistance\n+66 to maximum Energy Shield\n18% increased Rarity of Items found\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        let fams: Vec<&str> = r.targets.iter().filter_map(|t| t.family.as_deref()).collect();
+        assert!(fams.contains(&"LocalEnergyShieldPercent"), "{fams:?}");
+        assert!(fams.contains(&"LocalIncreasedEnergyShieldAndLife"), "{fams:?}");
+        assert_eq!(r.targets.len(), 6, "{:?}", r.targets);
+        assert!(r.notes.iter().any(|n| n.contains("sum of two mods")));
     }
 
     #[test]

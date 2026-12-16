@@ -157,6 +157,18 @@ pub struct ModDb {
 
 /// Bir satirin "kalibi": sayilar `#` olur, araliklar degerleriyle birlikte doner.
 /// Item satirlarinda `120(100-129)` gibi gelismis aralik ekini atlar.
+/// `line` with its first number replaced by `v` (whole numbers stay whole).
+fn with_first_number(line: &str, v: f64) -> String {
+    let b: Vec<char> = line.chars().collect();
+    let Some(i) = b.iter().position(|c| c.is_ascii_digit()) else { return line.to_string() };
+    let mut j = i;
+    while j < b.len() && (b[j].is_ascii_digit() || b[j] == '.') {
+        j += 1;
+    }
+    let n = if v.fract() == 0.0 { format!("{v:.0}") } else { format!("{v:.1}") };
+    format!("{}{n}{}", b[..i].iter().collect::<String>(), b[j..].iter().collect::<String>())
+}
+
 pub fn shape(s: &str) -> (String, Vec<[f64; 2]>) {
     let b: Vec<char> = s.chars().collect();
     let mut out = String::new();
@@ -336,6 +348,76 @@ impl ModDb {
         let g = self.group(base);
         let key = shape(&format!("{a} / {b}")).0;
         self.shapes.get(&key).is_some_and(|v| v.iter().any(|(id, _)| self.in_group(g, id).is_some()))
+    }
+
+    /// A tooltip line summed from two mods: a plain copy or a screenshot shows equal stats as one line ("137% increased
+    /// Energy Shield" = 95% from the % mod + 42% from the Energy Shield / Life hybrid; Fre drik's 1.0 helmet). When the
+    /// first value of `m` (one mod, maybe a hybrid's joined lines) is above every tier of the family it matches, and the
+    /// rest fits a tier of another family of this base with that line, returns `m`'s text with its share and the other
+    /// mod's line. Tiers are tried best first.
+    pub fn split_sum(&self, base: &Base, ilvl: u32, m: &ItemMod) -> Option<(String, String)> {
+        if m.name.is_some() {
+            return None;
+        }
+        let g = self.group(base);
+        let lines: Vec<&str> = m.text.lines().collect();
+        let (sh, vals) = shape(lines.first()?);
+        if vals.len() != 1 {
+            return None;
+        }
+        let v = vals[0][0];
+        let info = self.identify(base, Some(ilvl), m)?;
+        // (side, family, per tier best first: [lo, hi] of the line, the mod's other lines' ranges)
+        let tiers_of = |side: &str, fam: &str| -> Vec<([f64; 2], Vec<[f64; 2]>, usize)> {
+            let mut out = Vec::new();
+            for id in self.family_list(g, side, fam).into_iter().flatten().rev() {
+                let d = &self.mods[id];
+                if d.ilvl > ilvl {
+                    continue;
+                }
+                let parts: Vec<&str> = d.text.split(" / ").collect();
+                let Some(at) = parts.iter().position(|p| shape(p).0 == sh) else { continue };
+                let r = shape(parts[at]).1;
+                if r.len() != 1 {
+                    continue;
+                }
+                let others: Vec<[f64; 2]> = parts.iter().enumerate().filter(|(i, _)| *i != at).flat_map(|(_, p)| shape(p).1).collect();
+                out.push((r[0], others, parts.len()));
+            }
+            out
+        };
+        let side = info.affix.as_str();
+        let own = tiers_of(side, &info.family);
+        if own.is_empty() || own.iter().any(|(r, _, _)| v <= r[1]) {
+            return None;
+        }
+        // the mod's other lines (a hybrid's second stat) must fit the tier picked for it
+        let rest_vals: Vec<f64> = lines.iter().skip(1).flat_map(|l| shape(l).1).map(|x| x[0]).collect();
+        let fits = |others: &Vec<[f64; 2]>| {
+            others.len() == rest_vals.len() && others.iter().zip(&rest_vals).all(|(r, x)| *x >= r[0] && *x <= r[1])
+        };
+        for (r, others, n) in &own {
+            if *n != lines.len() || !fits(others) {
+                continue;
+            }
+            for s2 in ["prefix", "suffix"] {
+                for fam in g.mods.get(s2).into_iter().flat_map(|f| f.keys()) {
+                    if *fam == info.family {
+                        continue;
+                    }
+                    for (r2, _, n2) in tiers_of(s2, fam) {
+                        if n2 != 1 || v < r[0] + r2[0] || v > r[1] + r2[1] {
+                            continue;
+                        }
+                        let x = (v - r2[1]).max(r[0]).min(r[1]);
+                        let mut a = vec![with_first_number(lines[0], x)];
+                        a.extend(lines.iter().skip(1).map(|l| l.to_string()));
+                        return Some((a.join("\n"), with_first_number(lines[0], v - x)));
+                    }
+                }
+            }
+        }
+        None
     }
 
     pub fn identify(&self, base: &Base, ilvl: Option<u32>, m: &ItemMod) -> Option<ModInfo> {

@@ -168,9 +168,9 @@
       { "match": "Crimson Iron", "note": "En fazla item level 64 (Craft of Exile 1.0 verisi). Silah ve quiver." },
       { "match": "Scarlet Hide", "note": "En fazla item level 64 (Craft of Exile 1.0 verisi). Zırh ve belt." },
       { "match": "Vermilion Gold", "note": "En fazla item level 64 (Craft of Exile 1.0 verisi). Amulet ve ring." },
-      { "match": "Crimson Copper", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi)." },
-      { "match": "Crimson Leather", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi)." },
-      { "match": "Crimson Silver", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi)." }
+      { "match": "Crimson Copper", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi). Essence ve desecrated modlarda da çalışır (GhazzyTV, 1.0)." },
+      { "match": "Crimson Leather", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi). Essence ve desecrated modlarda da çalışır (GhazzyTV, 1.0)." },
+      { "match": "Crimson Silver", "note": "Upgrading Forgemark: modun tier'ını 1 yükseltir; yalnızca Act 1–2, en fazla item level 35 (oyun metni, Craft of Exile 1.0 verisi). Essence ve desecrated modlarda da çalışır (GhazzyTV, 1.0)." }
   ] },
   { "id": "idols", "name": "Idol", "summary": "Idol'ler.", "ninja_types": ["Idols"], "verified": true, "source": "", "rules": [] },
   { "id": "verisium", "name": "Verisium", "summary": "Verisium ve alloy'lar.", "ninja_types": ["Verisium"], "verified": true, "source": "", "rules": [] },

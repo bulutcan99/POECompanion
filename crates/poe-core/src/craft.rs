@@ -462,6 +462,10 @@ fn bone_for(class: &str, k: &Knowledge) -> Option<&'static str> {
 
 /// The plain, Greater and Perfect Forgemark for this item class (Iron: weapons and quivers, Hide: armour and belts,
 /// Gold: jewellery; jewels only have the plain Raw Bloodstone).
+fn k_class(class: &str, k: &Knowledge, list: &[&str]) -> bool {
+    k.class_in(class, &list.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+}
+
 fn forgemark_tiers(class: &str, k: &Knowledge) -> Option<[&'static str; 3]> {
     if class == "Jewel" {
         Some(["Raw Bloodstone"; 3])
@@ -1362,7 +1366,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                             base_odds,
                             "dusuk",
                             None,
-                            55 + 5 * keepers,
+                            // nothing in the pool fits the goal: still listed, but below the steps that can hit
+                            55 + 5 * keepers - if !all.is_empty() && all_hit == 0 { 30 } else { 0 },
                         );
                         // Omen of the Sovereign / Liege / Blackblooded: the weapon or jewellery desecration gives a mod
                         // of that Lich; suggest the Lich whose pool fits best, when it beats the plain bone
@@ -1416,6 +1421,59 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     None,
                     5,
                 );
+            }
+
+            // Desecrate/essence cycle: when every mod of a full side but one is fractured, a bone with that side's
+            // Necromancy omen can only replace that one mod, and a Perfect Essence of that side can only remove the
+            // desecrated mod again (adding its own). Cycle until one of the 3 revealed options fits; no Omen of Light.
+            if let Some(b) = bone.filter(|b| *b != "Cranium") {
+                for side in ["prefix", "suffix"] {
+                    let on: Vec<&ModEval> = st.on_side(side).collect();
+                    let free: Vec<&&ModEval> = on.iter().filter(|m| m.source != ModSource::Fractured).collect();
+                    if st.open(side) > 0 || free.len() != 1 || on.len() < 2 || !State::junk(free[0]) {
+                        continue;
+                    }
+                    let essence =
+                        cx.k.essences
+                            .iter()
+                            .flat_map(|e| e.perfect.iter().map(move |p| (e, p)))
+                            .filter(|(e, p)| cx.k.class_in(class, &p.classes) && p.affix.as_deref().unwrap_or(&e.affix) == side)
+                            .map(|(e, _)| format!("Perfect Essence of {}", e.name))
+                            .min_by(|a, b| {
+                                let pa = cx.prices.ex(a).unwrap_or(f64::MAX);
+                                let pb = cx.prices.ex(b).unwrap_or(f64::MAX);
+                                pa.partial_cmp(&pb).unwrap_or(std::cmp::Ordering::Equal)
+                            });
+                    let Some(essence) = essence else { continue };
+                    let mut taken = st.present.clone();
+                    if let Some(i) = &free[0].info {
+                        taken.remove(&i.family);
+                    }
+                    let pool = crate::desecrated::pool(&st.base.tags, st.ilvl, &[side], None, &taken);
+                    let hit = pool.iter().filter(|m| desecrated_fits(st, m)).count();
+                    let p = crate::desecrated::any_of_three(hit, pool.len());
+                    if p <= 0.0 {
+                        continue;
+                    }
+                    let bone_name = if st.ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
+                    let omen = if side == "prefix" { "Omen of Sinistral Necromancy" } else { "Omen of Dextral Necromancy" };
+                    let pct = p * 100.0;
+                    let n = pool.len();
+                    cx.step(
+                        &mut out,
+                        t(lang, &format!("Desecrate/essence döngüsü ({side})"), &format!("Desecrate/essence cycle ({side})")),
+                        t(
+                            lang,
+                            &format!("Bu tarafta fractured olmayan tek mod var. {bone_name} + {omen} yalnızca onu değiştirir; seçenek kötüyse {essence} yalnızca desecrated modu siler (kendi modunu ekler), sonra tekrar kemik. Omen of Light gerekmez. Havuz {n} mod, {hit} tanesi hedefe uyar: döngü başına 3 seçenekten en az biri uyar ~%{pct:.0} (ağırlıklar bilinmediği için eşit varsayıldı)."),
+                            &format!("Only one mod on this side isn't fractured. {bone_name} + {omen} can only replace it; if the options are bad, {essence} can only remove the desecrated mod (adding its own), then bone again. No Omen of Light needed. Pool {n} mods, {hit} fit: per cycle at least one of the 3 options fits ~{pct:.0}% (weights unknown, assumed equal)."),
+                        ),
+                        &[bone_name.as_str(), omen, essence.as_str()],
+                        Some(Odds { hit: hit as u32, of: n as u32, p, weighted: false, w: None }),
+                        "orta",
+                        None,
+                        66 + 5 * keepers,
+                    );
+                }
             }
 
             // Perfect essence + Crystallisation (crafted slot bos ve zayif mod varsa)
@@ -1538,6 +1596,46 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     None,
                     65,
                 );
+            }
+
+            // Upgrading Forgemark (Crimson Copper / Leather / Silver, item level 35 or lower): the chosen mod goes up
+            // one tier at the Reforging Bench and becomes fractured. A leveling tool; the bench reforges an item once,
+            // so other marks belong on the same item before it goes in.
+            if cx.league && !st.fractured && st.ilvl <= 35 {
+                let upgrader = if k_class(class, cx.k, &["@martial", "@caster", "Sceptre", "Quiver"]) {
+                    Some("Crimson Copper")
+                } else if k_class(class, cx.k, &["@armour", "@shield", "Focus", "Belt"]) {
+                    Some("Crimson Leather")
+                } else if k_class(class, cx.k, &["Ring", "Amulet"]) {
+                    Some("Crimson Silver")
+                } else {
+                    None
+                };
+                let best = st
+                    .mods
+                    .iter()
+                    .filter(|m| m.source != ModSource::Fractured && State::keeper(m))
+                    .filter_map(|m| m.info.as_ref().map(|i| (m, i)))
+                    .filter(|(_, i)| i.tier > 1)
+                    .min_by_key(|(m, i)| (m.relevance != Relevance::Core, i.tier));
+                if let (Some(mat), Some((m, i))) = (upgrader, best) {
+                    let line = m.text.lines().next().unwrap_or("");
+                    let (from, to) = (i.tier, i.tier - 1);
+                    cx.step(
+                        &mut out,
+                        format!("{mat}: {}", t(lang, "modu bir tier yükselt", "upgrade a mod one tier")),
+                        t(
+                            lang,
+                            &format!("\"{line}\" üzerine Upgrading Forgemark koy (item level 35'e kadar): Reforging Bench'te T{from} → T{to} olur ve fractured kalır. Bench item'ı bir kez reforge eder; zayıf modlara Forgemark'ları da aynı seferde koy."),
+                            &format!("Put an Upgrading Forgemark on \"{line}\" (item level 35 or lower): at the Reforging Bench it goes T{from} → T{to} and stays fractured. The bench reforges an item once, so mark weak mods with Forgemarks in the same go."),
+                        ),
+                        &[mat],
+                        Some(Odds { hit: 1, of: 1, p: 1.0, weighted: false, w: None }),
+                        "dusuk",
+                        None,
+                        60 + 5 * keepers,
+                    );
+                }
             }
 
             // Reforging (Conquerors)
@@ -2409,6 +2507,29 @@ Item Level: 82
         let s = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Omen of Catalysing Exaltation")).expect("catalysing step");
         assert!(s.odds.is_none(), "the boost size is unknown");
         assert!(s.uses[0].ends_with("Catalyst"));
+    }
+
+    #[test]
+    fn upgrading_forgemark_only_up_to_item_level_35() {
+        let f = fx();
+        let text = |ilvl: u32| {
+            format!("Item Class: Boots\nRarity: Rare\nGrim Track\nFeatherweight Boots\n--------\nItem Level: {ilvl}\n--------\n+40 to maximum Life\n20% increased Movement Speed\n+12% to Fire Resistance\n")
+        };
+        let r = report(&parse(&text(30)).unwrap(), Some("boots-ms"), &f.cx()).unwrap();
+        let s = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Crimson Leather")).expect("upgrading step");
+        assert!(s.detail.contains("→"), "{}", s.detail);
+        let r = report(&parse(&text(40)).unwrap(), Some("boots-ms"), &f.cx()).unwrap();
+        assert!(!r.steps.iter().any(|s| s.uses.iter().any(|u| u == "Crimson Leather")));
+    }
+
+    #[test]
+    fn desecrate_essence_cycle_when_one_side_has_one_free_mod() {
+        let f = fx();
+        let it = parse("Item Class: Amulets\nRarity: Rare\nHypnotic Choker\nAmber Amulet\n--------\nItem Level: 82\n--------\n+124 to maximum Life\n+40% to Cold Resistance (fractured)\n+38% to Fire Resistance (fractured)\n10% increased Light Radius\n+30 to Accuracy Rating\n").unwrap();
+        let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
+        let c = r.steps.iter().find(|s| s.title.contains("cycle") || s.title.contains("döngüsü")).expect("cycle step");
+        assert!(c.uses.iter().any(|u| u == "Omen of Dextral Necromancy"));
+        assert!(c.uses.iter().any(|u| u.starts_with("Perfect Essence")));
     }
 
     #[test]

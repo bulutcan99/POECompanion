@@ -883,12 +883,62 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 0.0
             }
         };
+        // the target that would cost most to slam later can be fished alone on cheap Transmutes instead (the +4 minion
+        // sceptre of MinionCasualMaster's 1.0 craft: the base was bought with it)
+        let focus: Option<Want> = (|| {
+            let (any_name, _, e_any) = plan.pick(&TRANSMUTES, &[], pt, None)?;
+            let slam = |w: &Want| -> Option<f64> {
+                let one = vec![w.clone()];
+                let pw = |lvl: u32| {
+                    let x = plan.weights(&w.side, lvl, &one);
+                    if x.total > 0.0 {
+                        x.hit / x.total
+                    } else {
+                        0.0
+                    }
+                };
+                plan.pick(&EXALTS, &[side_omen("Exaltation", &w.side)], pw, plan.fix_cost(&w.side)).and_then(|x| x.2)
+            };
+            let (hard, e_hard) = wants.iter().filter_map(|w| slam(w).map(|e| (w.clone(), e))).max_by(|a, b| a.1.total_cmp(&b.1))?;
+            let one = vec![hard.clone()];
+            let pf = |lvl: u32| {
+                let a = plan.weights("prefix", lvl, &one);
+                let b = plan.weights("suffix", lvl, &one);
+                let tot = a.total + b.total;
+                if tot > 0.0 {
+                    (a.hit + b.hit) / tot
+                } else {
+                    0.0
+                }
+            };
+            let (_, _, e_focus) = plan.pick(&TRANSMUTES, &[], pf, None)?;
+            // with any target, the likeliest lands first and the hard one is slammed later
+            let lvl = TRANSMUTES.iter().find(|x| x.0 == any_name).map(|x| x.1).unwrap_or(0);
+            let side = if plan.weights("prefix", lvl, &wants).hit >= plan.weights("suffix", lvl, &wants).hit { "prefix" } else { "suffix" };
+            let first = plan.likely(side, lvl, &wants)?;
+            if first.text == hard.text {
+                return None;
+            }
+            let saved = e_hard - slam(&first).unwrap_or(0.0);
+            (e_focus? - e_any? < saved).then_some(hard)
+        })();
+        let tw: Vec<Want> = focus.clone().map(|f| vec![f]).unwrap_or_else(|| wants.clone());
+        let pt = |lvl: u32| {
+            let a = plan.weights("prefix", lvl, &tw);
+            let b = plan.weights("suffix", lvl, &tw);
+            let tot = a.total + b.total;
+            if tot > 0.0 {
+                (a.hit + b.hit) / tot
+            } else {
+                0.0
+            }
+        };
         if let Some((tname, p1, _)) = plan.pick(&TRANSMUTES, &[], pt, None) {
             let lvl = TRANSMUTES.iter().find(|x| x.0 == tname).map(|x| x.1).unwrap_or(0);
-            let a = plan.weights("prefix", lvl, &wants);
-            let b = plan.weights("suffix", lvl, &wants);
+            let a = plan.weights("prefix", lvl, &tw);
+            let b = plan.weights("suffix", lvl, &tw);
             let first_side = if a.hit >= b.hit { "prefix" } else { "suffix" };
-            let first = plan.likely(first_side, lvl, &wants);
+            let first = plan.likely(first_side, lvl, &tw);
             // Augment on the other side, if a target is wanted there
             let aug_side = other(first_side);
             let mut aug: Option<(&'static str, f64)> = None;
@@ -913,27 +963,41 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             let p2 = aug.map(|a| a.1).unwrap_or(1.0);
             let ct = plan.cx.prices.ex(tname);
             let e1 = ct.map(|c| c / p1 / p2);
-            let names: Vec<String> = wants.iter().map(|w| w.text.clone()).collect();
+            let names: Vec<String> = tw.iter().map(|w| w.text.clone()).collect();
             plan.push(
                 tname.to_string(),
                 t(
                     lang,
                     &format!(
-                        "Beyaz base'e at; hedef modlardan biri gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base).{}",
+                        "Beyaz base'e at; {} gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base).{}",
+                        focus
+                            .as_ref()
+                            .map(|f| format!("\"{}\" (sonra slam ile en pahalı mod)", f.text))
+                            .unwrap_or_else(|| "hedef modlardan biri".into()),
                         p1 * 100.0,
                         1.0 / p1,
                         if p1 < 0.1 {
-                            format!(" Şans düşük: trade'de bu modlardan biriyle magic bir {base_name} almak çoğu zaman daha ucuzdur.")
+                            format!(
+                                " Şans düşük: trade'de {} magic bir {base_name} almak çoğu zaman daha ucuzdur.",
+                                if focus.is_some() { "bu modla" } else { "bu modlardan biriyle" }
+                            )
                         } else {
                             String::new()
                         }
                     ),
                     &format!(
-                        "On a white base; a new base each try until one of the target mods lands. Chance ~{:.1}% (~{:.0} bases).{}",
+                        "On a white base; a new base each try until {} lands. Chance ~{:.1}% (~{:.0} bases).{}",
+                        focus
+                            .as_ref()
+                            .map(|f| format!("\"{}\" (the costliest mod to slam later)", f.text))
+                            .unwrap_or_else(|| "one of the target mods".into()),
                         p1 * 100.0,
                         1.0 / p1,
                         if p1 < 0.1 {
-                            format!(" Low odds: a magic {base_name} with one of these mods bought on trade is often cheaper.")
+                            format!(
+                                " Low odds: a magic {base_name} with {} bought on trade is often cheaper.",
+                                if focus.is_some() { "this mod" } else { "one of these mods" }
+                            )
                         } else {
                             String::new()
                         }

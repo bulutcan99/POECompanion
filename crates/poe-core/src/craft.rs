@@ -1341,19 +1341,9 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         let name = format!("{tier} {b}");
                         let name = if cx.prices.ex(&name).is_some() || b == "Cranium" { name } else { format!("Preserved {b}") };
                         let name = if b == "Cranium" { "Preserved Cranium".to_string() } else { name };
-                        let side_omen = if b == "Cranium" {
-                            None
-                        } else if open_p > 0 && open_s == 0 {
-                            Some("Omen of Sinistral Necromancy")
-                        } else if open_s > 0 && open_p == 0 {
-                            Some("Omen of Dextral Necromancy")
-                        } else {
-                            None
-                        };
-                        let mut uses: Vec<&str> = vec![name.as_str()];
-                        if let Some(o) = side_omen {
-                            uses.push(o);
-                        }
+                        // with one side open the bone can only go there: no Necromancy omen needed (Sheepishly's
+                        // and SaVeQ's 1.0 crafts); the omens matter only for a full side (the cycle below)
+                        let uses: Vec<&str> = vec![name.as_str()];
                         // Sceptre'lerde ozel (exclusive) desecrated mod yok.
                         let excl = if st.ilvl >= 65 && b != "Cranium" && class != "Sceptre" {
                             t(lang, " ilvl 65+: seçeneklerden biri özel (exclusive) mod.", " ilvl 65+: one option is an exclusive mod.")
@@ -1367,11 +1357,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         );
                         // the three options come from the desecrated pool of the open side(s) (game files; weights
                         // hidden, assumed equal): chance at least one fits the goal
-                        let sides: Vec<&str> = match side_omen {
-                            Some("Omen of Sinistral Necromancy") => vec!["prefix"],
-                            Some(_) => vec!["suffix"],
-                            None => ["prefix", "suffix"].into_iter().filter(|s| st.open(s) > 0).collect(),
-                        };
+                        let sides: Vec<&str> = ["prefix", "suffix"].into_iter().filter(|s| st.open(s) > 0).collect();
                         let fits = |m: &crate::desecrated::DesecratedMod| desecrated_fits(st, m);
                         let all = crate::desecrated::pool(&st.base.tags, st.ilvl, &sides, None, &st.present);
                         let all_hit = all.iter().filter(|m| fits(m)).count();

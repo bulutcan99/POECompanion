@@ -22,6 +22,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   - Advisor: the desecrate/essence cycle can close with the cheapest Alloy or corrupted essence of that side, not only a Perfect Essence (SaVeQ's 1.0 tech).
   - Bases whose implicit changes room per side (Absent Amulet 2/2, Penumbra Ring 5/1, Dusk/Gloam/Tenebrous …) now count that room in the advisor and in routes; `tools/moddb-gen` writes it from the base implicits.
   - Routes: a bone needs a rare item, so a route whose slam targets all came in the magic stage now makes it rare with a plain Regal first. When the Necromancy omen on every bone try costs more than filling the other side once (Exalt + that side's Exaltation omen), the route fills it instead (SaVeQ's 1.0 belts).
+  - Advisor: with only one side open a bone can only go there, so the Desecrate step no longer adds a Necromancy omen.
 - **Forgemark instead of Omen of Light** for a bad desecrated mod: a marked mod stops counting as desecrated, so another bone can go on for a fraction of the price (the mark turns into a random fractured mod at the bench; a bone on a full side can delete one of its mods). Upgrading Forgemarks also go past what the item level allows (from Keyson's 1.0 video).
 - The Upgrading Forgemark step now marks every valuable mod below the top tier in one go, essence and desecrated mods included: the bench reforges an item once (from GhazzyTV's 1.0 crafting currency video).
 From 1.0 craft videos (GhazzyTV, SaVeQ, P4wnyhof, Belton, MazBro, XTheFarmerX, Raxxanterax):

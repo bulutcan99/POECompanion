@@ -425,6 +425,15 @@ impl ModDb {
 
     /// Like `open_families`, for currency with a minimum modifier level (Greater/Perfect orbs, Ancient bones):
     /// only tiers whose level is at least `min_lvl` can roll, and families with no such tier drop out.
+    /// Two families that can't be on one item: they share a mod group, or one blocks the other.
+    pub fn excludes(&self, base: &Base, a: &str, b: &str) -> bool {
+        let mg = self.modgroups.get(&base.group);
+        let groups_of = |fam: &str| -> Vec<String> { mg.and_then(|m| m.get(fam)).cloned().unwrap_or_else(|| vec![fam.to_string()]) };
+        let ga = groups_of(a);
+        let blocks = |x: &str, y: &str| self.blocks.get(&base.group).and_then(|b| b.get(x)).is_some_and(|l| l.iter().any(|f| f == y));
+        groups_of(b).iter().any(|g| ga.contains(g)) || blocks(a, b) || blocks(b, a)
+    }
+
     pub fn open_families_min(&self, base: &Base, ilvl: u32, side: &str, present: &HashSet<String>, min_lvl: u32) -> Vec<FamilyOption> {
         let g = self.group(base);
         let Some(fams) = g.mods.get(side) else { return Vec::new() };

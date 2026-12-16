@@ -8,7 +8,7 @@
 
 use super::{blood_for, bone_for, t, Ctx};
 use crate::moddb::{shape, Base, ModInfo};
-use crate::parser::{ItemMod, ModSource, ParsedItem, Rarity};
+use crate::parser::{Affix, ItemMod, ModSource, ParsedItem, Rarity};
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 
@@ -203,6 +203,7 @@ impl Plan<'_> {
         on_miss: Option<String>,
     ) {
         let cost = if uses.is_empty() { None } else { self.price(&uses) };
+        let expected = expected.filter(|e| e.is_finite());
         match expected {
             Some(e) => self.total += e,
             None if p.is_some() || !uses.is_empty() => self.partial = true,
@@ -631,6 +632,33 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         }
         targets.push(TargetMod { text, kind: "unknown", family: None, affix: None, tier: None, tiers: None, level: None, via: None });
     }
+    // one text on both sides (an amulet's prefix and suffix Rarity of Items found): a second line of a family is the
+    // other side's family when that side has the text
+    let mut fam_lines: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, w) in wants.iter().enumerate() {
+        fam_lines.entry(w.family.clone()).or_default().push(i);
+    }
+    for idx in fam_lines.into_values().filter(|v| v.len() > 1) {
+        // the line with the lower mod level moves first
+        let mut idx = idx;
+        idx.sort_by_key(|&i| wants[i].level);
+        for &i in idx.iter().take(idx.len() - 1) {
+            let other_side = if wants[i].side == "prefix" { Affix::Suffix } else { Affix::Prefix };
+            let m = ItemMod { text: wants[i].text.clone(), source: ModSource::Explicit, affix: Some(other_side), tier: None, name: None };
+            let Some(info) = cx.db.identify(base, Some(probe_ilvl), &m) else { continue };
+            if info.family == wants[i].family || wants.iter().any(|w| w.family == info.family) {
+                continue;
+            }
+            if let Some(tm) = targets.iter_mut().find(|x| x.text == wants[i].text) {
+                tm.family = Some(info.family.clone());
+                tm.affix = Some(info.affix.clone());
+                tm.tier = Some(info.tier);
+                tm.tiers = Some(info.tiers);
+                tm.level = Some(info.tier_ilvl);
+            }
+            wants[i] = Want { text: wants[i].text.clone(), family: info.family, side: info.affix, level: info.tier_ilvl };
+        }
+    }
     // two mods of one family can't share an item: usually the lines of one hybrid mod, or a misread line
     // keep the better tier (higher mod level) of each family
     let mut best: HashMap<String, u32> = HashMap::new();
@@ -653,6 +681,29 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             lang,
             &format!("Aynı mod ailesinden ikinci satır rotaya alınmadı (bir item'da iki tane olamaz; büyük ihtimalle hibrit bir modun parçası ya da yanlış okundu): {}", dup.join(" · ")),
             &format!("A second line of the same mod family was left out (an item can't hold two; most likely part of a hybrid mod or misread): {}", dup.join(" · ")),
+        ));
+    }
+    // families that share a mod group can't be on one item (e.g. a staff's +level of Cold / Fire / Chaos Spell
+    // Skills): keep the first, say so instead of reporting the rest as unrollable
+    let mut kept: Vec<Want> = Vec::new();
+    let mut clash: Vec<(String, String)> = Vec::new();
+    for w in std::mem::take(&mut wants) {
+        let other = kept
+            .iter()
+            .map(|k| (k.family.as_str(), k.text.as_str()))
+            .chain(fractured.iter().map(|(i, t)| (i.family.as_str(), t.as_str())))
+            .find(|(f, _)| cx.db.excludes(base, f, &w.family));
+        match other {
+            Some((_, t)) => clash.push((w.text.clone(), t.to_string())),
+            None => kept.push(w),
+        }
+    }
+    wants = kept;
+    for (a, b) in &clash {
+        notes.push(t(
+            lang,
+            &format!("\"{a}\" ile \"{b}\" aynı mod grubunda: bir item'da ikisi birden olamaz. Rota \"{b}\" modunu kurar."),
+            &format!("\"{a}\" and \"{b}\" share a mod group: an item can't hold both. The route builds \"{b}\"."),
         ));
     }
     let unknown: Vec<String> = targets.iter().filter(|x| x.kind == "unknown").map(|x| x.text.clone()).collect();
@@ -1073,7 +1124,8 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 let mut best: Option<(Vec<String>, f64, Option<f64>)> = None;
                 for (bone, lvl) in [(plain, 0), (format!("Ancient {b}"), 40)] {
                     let w = plan.weights(side, lvl, &wants);
-                    if w.total <= 0.0 {
+                    // nothing to hit (targets that don't roll on this base): no desecration step at a 0% chance
+                    if w.total <= 0.0 || w.hit <= 0.0 {
                         continue;
                     }
                     let p0 = w.hit / w.total;
@@ -1550,6 +1602,34 @@ mod tests {
     }
 
     #[test]
+    fn one_text_on_both_sides_keeps_both_lines() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // amulets roll Rarity of Items found as a prefix and as a suffix
+        let it = parse("Item Class: Amulets\nRarity: Rare\nX\nGold Amulet\n--------\nItem Level: 82\n--------\n8% increased Rarity of Items found\n17% increased Rarity of Items found\n+129 to maximum Life\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(!r.notes.iter().any(|n| n.contains("second line")), "{:?}", r.notes);
+        let sides: HashSet<_> = r.targets.iter().filter(|t| t.text.contains("Rarity")).filter_map(|t| t.affix.clone()).collect();
+        assert_eq!(sides.len(), 2, "{:?}", r.targets);
+    }
+
+    #[test]
+    fn mods_of_one_group_are_named_not_called_unrollable() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // a staff's spell level families share one mod group (Craft of Exile data)
+        let it = parse("Item Class: Staves\nRarity: Rare\nX\nPermafrost Staff\n--------\nItem Level: 82\n--------\n+4 to Level of all Chaos Spell Skills\n+3 to Level of all Cold Spell Skills\n40% increased Cast Speed\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(r.notes.iter().any(|n| n.contains("share a mod group") && n.contains("Cold Spell")), "{:?}", r.notes);
+        assert!(!r.notes.iter().any(|n| n.contains("don't roll")), "{:?}", r.notes);
+        assert!(r.total_ex.is_some_and(f64::is_finite));
+    }
+
+    #[test]
     fn hinekoras_lock_when_a_long_odds_try_costs_more() {
         let db = ModDb::load_default().unwrap();
         let k = Knowledge::load().unwrap();
@@ -1659,6 +1739,76 @@ mod tests {
         for n in &r.notes {
             eprintln!("NOTE {n}");
         }
+    }
+
+    /// Writes target items to check routes with: for every item class with an archetype, its highest base at item
+    /// level 82 with 4-6 of the archetype's families (core first) at tier 1-3, values at mid-range.
+    /// RECIPE_GEN_DIR=dir cargo test -p poe-core dump_target_items -- --ignored
+    #[test]
+    #[ignore]
+    fn dump_target_items() {
+        let Ok(dir) = std::env::var("RECIPE_GEN_DIR") else { return };
+        std::fs::create_dir_all(&dir).unwrap();
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let mut seed: u64 = 0x0c0e_5eed;
+        let mut rnd = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((seed >> 33) as usize) % n.max(1)
+        };
+        let mut n = 0;
+        for (class, bases) in db.bases_by_class() {
+            let Some((name, _)) = bases.iter().find(|(b, _)| !b.starts_with('[')) else { continue };
+            let Some(base) = db.base_by_name(name) else { continue };
+            for a in k.archetypes_for(&class).into_iter().take(2) {
+                let mut fams: Vec<String> = Vec::new();
+                for f in k.expand_families(&a.core).into_iter().collect::<std::collections::BTreeSet<_>>() {
+                    fams.push(f);
+                }
+                for f in k.expand_families(&a.want).into_iter().collect::<std::collections::BTreeSet<_>>() {
+                    if !fams.contains(&f) {
+                        fams.push(f);
+                    }
+                }
+                let want_n = 4 + rnd(3);
+                let mut lines: Vec<String> = Vec::new();
+                let mut side_n: HashMap<&str, usize> = HashMap::from([("prefix", 0), ("suffix", 0)]);
+                let mut picked: Vec<&String> = Vec::new();
+                let g = db.group(base);
+                for f in &fams {
+                    if lines.len() >= want_n {
+                        break;
+                    }
+                    // an item the game can make: no two families of one mod group
+                    if picked.iter().any(|p| db.excludes(base, p, f)) {
+                        continue;
+                    }
+                    for side in ["prefix", "suffix"] {
+                        let Some(list) = g.mods.get(side).and_then(|m| m.get(f)) else { continue };
+                        let reach: Vec<&String> = list.iter().filter(|id| db.mod_def(id).is_some_and(|d| d.ilvl <= 82)).collect();
+                        if reach.is_empty() || side_n[side] >= 3 {
+                            continue;
+                        }
+                        let id = reach[reach.len() - 1 - rnd(reach.len().min(3))];
+                        let d = db.mod_def(id).unwrap();
+                        lines.push(mid_value(&d.text).replace(" / ", "\n").replace(['(', ')'], ""));
+                        *side_n.get_mut(side).unwrap() += 1;
+                        picked.push(f);
+                        break;
+                    }
+                }
+                if lines.len() < 3 {
+                    continue;
+                }
+                let text = format!(
+                    "Item Class: {class}\nRarity: Rare\nTarget\n{name}\n--------\nItem Level: 82\n--------\n{}\n",
+                    lines.join("\n")
+                );
+                std::fs::write(format!("{dir}/{n:02}-{}-{}.txt", class.replace(' ', "_"), a.id), text).unwrap();
+                n += 1;
+            }
+        }
+        eprintln!("{n} items");
     }
 
     /// Writes one Craft of Exile scenario per slam of each route (the item as the route has it right before the

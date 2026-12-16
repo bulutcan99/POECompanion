@@ -1,8 +1,8 @@
 //! Catalysts and the ring/amulet mod families their quality favours (Omen of Catalysing Exaltation).
 //!
 //! From the game files (`data/catalysts.json`, built by `tools/catalysts/gen.mjs` from RePoE): a family counts for a
-//! catalyst when one of its jewellery mods carries the catalyst's tag. How much the chance goes up is in neither the
-//! game files nor Craft of Exile, so callers must not turn this into odds.
+//! catalyst when one of its jewellery mods carries the catalyst's tag. How much the chance goes up is not in the game
+//! files; Craft of Exile's emulator multiplies the weight by 1 + 0.2 x quality (craft.rs, CATALYSING_BOOST).
 
 use serde::Deserialize;
 use std::collections::HashMap;

@@ -135,13 +135,30 @@ fn plan_base(base: String, ilvl: u32, archetype: Option<String>, state: State<'_
 
 /// Route from a white base to the target item in `text` (Ctrl+C text, or text rebuilt from a screenshot).
 #[tauri::command]
-fn recipe_text(text: String, optional: Option<Vec<String>>, state: State<'_, AppState>) -> Result<craft::recipe::Recipe, String> {
+fn recipe_text(text: String, optional: Option<Vec<String>>, state: State<'_, AppState>) -> Result<RecipeOut, String> {
     let item = parser::parse(&text)?;
     let db = state.prices.read().map_err(|e| e.to_string())?;
     let st = state.settings.read().unwrap().clone();
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
-    craft::recipe::recipe_with(&item, &cx, &optional.unwrap_or_default())
-        .ok_or_else(|| "Base tanınmadı ya da bu item craft edilemez / unknown base or not a craftable item".to_string())
+    let recipe = craft::recipe::recipe_with(&item, &cx, &optional.unwrap_or_default())
+        .ok_or_else(|| "Base tanınmadı ya da bu item craft edilemez / unknown base or not a craftable item".to_string())?;
+    // the finished item on trade: buying it is often cheaper than crafting it
+    let lines: Vec<&str> = recipe
+        .targets
+        .iter()
+        .filter(|t| t.kind != "optional" && t.kind != "unknown")
+        .map(|t| t.text.lines().next().unwrap_or(""))
+        .collect();
+    let league = if db.league.is_empty() { "Standard".to_string() } else { db.league.clone() };
+    let trade_url = Some(trade::search_lines(&recipe.base, &recipe.class, &lines, &league, &state.trade));
+    Ok(RecipeOut { recipe, trade_url })
+}
+
+#[derive(Serialize)]
+struct RecipeOut {
+    #[serde(flatten)]
+    recipe: craft::recipe::Recipe,
+    trade_url: Option<String>,
 }
 
 #[derive(Serialize)]

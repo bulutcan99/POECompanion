@@ -87,38 +87,13 @@ pub fn search_url(item: &ParsedItem, report: Option<&CraftReport>, league: &str,
         Rarity::Rare | Rarity::Magic | Rarity::Normal => {
             let r = report?;
             let class = r.class.clone().unwrap_or_default();
-            if let Some(b) = &r.base {
-                query["type"] = json!(b);
-            }
-            let mut filters: Vec<Value> = Vec::new();
-            let (mut ele, mut chaos) = (0.0, 0.0);
-            for m in &r.mods {
-                if m.relevance == Relevance::Other && m.grade.is_none_or(|g| g != crate::craft::Grade::Great) {
-                    continue;
-                }
-                let line = m.text.lines().next().unwrap_or("");
-                if let Some((e, c)) = resist_parts(line) {
-                    ele += e;
-                    chaos += c;
-                    continue;
-                }
-                if let Some((id, v)) = ts.lookup(line, local_class(&class)) {
-                    let mut f = json!({ "id": id, "disabled": false });
-                    if let Some(v) = v {
-                        f["value"] = json!({ "min": (v * 0.85).floor() });
-                    }
-                    filters.push(f);
-                }
-            }
-            for (id, total) in [("pseudo.pseudo_total_elemental_resistance", ele), ("pseudo.pseudo_total_chaos_resistance", chaos)] {
-                if total > 0.0 {
-                    filters.push(json!({ "id": id, "disabled": false, "value": { "min": (total * 0.85).floor() } }));
-                }
-            }
-            if !filters.is_empty() {
-                query["stats"] = json!([{ "type": "and", "filters": filters }]);
-            }
-            query["filters"] = json!({ "type_filters": { "filters": { "rarity": { "option": "nonunique" } } } });
+            let lines: Vec<&str> = r
+                .mods
+                .iter()
+                .filter(|m| m.relevance != Relevance::Other || m.grade == Some(crate::craft::Grade::Great))
+                .map(|m| m.text.lines().next().unwrap_or(""))
+                .collect();
+            rare_query(&mut query, r.base.as_deref(), &class, &lines, ts);
         }
         _ => {
             query["type"] = json!(item.name);
@@ -127,6 +102,45 @@ pub fn search_url(item: &ParsedItem, report: Option<&CraftReport>, league: &str,
     let q = json!({ "query": query, "sort": { "price": "asc" } });
     let encoded = urlencode(&q.to_string());
     Some(format!("https://www.pathofexile.com/trade2/search/poe2/{}?q={}", urlencode(league), encoded))
+}
+
+/// Trade search for a rare of this base with these mod lines (each at 85% of its value; resistances summed).
+pub fn search_lines(base: &str, class: &str, lines: &[&str], league: &str, ts: &TradeStats) -> String {
+    let mut query = json!({ "status": { "option": "online" } });
+    rare_query(&mut query, Some(base), class, lines, ts);
+    let q = json!({ "query": query, "sort": { "price": "asc" } });
+    format!("https://www.pathofexile.com/trade2/search/poe2/{}?q={}", urlencode(league), urlencode(&q.to_string()))
+}
+
+fn rare_query(query: &mut Value, base: Option<&str>, class: &str, lines: &[&str], ts: &TradeStats) {
+    if let Some(b) = base {
+        query["type"] = json!(b);
+    }
+    let mut filters: Vec<Value> = Vec::new();
+    let (mut ele, mut chaos) = (0.0, 0.0);
+    for line in lines {
+        if let Some((e, c)) = resist_parts(line) {
+            ele += e;
+            chaos += c;
+            continue;
+        }
+        if let Some((id, v)) = ts.lookup(line, local_class(class)) {
+            let mut f = json!({ "id": id, "disabled": false });
+            if let Some(v) = v {
+                f["value"] = json!({ "min": (v * 0.85).floor() });
+            }
+            filters.push(f);
+        }
+    }
+    for (id, total) in [("pseudo.pseudo_total_elemental_resistance", ele), ("pseudo.pseudo_total_chaos_resistance", chaos)] {
+        if total > 0.0 {
+            filters.push(json!({ "id": id, "disabled": false, "value": { "min": (total * 0.85).floor() } }));
+        }
+    }
+    if !filters.is_empty() {
+        query["stats"] = json!([{ "type": "and", "filters": filters }]);
+    }
+    query["filters"] = json!({ "type_filters": { "filters": { "rarity": { "option": "nonunique" } } } });
 }
 
 fn urlencode(s: &str) -> String {
@@ -164,6 +178,35 @@ mod tests {
         assert_eq!(resist_parts("+2% to Maximum Fire Resistance"), None);
         assert_eq!(resist_parts("+120 to maximum Life"), None);
         assert_eq!(resist_parts("Enemies in your Storms have -20% to all Elemental Resistances"), None);
+    }
+
+    #[test]
+    fn recipe_search_filters_the_target_lines() {
+        let ts = TradeStats::load().unwrap();
+        let u = search_lines(
+            "Vaal Greaves",
+            "Boots",
+            &["+150 to maximum Life", "35% increased Movement Speed", "+40% to Fire Resistance"],
+            "Standard",
+            &ts,
+        );
+        let q = u.split("?q=").nth(1).unwrap();
+        let mut dec = String::new();
+        let b = q.as_bytes();
+        let mut i = 0;
+        while i < b.len() {
+            if b[i] == b'%' {
+                dec.push(u8::from_str_radix(&q[i + 1..i + 3], 16).unwrap() as char);
+                i += 3;
+            } else {
+                dec.push(b[i] as char);
+                i += 1;
+            }
+        }
+        assert!(
+            dec.contains("Vaal Greaves") && dec.contains("explicit.stat_2250533757") && dec.contains("pseudo_total_elemental_resistance"),
+            "{dec}"
+        );
     }
 
     #[test]

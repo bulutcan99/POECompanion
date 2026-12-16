@@ -368,6 +368,7 @@ function renderRecipe(r) {
     <p class="muted small">${esc(T("rcNeedHint"))}</p>
     <table class="modtable rc-targets"><tbody>${targets}</tbody></table>
     <h3>${esc(T("rcSteps"))}</h3>${steps}${total}
+    ${r.trade_url ? `<p><button id="rc-trade">${esc(T("rcTrade"))} ↗</button> <span class="muted small">${esc(T("rcTradeHint"))}</span></p>` : ""}
     ${shop ? `<h3>${esc(T("rcShop"))}</h3><table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rcShopNote"))}</p>` : ""}
     ${notes ? `<ul class="muted small">${notes}</ul>` : ""}`;
 }
@@ -408,6 +409,9 @@ const fileToDataUrl = (f) =>
   });
 
 $("#rc-go").addEventListener("click", () => buildRecipe());
+$("#recipe-result").addEventListener("click", (e) => {
+  if (e.target.closest("#rc-trade") && rcLast?.trade_url) invoke("open_link", { url: rcLast.trade_url }).catch(showToast);
+});
 $("#recipe-result").addEventListener("change", (e) => {
   const box = e.target.closest(".rc-need");
   if (!box || !rcLast) return;

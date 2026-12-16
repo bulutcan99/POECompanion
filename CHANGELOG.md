@@ -10,6 +10,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   - The Perfect (or special) Essence goes last: on a full item it has to take a mod of its own side, so no Crystallisation omen is needed (from FGKorbyn21's 1.0 sword and Arkk's boots crafts).
   - A hybrid mod's two lines (plain copy or screenshot) count as one target; two lines of one family keep the better one.
   - When one step carries most of the cost, a note names the mod: a tier lower is far cheaper.
+  - A button searches the finished item on the trade site (its target mods): buying it is often cheaper than crafting it.
   - Untick a target mod to take whatever lands in its slot: the route stops aiming for it and gets cheaper. A shopping list adds up what the route needs (bases, orbs, omens, bones) over the expected tries.
   - Essence of Hysteria/Delirium/Horror/Insanity count as the way to their mod (e.g. 30% movement speed on boots) when they give it at its value or better; like a Perfect Essence they are the item's one crafted mod, so no Greater Essence goes before them (from Arkk's 1.0 boots craft).
 - **Forgemark instead of Omen of Light** for a bad desecrated mod: a marked mod stops counting as desecrated, so another bone can go on for a fraction of the price (the mark turns into a random fractured mod at the bench; a bone on a full side can delete one of its mods). Upgrading Forgemarks also go past what the item level allows (from Keyson's 1.0 video).

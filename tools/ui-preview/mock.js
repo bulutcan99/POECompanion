@@ -22,7 +22,7 @@
     reanalyze: () => F[`analysis_${lang()}`],
     craft_classes: () => F.classes,
     plan_base: () => F[`plan_${lang()}`],
-    recipe_text: () => F[`recipe_${lang()}`],
+    recipe_text: () => ({ ...F[`recipe_${lang()}`], trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" }),
     ocr_clipboard: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     ocr_image: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     list_leagues: () => [F.status.league, "Standard", "Hardcore"],

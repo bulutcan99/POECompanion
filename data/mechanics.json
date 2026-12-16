@@ -106,7 +106,7 @@
       { "match": "Essence of Delirium", "tier": "Özel", "rank": 5, "note": "Body Armour: rastgele bir Notable Passive allocate eder." },
       { "match": "Essence of Horror", "tier": "Özel", "rank": 5, "note": "Gloves/Boots: soketli Augment item'ların etkisi %60 artar." },
       { "match": "Essence of Insanity", "tier": "Özel", "rank": 5, "note": "Belt: corrupt edilince item iki Enchantment alır." },
-      { "match": "Essence of the Abyss", "tier": "Özel", "rank": 5, "note": "Ekipmana Mark of the Abyssal Lord ekler; sonraki desecration bunu Desecrated moda çevirir." },
+      { "match": "Essence of the Abyss", "tier": "Özel", "rank": 5, "note": "Rastgele bir modu siler, Mark of the Abyssal Lord ekler (prefix veya suffix, eşit şans). Sonraki kemik önce Mark'ı en az item level × 0,4 mod seviyeli bir desecrated moda çevirir (poe2wiki). Desecrated modlu item'a eklenmez. Crystallisation omen'iyle zayıf modu silmenin ucuz yolu (MazBro, 1.0)." },
       { "match": "Essence of the Breach", "tier": "Özel", "rank": 5, "note": "Ring/Amulet: +%20 maksimum Quality, 1.0'dan beri Fractured mod olarak." },
       { "match": "Essence of *", "tier": "Normal", "rank": 2, "note": "Magic → Rare + garantili mod. 3 tane → rastgele essence (Forgemaster's Bench)." }
     ]

@@ -1569,6 +1569,47 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 }
             }
 
+            // Essence of the Abyss + that side's Crystallisation omen: removes a random mod of the side like the Annul
+            // above and adds the Mark of the Abyssal Lord, which the next bone always turns into a desecrated mod of
+            // level 40% of the item level or more (poe2wiki). MazBro's 1.0 chest: the cheapest junk remover when a
+            // desecration comes next anyway. Not on an item with a desecrated mod (they exclude each other).
+            if !st.desecrated && !st.crafted && keepers >= 2 {
+                for side in ["prefix", "suffix"] {
+                    let on: Vec<&ModEval> = st.on_side(side).filter(|m| m.source != ModSource::Fractured).collect();
+                    let bad = on.iter().filter(|m| State::junk(m)).count() as u32;
+                    if bad == 0 || on.is_empty() {
+                        continue;
+                    }
+                    let omen = if side == "prefix" { "Omen of Sinistral Crystallisation" } else { "Omen of Dextral Crystallisation" };
+                    let other = if side == "prefix" { "suffix" } else { "prefix" };
+                    let o = Odds { hit: bad, of: on.len() as u32, p: bad as f64 / on.len() as f64, weighted: false, w: None };
+                    let lvl = st.ilvl * 2 / 5;
+                    let land = if st.open(other) > 0 {
+                        t(
+                            lang,
+                            &format!(" Mark yarı yarıya {other} tarafına düşer."),
+                            &format!(" The Mark lands on the {other} side half the time."),
+                        )
+                    } else {
+                        String::new()
+                    };
+                    cx.step(
+                        &mut out,
+                        format!("Essence of the Abyss + {omen}"),
+                        t(
+                            lang,
+                            &format!("Rastgele bir {side} siler (zayıf mod şansı {bad}/{}), yerine Mark of the Abyssal Lord ekler. Sonraki kemik önce Mark'ı en az mod seviyesi {lvl} olan bir desecrated moda çevirir; zaten desecrate edecekseniz en ucuz silme yolu (MazBro).{land}", on.len()),
+                            &format!("Removes a random {side} (chance it's a weak mod {bad}/{}) and adds the Mark of the Abyssal Lord. The next bone turns the Mark into a desecrated mod of level {lvl} or more; the cheapest remover when you desecrate next anyway (MazBro).{land}", on.len()),
+                        ),
+                        &["Essence of the Abyss", omen],
+                        Some(o),
+                        "orta",
+                        None,
+                        48 + 20 * bad as i32 / on.len() as i32,
+                    );
+                }
+            }
+
             // Chaos + Omen of Sinistral/Dextral Erasure: a random mod of that side goes, then a random mod is added (on
             // the item without it). Success: a weak mod goes and the new one is a target mod.
             for (side, omen) in [("prefix", "Omen of Sinistral Erasure"), ("suffix", "Omen of Dextral Erasure")] {
@@ -2552,6 +2593,30 @@ Item Level: 82
             assert!(p > 0.0 && p < cap, "{} {p}", s.title);
             assert!(s.uses.iter().any(|u| u == "Chaos Orb"));
         }
+    }
+
+    #[test]
+    fn abyss_essence_removes_a_junk_mod_before_a_desecration() {
+        let f = fx();
+        let text = "Item Class: Boots
+Rarity: Rare
+Grim Track
+Dragonscale Boots
+--------
+Item Level: 82
+--------
++150 to maximum Life
+30% increased Movement Speed
++12 to Stun Threshold
+12% reduced Attribute Requirements
+";
+        let r = report(&parse(text).unwrap(), Some("boots-ms"), &f.cx()).unwrap();
+        let s = r.steps.iter().find(|s| s.title == "Essence of the Abyss + Omen of Dextral Crystallisation").expect("abyss step");
+        assert_eq!(s.odds.as_ref().unwrap().p, 1.0);
+        assert!(s.detail.contains(" 32 "), "{}", s.detail);
+        // a desecrated mod excludes the Mark
+        let r = report(&parse(&format!("{text}+20% to Cold Resistance (desecrated)\n")).unwrap(), Some("boots-ms"), &f.cx()).unwrap();
+        assert!(!r.steps.iter().any(|s| s.title.starts_with("Essence of the Abyss")));
     }
 
     #[test]

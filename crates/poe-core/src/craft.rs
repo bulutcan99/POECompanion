@@ -1467,17 +1467,21 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     if st.open(side) > 0 || free.len() != 1 || on.len() < 2 || !State::junk(free[0]) {
                         continue;
                     }
-                    let essence =
-                        cx.k.essences
-                            .iter()
-                            .flat_map(|e| e.perfect.iter().map(move |p| (e, p)))
-                            .filter(|(e, p)| cx.k.class_in(class, &p.classes) && p.affix.as_deref().unwrap_or(&e.affix) == side)
-                            .map(|(e, _)| format!("Perfect Essence of {}", e.name))
-                            .min_by(|a, b| {
-                                let pa = cx.prices.ex(a).unwrap_or(f64::MAX);
-                                let pb = cx.prices.ex(b).unwrap_or(f64::MAX);
-                                pa.partial_cmp(&pb).unwrap_or(std::cmp::Ordering::Equal)
-                            });
+                    let essence = cx
+                        .k
+                        .essences
+                        .iter()
+                        .flat_map(|e| e.perfect.iter().map(move |p| (e, p)))
+                        .filter(|(e, p)| cx.k.class_in(class, &p.classes) && p.affix.as_deref().unwrap_or(&e.affix) == side)
+                        .map(|(e, _)| format!("Perfect Essence of {}", e.name))
+                        // an Alloy or corrupted essence of that side removes a mod the same way (SaVeQ's 1.0 tech:
+                        // the cheapest one does)
+                        .chain(cx.k.special.iter().filter(|s| s.affix == side && cx.k.class_in(class, &s.classes)).map(|s| s.name.clone()))
+                        .min_by(|a, b| {
+                            let pa = cx.prices.ex(a).unwrap_or(f64::MAX);
+                            let pb = cx.prices.ex(b).unwrap_or(f64::MAX);
+                            pa.partial_cmp(&pb).unwrap_or(std::cmp::Ordering::Equal)
+                        });
                     let Some(essence) = essence else { continue };
                     let mut taken = st.present.clone();
                     if let Some(i) = &free[0].info {
@@ -2637,6 +2641,13 @@ Item Level: 82
         let c = r.steps.iter().find(|s| s.title.contains("cycle") || s.title.contains("döngüsü")).expect("cycle step");
         assert!(c.uses.iter().any(|u| u == "Omen of Dextral Necromancy"));
         assert!(c.uses.iter().any(|u| u.starts_with("Perfect Essence")));
+        // an Alloy of that side does the same job: the cheapest one is used
+        let mut f = fx();
+        f.p.insert("Swift Alloy", "Currency", 0.5);
+        let ring = parse("Item Class: Rings\nRarity: Rare\nX\nSapphire Ring\n--------\nItem Level: 82\n--------\n+80 to maximum Life\n+40% to Cold Resistance (fractured)\n+38% to Fire Resistance (fractured)\n10% increased Light Radius\n+30 to Accuracy Rating\n").unwrap();
+        let r = report(&ring, Some("ring-res"), &f.cx()).unwrap();
+        let c = r.steps.iter().find(|s| s.title.contains("cycle") || s.title.contains("döngüsü"));
+        assert!(c.is_some_and(|c| c.uses.iter().any(|u| u == "Swift Alloy")), "{:?}", r.steps.iter().map(|s| &s.title).collect::<Vec<_>>());
     }
 
     #[test]

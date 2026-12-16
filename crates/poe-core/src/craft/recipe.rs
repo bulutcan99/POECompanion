@@ -1611,7 +1611,10 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
                 let filler = vec!["Exalted Orb".to_string(), side_omen("Exaltation", o)];
                 let fill_cost = plan.price(&filler).map(|c| c * fill_n as f64);
                 let mut best: Option<(Vec<String>, f64, Option<f64>, bool)> = None;
-                for (bone, lvl) in [(plain, 0), (format!("Ancient {b}"), 40)] {
+                // an Ancient bone's options are of level 40 or more: below item level 40 no tier is, so only the plain
+                // bone (CaptainLance9's 1.0 leveling daggers use a Jawbone)
+                let bones = if ilvl >= 40 { vec![(plain, 0), (format!("Ancient {b}"), 40)] } else { vec![(plain, 0)] };
+                for (bone, lvl) in bones {
                     let w = plan.weights(side, lvl, &wants);
                     // nothing to hit (targets that don't roll on this base): no desecration step at a 0% chance
                     if w.total <= 0.0 || w.hit <= 0.0 {

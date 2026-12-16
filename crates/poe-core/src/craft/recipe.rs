@@ -680,14 +680,24 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
                 t(
                     lang,
                     &format!(
-                        "Beyaz base'e at; hedef modlardan biri gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base).",
+                        "Beyaz base'e at; hedef modlardan biri gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base).{}",
                         p1 * 100.0,
-                        1.0 / p1
+                        1.0 / p1,
+                        if p1 < 0.1 {
+                            format!(" Şans düşük: trade'de bu modlardan biriyle magic bir {base_name} almak çoğu zaman daha ucuzdur.")
+                        } else {
+                            String::new()
+                        }
                     ),
                     &format!(
-                        "On a white base; a new base each try until one of the target mods lands. Chance ~{:.1}% (~{:.0} bases).",
+                        "On a white base; a new base each try until one of the target mods lands. Chance ~{:.1}% (~{:.0} bases).{}",
                         p1 * 100.0,
-                        1.0 / p1
+                        1.0 / p1,
+                        if p1 < 0.1 {
+                            format!(" Low odds: a magic {base_name} with one of these mods bought on trade is often cheaper.")
+                        } else {
+                            String::new()
+                        }
                     ),
                 ),
                 vec![tname.to_string()],

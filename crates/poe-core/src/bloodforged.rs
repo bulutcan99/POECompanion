@@ -2,7 +2,8 @@
 //!
 //! From the game files (`data/bloodforged.json`, built by `tools/bloodforged/gen.mjs` from RePoE). A mod spawns on an
 //! item when the first of its spawn tags that the base carries has a weight above 0. The weights themselves are hidden:
-//! PoE2's game files give every mod weight 1, so the mods an item can roll are assumed equally likely.
+//! PoE2's game files give every mod weight 1, and Craft of Exile's 1.0 data (beta, all 54 of its Conquerors mods) does
+//! too, so the mods an item can roll are taken as equally likely.
 
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;

@@ -314,6 +314,14 @@ impl ModDb {
     }
 
     /// Item'daki bir modu tanir. Gelismis kopyada affix adi, basit kopyada metin kalibi + deger kullanilir.
+    /// Whether two lines are one hybrid mod of this base ("+95 to Armour" and "+40 to maximum Life"). A plain copy or a
+    /// screenshot shows a hybrid mod's lines one under the other.
+    pub fn is_hybrid_pair(&self, base: &Base, a: &str, b: &str) -> bool {
+        let g = self.group(base);
+        let key = shape(&format!("{a} / {b}")).0;
+        self.shapes.get(&key).is_some_and(|v| v.iter().any(|(id, _)| self.in_group(g, id).is_some()))
+    }
+
     pub fn identify(&self, base: &Base, ilvl: Option<u32>, m: &ItemMod) -> Option<ModInfo> {
         let g = self.group(base);
         let lines: Vec<&str> = m.text.lines().collect();

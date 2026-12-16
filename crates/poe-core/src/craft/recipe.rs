@@ -433,7 +433,25 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
     let mut desecrated: Vec<(&'static crate::desecrated::DesecratedMod, String)> = Vec::new();
     let mut blood: Option<(&'static crate::bloodforged::BloodMod, String)> = None;
     let mut perfect_ess: Option<(String, String, String)> = None; // (essence, side, text)
-    for m in item.explicit_mods() {
+                                                                  // join the lines of a hybrid mod (a plain copy or a screenshot shows them one under the other)
+    let raw: Vec<&ItemMod> = item.explicit_mods().collect();
+    let mut mods: Vec<ItemMod> = Vec::new();
+    let mut i = 0;
+    while i < raw.len() {
+        let m = raw[i];
+        if let Some(n) = raw.get(i + 1) {
+            if !m.text.contains('\n') && n.source == m.source && cx.db.is_hybrid_pair(base, &m.text, &n.text) {
+                let mut j = m.clone();
+                j.text = format!("{}\n{}", m.text, n.text);
+                mods.push(j);
+                i += 2;
+                continue;
+            }
+        }
+        mods.push(m.clone());
+        i += 1;
+    }
+    for m in &mods {
         let text = m.text.clone();
         if let Some(info) = cx.db.identify(base, Some(probe_ilvl), m) {
             // Essence of Hysteria/Delirium/Horror/Insanity work like a Perfect Essence (a rare loses a random mod and
@@ -1328,11 +1346,20 @@ mod tests {
         let k = Knowledge::load().unwrap();
         let p = prices();
         let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
-        // a hybrid "+95 to Armour / +40 to maximum Life" read as two lines next to a real life mod
-        let it = parse("Item Class: Helmets\nRarity: Rare\nX\nImperial Greathelm\n--------\nItem Level: 81\n--------\n+95 to Armour\n+40 to maximum Life\n+133 to maximum Life\n+40% to Cold Resistance\n").unwrap();
+        // two pure life lines (a misread): the better one stays
+        let it = parse("Item Class: Helmets\nRarity: Rare\nX\nImperial Greathelm\n--------\nItem Level: 81\n--------\n+60 to maximum Life\n+40% to Cold Resistance\n+133 to maximum Life\n").unwrap();
         let r = recipe(&it, &cx).expect("recipe");
-        assert!(r.notes.iter().any(|n| n.contains("same mod family") && n.contains("+40 to maximum Life")), "{:?}", r.notes);
+        assert!(r.notes.iter().any(|n| n.contains("same mod family") && n.contains("+60 to maximum Life")), "{:?}", r.notes);
         assert!(r.steps.iter().any(|s| s.adds.iter().any(|a| a.contains("+133 to maximum Life"))));
+        // a hybrid mod's two lines, one under the other, are one target
+        let it = parse("Item Class: Helmets\nRarity: Rare\nX\nImperial Greathelm\n--------\nItem Level: 81\n--------\n10% increased Armour\n+8 to maximum Life\n+133 to maximum Life\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(
+            r.targets.iter().any(|t| t.text.contains("Armour") && t.text.contains("+8 to maximum Life") && t.kind == "normal"),
+            "{:?}",
+            r.targets.iter().map(|t| &t.text).collect::<Vec<_>>()
+        );
+        assert!(!r.notes.iter().any(|n| n.contains("same mod family")), "{:?}", r.notes);
     }
 
     /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture

@@ -152,11 +152,19 @@ chrome.kill();
 
 // ---------------------------------------------------------------- compare
 const aidsOf = (group, side, family) => new Set((db.groups[group].mods[side]?.[family] ?? []).flatMap((id) => map.mods[group]?.[id]?.[0] ?? []).map(String));
-const issues = { weight: [], weOnly: [], coeOnly: [], notOnItem: [], error: [], coeQuirk: [], coeData: [] };
+const issues = { weight: [], weOnly: [], coeOnly: [], notOnItem: [], error: [], coeQuirk: [], coeData: [], v1: [] };
 // Craft of Exile data errors found by tools/coe-weights/gen.mjs: a family Craft of Exile's base lacks (its weight
 // comes from another base of the class) and a mod only this Craft of Exile base has
 const borrowedFam = (group, family) => !!weights.groups[group]?.borrowed?.[family];
 let maxPct = 0;
+// families whose weights PoE2 1.0 changed (taken from Craft of Exile's beta, tools/coe-weights/beta-1.0.0.1.json):
+// the main site still has the old ones, so only the pool is compared there
+const beta = JSON.parse(readFileSync(root + "tools/coe-weights/beta-1.0.0.1.json", "utf8"));
+const changed = new Set();
+for (const [baseName, w] of Object.entries(beta.overrides ?? {})) {
+  if (baseName.startsWith("_")) continue;
+  for (const id of Object.keys(w)) changed.add(`${db.bases[baseName].group} ${db.mods[id].affix} ${db.mods[id].family}`);
+}
 const pctDiffs = [];
 const recipeRows = [];
 for (const r of results) {
@@ -189,6 +197,10 @@ for (const r of results) {
       // groups without measured weights: Craft of Exile shows a placeholder 1 per tier, we show none; compare the pool
       // only (before the shares are counted, so the placeholders don't read as a difference)
       if (weights.groups[s.group]?.placeholder && cw > 0) w = cw;
+      if (changed.has(`${s.group} ${side} ${family}`) && cw > 0 && cw !== w) {
+        issues.v1.push(`#${s.id} ${s.base}: ${key} ours (1.0) ${w}, Craft of Exile's main site ${cw}`);
+        w = cw;
+      }
       ours[key] = w ?? 0;
       theirs[key] = cw;
       oursTotal += w ?? 0;

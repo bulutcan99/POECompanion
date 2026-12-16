@@ -1213,8 +1213,9 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     }
                 }
                 // Omen of Catalysing Exaltation (rings and amulets): the Exalt consumes the catalyst quality to favour
-                // that type of mod. The boost size is unknown (not in the game files or Craft of Exile): name the
-                // catalyst that favours the largest weight of target mods, show their share of the pool now, no odds.
+                // that type of mod. Not in the game files; Craft of Exile's emulator multiplies the weight of a mod
+                // group with the quality's tag by 1 + 0.2 x quality (x5 at 20 %). Name the catalyst that gives the
+                // targets the best chance under that model.
                 if matches!(class, "Ring" | "Amulet") && keepers >= 1 {
                     let fams: Vec<_> = ["prefix", "suffix"]
                         .into_iter()
@@ -1222,30 +1223,49 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         .flat_map(|s| cx.db.open_families_min(st.base, st.ilvl, s, &st.present, 0))
                         .collect();
                     let total: f64 = fams.iter().map(|f| f.weight.unwrap_or(1) as f64).sum();
+                    let weighted = fams.iter().all(|f| f.weight.is_some());
+                    let wanted_now: f64 = fams.iter().filter(|f| st.wanted(&f.family)).map(|f| f.weight.unwrap_or(1) as f64).sum();
                     let best = crate::catalysts::all()
                         .iter()
                         .map(|(cat, tag)| {
+                            let w_of = |f: &&crate::moddb::FamilyOption| {
+                                let w = f.weight.unwrap_or(1) as f64;
+                                if crate::catalysts::favours(tag, &f.family) {
+                                    w * CATALYSING_BOOST
+                                } else {
+                                    w
+                                }
+                            };
                             let fav: Vec<_> = fams.iter().filter(|f| crate::catalysts::favours(tag, &f.family)).collect();
-                            let hit: Vec<_> = fav.iter().filter(|f| st.wanted(&f.family)).collect();
-                            let w: f64 = hit.iter().map(|f| f.weight.unwrap_or(1) as f64).sum();
-                            (cat.as_str(), fav.len(), hit.iter().map(|f| f.family.clone()).collect::<Vec<_>>(), w)
+                            let hit: Vec<_> = fav.iter().filter(|f| st.wanted(&f.family)).map(|f| f.family.clone()).collect();
+                            let tot: f64 = fams.iter().map(|f| w_of(&f)).sum();
+                            let want: f64 = fams.iter().filter(|f| st.wanted(&f.family)).map(|f| w_of(&f)).sum();
+                            (cat.as_str(), fav.len(), hit, want, tot)
                         })
                         .filter(|x| !x.2.is_empty())
-                        .max_by(|a, b| a.3.partial_cmp(&b.3).unwrap_or(std::cmp::Ordering::Equal));
-                    if let (Some((cat, n_fav, hits, w)), true) = (best, total > 0.0) {
-                        let share = 100.0 * w / total;
+                        .max_by(|a, b| (a.3 / a.4).partial_cmp(&(b.3 / b.4)).unwrap_or(std::cmp::Ordering::Equal));
+                    if let (Some((cat, n_fav, hits, want, tot)), true) = (best, total > 0.0) {
+                        let share = 100.0 * wanted_now / total;
                         let list = hits.join(", ");
                         let nh = hits.len();
+                        let odds = Odds {
+                            hit: fams.iter().filter(|f| st.wanted(&f.family)).count() as u32,
+                            of: fams.len() as u32,
+                            p: want / tot,
+                            weighted,
+                            w: Some((want, tot)),
+                        };
+                        let shown = cx.fmt_odds(&odds);
                         cx.step(
                             &mut out,
                             format!("{cat} + Omen of Catalysing Exaltation + Exalt"),
                             t(
                                 lang,
-                                &format!("Item'a {cat} ile quality ver, sonra omen'li Exalt: quality tüketilir ve o tipteki modların şansı artar. Bu tipte {n_fav} açık aile var, {nh} tanesi hedefin: {list} (şu an havuzun ~%{share:.0}'i). Artış miktarı oyun verisinde de Craft of Exile'da da yok; şans gösterilmiyor."),
-                                &format!("Give the item {cat} quality, then Exalt with the omen: the quality is consumed and that type of mod gets more likely. {n_fav} open families have that type, {nh} of them targets: {list} (~{share:.0}% of the pool now). The size of the boost is in neither the game files nor Craft of Exile, so no odds are shown."),
+                                &format!("Item'a {cat} ile %20 quality ver, sonra omen'li Exalt: quality tüketilir ve o tipteki modların ağırlığı 5 katına çıkar (Craft of Exile'ın modeli; oyun verisinde yok). Bu tipte {n_fav} açık aile var, {nh} tanesi hedefin: {list}. Hedefler omen'siz havuzun ~%{share:.0}'i. {shown}"),
+                                &format!("Give the item 20% {cat} quality, then Exalt with the omen: the quality is consumed and that type of mod gets 5 times the weight (Craft of Exile's model; not in the game files). {n_fav} open families have that type, {nh} of them targets: {list}. Without the omen the targets are ~{share:.0}% of the pool. {shown}"),
                             ),
                             &[cat, "Omen of Catalysing Exaltation", "Exalted Orb"],
-                            None,
+                            Some(odds),
                             "orta",
                             None,
                             50 + 5 * keepers,
@@ -2080,6 +2100,10 @@ fn reforge_odds(st: &State, removed: &[&ModEval], marks: &[&ModEval], min_lvl: u
 /// Chance that at least one of `n` mods added one after another (Omen of Greater Exaltation: two) is a target mod.
 /// Each pick is weighted over the open families of every side with room (or only `side` with a side omen); a missed
 /// pick takes its family and its slot before the next one.
+/// Omen of Catalysing Exaltation at 20 % catalyst quality: the weight multiplier for mod groups with the quality's
+/// tag, 1 + 0.2 x quality (Craft of Exile's emulator, OmenOnExaltConsumeQuality; not in the game files).
+const CATALYSING_BOOST: f64 = 1.0 + 0.2 * 20.0;
+
 fn exalt_odds_n(st: &State, n: u32, side: Option<&str>, min_lvl: u32, cx: &Ctx) -> Option<Odds> {
     #[allow(clippy::too_many_arguments)]
     fn go(
@@ -2654,7 +2678,7 @@ Item Level: 82
     }
 
     #[test]
-    fn catalysing_step_names_the_catalyst_but_no_odds() {
+    fn catalysing_step_uses_craft_of_exiles_boost() {
         let f = fx();
         let it = parse(
             "Item Class: Rings
@@ -2672,8 +2696,11 @@ Item Level: 82
         .unwrap();
         let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
         let s = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Omen of Catalysing Exaltation")).expect("catalysing step");
-        assert!(s.odds.is_none(), "the boost size is unknown");
         assert!(s.uses[0].ends_with("Catalyst"));
+        // Craft of Exile: x5 weight for the favoured groups at 20 % quality, so better than the plain share
+        let o = s.odds.as_ref().expect("odds from the x5 model");
+        let plain = r.steps.iter().find(|s| s.uses == ["Exalted Orb"]).and_then(|s| s.odds.as_ref()).map(|o| o.p);
+        assert!(o.p > plain.unwrap_or(0.0) && o.p < 1.0);
     }
 
     #[test]

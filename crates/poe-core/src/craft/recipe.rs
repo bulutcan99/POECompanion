@@ -535,6 +535,30 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
         }
         targets.push(TargetMod { text, kind: "unknown", family: None, affix: None, tier: None, tiers: None, level: None, via: None });
     }
+    // two mods of one family can't share an item: usually the lines of one hybrid mod, or a misread line
+    // keep the better tier (higher mod level) of each family
+    let mut best: HashMap<String, u32> = HashMap::new();
+    for w in &wants {
+        let e = best.entry(w.family.clone()).or_insert(w.level);
+        *e = (*e).max(w.level);
+    }
+    let mut seen: HashSet<String> = HashSet::new();
+    let mut dup: Vec<String> = Vec::new();
+    wants.retain(|w| {
+        if best.get(&w.family) == Some(&w.level) && seen.insert(w.family.clone()) {
+            true
+        } else {
+            dup.push(w.text.clone());
+            false
+        }
+    });
+    if !dup.is_empty() {
+        notes.push(t(
+            lang,
+            &format!("Aynı mod ailesinden ikinci satır rotaya alınmadı (bir item'da iki tane olamaz; büyük ihtimalle hibrit bir modun parçası ya da yanlış okundu): {}", dup.join(" · ")),
+            &format!("A second line of the same mod family was left out (an item can't hold two; most likely part of a hybrid mod or misread): {}", dup.join(" · ")),
+        ));
+    }
     let unknown: Vec<String> = targets.iter().filter(|x| x.kind == "unknown").map(|x| x.text.clone()).collect();
     if !unknown.is_empty() {
         notes.push(t(
@@ -1059,10 +1083,11 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
             }
         }
         let Some((orb, p, e)) = single else {
+            let left: Vec<String> = wants.iter().filter(|w| w.side == side).map(|w| w.text.clone()).collect();
             notes.push(t(
                 lang,
-                &format!("{side} hedefleri bu base/ilvl'da çıkmıyor."),
-                &format!("The {side} targets can't roll on this base/item level."),
+                &format!("Bu {side} hedefleri bu base/item level'da slam ile gelmiyor: {}", left.join(" · ")),
+                &format!("These {side} targets don't roll from slams on this base/item level: {}", left.join(" · ")),
             ));
             wants.retain(|w| w.side != side);
             continue;
@@ -1295,6 +1320,50 @@ mod tests {
                 .unwrap();
         let r = recipe(&it, &cx).expect("recipe");
         assert_eq!(r.targets[0].kind, "normal");
+    }
+
+    #[test]
+    fn duplicate_family_keeps_the_better_line() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // a hybrid "+95 to Armour / +40 to maximum Life" read as two lines next to a real life mod
+        let it = parse("Item Class: Helmets\nRarity: Rare\nX\nImperial Greathelm\n--------\nItem Level: 81\n--------\n+95 to Armour\n+40 to maximum Life\n+133 to maximum Life\n+40% to Cold Resistance\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(r.notes.iter().any(|n| n.contains("same mod family") && n.contains("+40 to maximum Life")), "{:?}", r.notes);
+        assert!(r.steps.iter().any(|s| s.adds.iter().any(|a| a.contains("+133 to maximum Life"))));
+    }
+
+    /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn print_recipe() {
+        let path = std::env::var("RECIPE_ITEM").expect("RECIPE_ITEM");
+        let text = std::fs::read_to_string(path).unwrap();
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let r = recipe(&parse(&text).unwrap(), &cx).expect("recipe");
+        for t in &r.targets {
+            eprintln!("TARGET {} [{}] T{:?}/{:?} lvl {:?} via {:?}", t.text, t.kind, t.tier, t.tiers, t.level, t.via);
+        }
+        for (i, s) in r.steps.iter().enumerate() {
+            eprintln!(
+                "{}. {} | p {:?} | tries {:?} | e {:?}\n   {}",
+                i + 1,
+                s.title,
+                s.p.map(|p| (p * 1000.0).round() / 10.0),
+                s.tries,
+                s.expected_ex.map(|e| e.round()),
+                s.detail
+            );
+        }
+        eprintln!("TOTAL {:?} ex partial {} | ilvl {} min {}", r.total_ex, r.partial, r.ilvl, r.min_ilvl);
+        for n in &r.notes {
+            eprintln!("NOTE {n}");
+        }
     }
 
     #[test]

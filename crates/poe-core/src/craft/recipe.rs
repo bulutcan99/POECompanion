@@ -934,7 +934,7 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
                 tier: None,
                 tiers: None,
                 level: Some(b.level),
-                via: blood_for(&class, cx.k).map(|v| v.to_string()),
+                via: b.only.clone().or_else(|| blood_for(&class, cx.k).map(|v| v.to_string())),
             });
             blood = Some((b, text));
             continue;
@@ -1452,7 +1452,8 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
 
     // 5. Bloodvial (it takes a weak mod's place, so it comes once the item is rare)
     if let Some((b, text)) = &blood {
-        if let Some(vial) = blood_for(&class, cx.k) {
+        // a mod only one vial gives names it: amulets take Rithva and Sevira, each with mods of its own (Belton, 1.0)
+        if let Some(vial) = b.only.as_deref().or_else(|| blood_for(&class, cx.k)) {
             let pool = crate::bloodforged::pool(&base.tags, vial, &HashSet::new());
             let tot: u32 = pool.iter().map(|x| x.1).sum();
             let hit: u32 = pool.iter().filter(|x| x.0.id == b.id).map(|x| x.1).sum();
@@ -2445,6 +2446,20 @@ mod tests {
         // without the league there are no marks, and the base must reach the tiers itself
         let r = route(false);
         assert!(r.steps.iter().all(|s| !s.title.contains("Crimson")) && r.ilvl >= 65);
+    }
+
+    #[test]
+    fn an_amulet_bloodforged_mod_names_its_own_vial() {
+        // amulets take Rithva and Sevira; "Opening Blows Leech" comes only from Sevira (Belton, 1.0)
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let it = parse("Item Class: Amulets\nRarity: Rare\nRune Locket\nAmber Amulet\n--------\nItem Level: 82\n--------\n+120 to maximum Life\n+40% to Fire Resistance\n+38% to Cold Resistance\nOpening Blows Leech 1% of Physical Attack Damage as Life (fractured)\n").unwrap();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let r = recipe(&it, &cx).unwrap();
+        let s = r.steps.iter().find(|s| s.title.contains("Bloodvial")).expect("bloodvial step");
+        assert!(s.title.starts_with("Bloodvial of Sevira"), "{}", s.title);
+        assert!(s.p.is_some_and(|p| p > 0.0), "{:?}", s.p);
     }
 
     /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture

@@ -1102,8 +1102,15 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 &["Regal Orb"],
                 o,
                 "dusuk",
-                None,
-                45 + 10 * keepers as i32,
+                // a magic item with an open side should get its Augment first: a Regal now leaves a 2-mod rare
+                (st.pre + st.suf < 2).then(|| {
+                    t(
+                        lang,
+                        "Önce Augmentation: magic item'ın boş tarafı varken Regal atarsan 2 modlu rare olur, bedava mod kaybolur.",
+                        "Augment first: a Regal on a magic item with an open side gives a 2-mod rare and wastes the free mod.",
+                    )
+                }),
+                45 + 10 * keepers as i32 - if st.pre + st.suf < 2 { 15 } else { 0 },
             );
             essence_steps(st, &rare, cx, &mut out, false);
         }
@@ -1112,6 +1119,28 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
             let open_s = st.open("suffix");
             let open = open_p + open_s;
             let keepers = st.mods.iter().filter(|m| State::keeper(m)).count() as i32;
+
+            // Omen of Putrefaction: the next desecration replaces every mod with up to 6 unrevealed ones (each picked
+            // from 3 at the Well of Souls) and corrupts the item. For a good base whose mods are all junk.
+            if keepers == 0 && !st.fractured && st.ilvl >= 65 {
+                if let Some(b) = bone {
+                    let bone_name = format!("Preserved {b}");
+                    cx.step(
+                        &mut out,
+                        t(lang, &format!("{bone_name} + Omen of Putrefaction"), &format!("{bone_name} + Omen of Putrefaction")),
+                        t(
+                            lang,
+                            "Tüm modlar silinir, yerine en fazla 6 gizli mod gelir; Well of Souls'ta her biri için 3 seçenekten birini seçersin. Item CORRUPTED olur: quality ve soketleri önce ekle. Erken lig iyi base'lerde ucuz bir yol; kaç mod geleceği ve havuz ağırlıkları bilinmediği için şans gösterilmiyor.",
+                            "Every mod is removed and up to 6 hidden mods take their place; at the Well of Souls you pick one of 3 options for each. The item becomes CORRUPTED: add quality and sockets first. A cheap early-league route on good bases; the mod count and pool weights are unknown, so no odds.",
+                        ),
+                        &[bone_name.as_str(), "Omen of Putrefaction"],
+                        None,
+                        "orta",
+                        Some(t(lang, "Item corrupted olur; sonra craft yapılamaz.", "The item becomes corrupted; no crafting afterwards.")),
+                        52,
+                    );
+                }
+            }
 
             if open > 0 {
                 let o = cx.any_odds(st);
@@ -2530,6 +2559,21 @@ Item Level: 82
         let c = r.steps.iter().find(|s| s.title.contains("cycle") || s.title.contains("döngüsü")).expect("cycle step");
         assert!(c.uses.iter().any(|u| u == "Omen of Dextral Necromancy"));
         assert!(c.uses.iter().any(|u| u.starts_with("Perfect Essence")));
+    }
+
+    #[test]
+    fn putrefaction_for_junk_rares_and_regal_waits_for_augment() {
+        let f = fx();
+        let junk = parse("Item Class: Amulets\nRarity: Rare\nHypnotic Choker\nAmber Amulet\n--------\nItem Level: 82\n--------\n10% increased Light Radius\n+30 to Accuracy Rating\n").unwrap();
+        let r = report(&junk, Some("ring-res"), &f.cx()).unwrap();
+        let p = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Omen of Putrefaction")).expect("putrefaction step");
+        assert!(p.uses.iter().any(|u| u == "Preserved Collarbone") && p.warn.is_some());
+        let magic = parse("Item Class: Amulets\nRarity: Magic\nAmber Amulet of the Kiln\n--------\nItem Level: 82\n--------\n+38% to Fire Resistance\n").unwrap();
+        let r = report(&magic, Some("ring-res"), &f.cx()).unwrap();
+        let regal = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Regal Orb")).unwrap();
+        let aug = r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Orb of Augmentation")).unwrap();
+        assert!(regal.warn.is_some());
+        assert!(aug < r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Regal Orb")).unwrap());
     }
 
     #[test]

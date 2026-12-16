@@ -4,7 +4,10 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
-From 1.0 craft videos (GhazzyTV, SaVeQ, P4wnyhof):
+From 1.0 craft videos (GhazzyTV, SaVeQ, P4wnyhof, Belton, MazBro, XTheFarmerX, Raxxanterax):
+
+- **Omen of Putrefaction:** for a rare with no useful mods on a good base (item level 65+), a bone with this omen replaces every mod with up to 6 hidden mods (pick one of 3 each) and corrupts the item. No odds: the mod count and weights are unknown.
+- **Regal Orb:** on a magic item with an open side it now warns to Augment first and ranks lower.
 
 - **Desecrate/essence cycle:** when every mod of a full side but one is fractured (common after a reforge), the advisor suggests the cycle: bone + side Necromancy omen replaces that mod, a Perfect Essence of that side can only remove the desecrated mod again. It shows the cost per cycle and the chance one of the 3 options fits.
 - **Upgrading Forgemark** (Crimson Copper / Leather / Silver, item level 35 or lower): new leveling step that raises a target mod one tier at the Reforging Bench.

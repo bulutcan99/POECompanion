@@ -1366,6 +1366,18 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                     top.title
                 ),
             ));
+            // Hinekora's Lock shows what the next currency will do (omens included) before it is used: on a long-odds
+            // slam whose try (slam plus undoing a miss) costs more than a Lock, a bad preview can be cleared with
+            // something cheap (quality, a socket) instead of spent (poe2wiki)
+            let per_try = top.expected_ex.zip(top.tries).filter(|(_, n)| *n > 1.0).map(|(e, n)| e / n);
+            let lock = cx.prices.ex("Hinekora's Lock");
+            if top.p.is_some_and(|p| p < 0.1) && per_try.zip(lock).is_some_and(|(c, l)| c > l) {
+                notes.push(t(
+                    lang,
+                    &format!("\"{}\" adımında Hinekora's Lock düşün: bir sonraki currency'nin sonucunu (omen dahil) kullanmadan önce gösterir. Önizleme kötüyse ucuz bir şeyle (quality, socket) bozup yeniden kilitle; bir deneme ~{:.0} ex, Lock daha ucuz.", top.title, per_try.unwrap_or(0.0)),
+                    &format!("Consider Hinekora's Lock on the \"{}\" step: it shows what the next currency will do (omens included) before you use it. If the preview is bad, clear it with something cheap (quality, a socket) and lock again; a try costs ~{:.0} ex, more than a Lock.", top.title, per_try.unwrap_or(0.0)),
+                ));
+            }
         }
     }
     let mut shopping: Vec<ShopItem> = Vec::new();
@@ -1535,6 +1547,21 @@ mod tests {
         let r = recipe(&it, &cx).expect("recipe");
         assert_eq!(r.targets.len(), 1, "{:?}", r.targets);
         assert_eq!(r.targets[0].via.as_deref(), Some("Transcendent Alloy"));
+    }
+
+    #[test]
+    fn hinekoras_lock_when_a_long_odds_try_costs_more() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let it = parse("Item Class: One Hand Swords\nRarity: Rare\nX\nDark Blade\n--------\nItem Level: 82\n--------\n170% increased Physical Damage\nAdds 20 to 38 Physical Damage\n+5 to Level of all Melee Skills\n24% increased Attack Speed\n+28% to Critical Damage Bonus\n").unwrap();
+        let note = |lock: f64| {
+            let mut p = prices();
+            p.insert("Hinekora's Lock", "Currency", lock);
+            let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+            recipe(&it, &cx).expect("recipe").notes.iter().any(|n| n.contains("Hinekora's Lock"))
+        };
+        assert!(note(20.0));
+        assert!(!note(100_000.0));
     }
 
     #[test]

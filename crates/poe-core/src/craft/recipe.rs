@@ -1447,7 +1447,22 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         let n = (on_side + u32::from(on_side < plan.cap(side))).max(1);
         // on a full item the essence has to take a mod of its own side to make room (FGKorbyn21's and Arkk's 1.0
         // crafts): no Crystallisation omen needed
-        let full = n >= plan.cap(side) && plan.used(other(side)) >= plan.cap(other(side));
+        let mut full = n >= plan.cap(side) && plan.used(other(side)) >= plan.cap(other(side));
+        // the other side still open: plain Exalts there (its side is the only one left once this side is full) are
+        // usually cheaper than the Crystallisation omen, and make the item full
+        let mut other_fill = 0;
+        if !full && n >= plan.cap(side) {
+            let k = plan.cap(other(side)) - plan.used(other(side));
+            let fill = cx.prices.ex("Exalted Orb").map(|c| c * k as f64);
+            if fill.zip(cx.prices.ex(&omen)).is_some_and(|(a, b)| a < b) {
+                other_fill = k;
+                full = true;
+                let at = uses.iter().position(|u| u == name).unwrap_or(uses.len());
+                for _ in 0..k {
+                    uses.insert(at, "Exalted Orb".into());
+                }
+            }
+        }
         if !full {
             uses.push(omen.clone());
         }
@@ -1491,13 +1506,15 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 &format!(
                     "Garanti ekler: \"{text}\". {}{} {name} {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.",
                     if full { format!("Item dolu: essence yer açmak için bir {side} silmek zorunda, Crystallisation omen'i gerekmez.") } else { format!("{omen} ile yalnızca {side} silinir.") },
-                    if on_side < plan.cap(side) { " Önce o tarafa bir dolgu mod ekle (Exalt)." } else { "" },
+                    if on_side < plan.cap(side) { " Önce o tarafa bir dolgu mod ekle (Exalt)." } else { "" }.to_string()
+                        + &if other_fill > 0 { format!(" Sonra {other_fill}× düz Exalt diğer tarafı doldurur (artık tek açık taraf o); item dolar.") } else { String::new() },
                     p * 100.0
                 ),
                 &format!(
                     "Guarantees: \"{text}\". {}{} {name} removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.",
                     if full { format!("The item is full: the essence must remove a {side} to make room, so no Crystallisation omen is needed.") } else { format!("With {omen} only a {side} is removed.") },
-                    if on_side < plan.cap(side) { " Add a filler there first (Exalt)." } else { "" },
+                    if on_side < plan.cap(side) { " Add a filler there first (Exalt)." } else { "" }.to_string()
+                        + &if other_fill > 0 { format!(" Then {other_fill} plain Exalt(s) fill the other side (the only open side left), so the item is full.") } else { String::new() },
                     p * 100.0
                 ),
             ),
@@ -1508,6 +1525,9 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             Some(t(lang, "Hedef mod silinirse onu yeniden slam et.", "If a target is removed, slam it again.")),
         );
         plan.add(side, None);
+        for _ in 0..other_fill {
+            plan.add(other(side), None);
+        }
     }
 
     // Sanctification (Divine Orb + Omen of Sanctification, rare items only): each mod value times 0.78-1.22, then
@@ -1702,7 +1722,14 @@ mod tests {
         let it = parse("Item Class: Two Hand Swords\nRarity: Rare\nDoom Edge\nPrimordial Blade\n--------\nItem Level: 82\n--------\n165% increased Physical Damage\nAdds 30 to 60 Physical Damage\n+3 to Level of all Attack Skills\n22% increased Attack Speed\n40% increased Critical Hit Chance\n").unwrap();
         let r = recipe(&it, &cx).expect("recipe");
         let ess = r.steps.iter().find(|s| s.title.contains("Perfect Essence of Battle")).expect("essence step");
-        assert!(ess.title.contains("Dextral Crystallisation"));
+        // the essence takes a suffix: with Omen of Dextral Crystallisation, or (cheaper here) with plain Exalts making the
+        // item full first
+        assert!(
+            ess.title.contains("Dextral Crystallisation") || ess.detail.contains("so the item is full"),
+            "{}: {}",
+            ess.title,
+            ess.detail
+        );
         assert!(ess.p.is_some_and(|p| p > 0.0 && p <= 1.0));
         assert!(r.targets.iter().any(|t| t.kind == "perfect_essence"));
     }

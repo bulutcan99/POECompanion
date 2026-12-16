@@ -1788,14 +1788,27 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 st.mods.iter().filter(|m| m.source != ModSource::Desecrated && m.source != ModSource::Fractured).collect();
             let top = fracturable.iter().filter(|m| m.relevance == Relevance::Core && m.grade == Some(Grade::Great)).count() as u32;
             if !st.fractured && fracturable.len() >= 4 && top >= 1 {
+                // weak mods beyond the 4 needed can go first (Annul + side omen, or Chaos + Omen of Whittling for the
+                // lowest-level one), so the orb picks among fewer mods (Baskenater)
+                let junk = fracturable.iter().filter(|m| State::junk(m)).count();
+                let drop = (fracturable.len() - 4).min(junk);
+                let prep = if drop > 0 {
+                    t(
+                        lang,
+                        &format!(" Önce {drop} zayıf modu sil (Orb of Annulment + yan omen'i; en düşük seviyeli modsa Chaos Orb + Omen of Whittling): şans {top}/{} olur.", fracturable.len() - drop),
+                        &format!(" Remove {drop} weak mod(s) first (Orb of Annulment + a side omen; Chaos Orb + Omen of Whittling if it's the lowest-level mod): the chance becomes {top}/{}.", fracturable.len() - drop),
+                    )
+                } else {
+                    String::new()
+                };
                 let o = Odds { hit: top, of: fracturable.len() as u32, p: top as f64 / fracturable.len() as f64, weighted: false, w: None };
                 cx.step(
                     &mut out,
                     t(lang, "Fracturing Orb", "Fracturing Orb"),
                     t(
                         lang,
-                        &format!("Rastgele bir modu kalıcı yapar. En değerli modu kilitleme şansı {top}/{}.", fracturable.len()),
-                        &format!("Locks a random mod permanently. Chance to lock the best mod: {top}/{}.", fracturable.len()),
+                        &format!("Rastgele bir modu kalıcı yapar. En değerli modu kilitleme şansı {top}/{}.{prep}", fracturable.len()),
+                        &format!("Locks a random mod permanently. Chance to lock the best mod: {top}/{}.{prep}", fracturable.len()),
                     ),
                     &["Fracturing Orb"],
                     Some(o),
@@ -2598,6 +2611,19 @@ Item Level: 82
         assert!(s.detail.contains("→"), "{}", s.detail);
         let r = report(&parse(&text(40)).unwrap(), Some("boots-ms"), &f.cx()).unwrap();
         assert!(!r.steps.iter().any(|s| s.uses.iter().any(|u| u == "Crimson Leather")));
+    }
+
+    #[test]
+    fn fracture_step_says_to_drop_weak_mods_first() {
+        let f = fx();
+        let it = parse("Item Class: Amulets\nRarity: Rare\nHypnotic Choker\nAmber Amulet\n--------\nItem Level: 82\n--------\n+160 to maximum Life\n10% increased Light Radius\n+30 to Accuracy Rating\n+40% to Cold Resistance\n+38% to Fire Resistance\n+12 to Strength\n").unwrap();
+        let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
+        let s = r
+            .steps
+            .iter()
+            .find(|s| s.uses.iter().any(|u| u == "Fracturing Orb"))
+            .unwrap_or_else(|| panic!("{:?}", r.mods.iter().map(|m| (&m.text, &m.relevance, m.grade)).collect::<Vec<_>>()));
+        assert!(s.detail.contains("Whittling"), "{}", s.detail);
     }
 
     #[test]

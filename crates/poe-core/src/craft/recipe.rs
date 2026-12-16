@@ -1979,7 +1979,7 @@ mod tests {
                     let targets: Vec<_> = aims.iter().map(|t| serde_json::json!({"side": t.affix, "family": t.family})).collect();
                     out.push(serde_json::json!({
                         "id": out.len(), "base": r.base, "group": base.group, "ilvl": r.ilvl, "min": min, "max": max,
-                        "present": ids, "want": want,
+                        "present": ids, "want": want, "only": only,
                         "recipe": {"item": name, "step": s.title, "p": s.p, "targets": targets}
                     }));
                 }

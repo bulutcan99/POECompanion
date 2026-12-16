@@ -3,6 +3,7 @@
 //   COE_SCEN=scen.json cargo test -p poe-core dump_coe_scenarios -- --ignored   (our side)
 //   COE_MAP=map.json node tools/coe-weights/gen.mjs poec_data.json             (our mod id -> CoE modifier id)
 //   node tools/coe-check/run.mjs scen.json map.json out-dir [chrome.exe]
+//   COE_REUSE=1 node tools/coe-check/run.mjs ...   (compare again from out-dir/results.json, no Chrome)
 //
 // It opens Craft of Exile once per base in headless Chrome (ads blocked), then for every scenario of that base sets
 // the item level, the mods on the item and Greater/Perfect currency in the page and reads the pool that its calculator
@@ -20,6 +21,10 @@ const weights = JSON.parse(readFileSync(root + "data/weights.json", "utf8"));
 mkdirSync(outDir, { recursive: true });
 const only = process.env.COE_ONLY ? new Set(process.env.COE_ONLY.split(",").map(Number)) : null;
 
+// COE_REUSE=1: read out-dir/results.json from an earlier run and only redo the comparison (no Chrome)
+const reuse = process.env.COE_REUSE === "1";
+let results = reuse ? JSON.parse(readFileSync(`${outDir}/results.json`, "utf8")) : [];
+if (!reuse) {
 // ---------------------------------------------------------------- Chrome over CDP
 const port = 9333;
 const chrome = spawn(chromePath, [`--headless=new`, `--remote-debugging-port=${port}`, `--user-data-dir=${outDir}/profile`, "--no-first-run", "about:blank"], { stdio: "ignore" });
@@ -67,7 +72,6 @@ for (const s of scen) if (!only || only.has(s.group)) (byGroup.get(s.group) ?? b
 // can't open them: open the DEX/INT base of the same slot and add the missing base under its own id
 const HIDDEN = { 51: [50, "Body Armour"], 230: [57, "Helmet"], 231: [38, "Gloves"], 232: [44, "Boots"] };
 
-const results = [];
 for (const [group, list] of byGroup) {
   const b = map.bases[group];
   const bi = map.items[list[0].base];
@@ -144,6 +148,7 @@ for (const [group, list] of byGroup) {
 writeFileSync(`${outDir}/results.json`, JSON.stringify(results));
 ws.close();
 chrome.kill();
+}
 
 // ---------------------------------------------------------------- compare
 const aidsOf = (group, side, family) => new Set((db.groups[group].mods[side]?.[family] ?? []).flatMap((id) => map.mods[group]?.[id]?.[0] ?? []).map(String));
@@ -166,6 +171,7 @@ for (const r of results) {
   for (const side of ["prefix", "suffix"]) {
     const full = s.present.filter((id) => db.mods[id]?.affix === side).length >= (s.max ?? 3);
     if (full) continue; // a full side takes no new mod; CoE's table doesn't model that, the game does
+    if (s.only && s.only !== side) continue; // a side omen (Sinistral/Dextral) on the step: only that side rolls
     const pool = { ...(r.pool[side] ?? {}) };
     for (let [family, w] of Object.entries(s.want[side])) {
       const aids = aidsOf(s.group, side, family);
@@ -180,12 +186,13 @@ for (const r of results) {
         issues.coeQuirk.push(`#${s.id} ${s.base} ilvl ${s.ilvl} min ${s.min}: ${key}`);
         cw = w ?? 0;
       }
+      // groups without measured weights: Craft of Exile shows a placeholder 1 per tier, we show none; compare the pool
+      // only (before the shares are counted, so the placeholders don't read as a difference)
+      if (weights.groups[s.group]?.placeholder && cw > 0) w = cw;
       ours[key] = w ?? 0;
       theirs[key] = cw;
       oursTotal += w ?? 0;
       theirsTotal += cw;
-      // groups without measured weights: Craft of Exile shows placeholder 1s, we show none; compare the pool only
-      if (weights.groups[s.group]?.placeholder && cw > 0) w = cw;
       if (cw === 0 && borrowedFam(s.group, family)) {
         issues.coeData.push(`#${s.id} ${s.base}: ${key} missing on Craft of Exile's base (weight from ${weights.groups[s.group].borrowed[family]})`);
         oursTotal -= w ?? 0;

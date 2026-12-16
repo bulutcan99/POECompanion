@@ -477,7 +477,8 @@ impl ModDb {
         let taken: HashSet<String> = present.iter().flat_map(|f| groups_of(f)).collect();
         let bl = self.blocks.get(&base.group);
         let blocked: HashSet<&String> = present.iter().filter_map(|f| bl.and_then(|b| b.get(f))).flatten().collect();
-        let w = self.weights.get(&base.group);
+        // a group without known weights (swords, axes...) counts families instead
+        let w = self.weights.get(&base.group).filter(|m| !m.is_empty());
         out.weighted = w.is_some();
         for (fam, list) in fams {
             if present.contains(fam) || blocked.contains(fam) || groups_of(fam).iter().any(|g| taken.contains(g)) {

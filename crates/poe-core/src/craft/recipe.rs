@@ -768,19 +768,66 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
 
     // 5. Perfect Essence and Bloodvial (they take a weak mod's place, so they come once the item is rare)
     if let Some((name, side, text)) = &perfect_ess {
+        // with the side omen it removes one random mod of that side before adding its own: add a filler there
+        // first (an Exalt, any mod), then the filler goes with chance 1/(mods there). A lost target is rolled again.
+        let side = side.as_str();
         let omen = side_omen("Crystallisation", side);
+        let on_side = plan.used(side);
+        let mut uses: Vec<String> = Vec::new();
+        if on_side < 3 {
+            uses.push("Exalted Orb".into());
+            if plan.used(other(side)) < 3 {
+                uses.push(side_omen("Exaltation", side));
+            }
+        }
+        uses.push(name.clone());
+        uses.push(omen.clone());
+        let n = (on_side + u32::from(on_side < 3)).max(1);
+        let p = 1.0 / n as f64;
+        // cost of rolling a removed target again: one side-omen slam for any of the targets now on that side
+        let lost: Vec<Want> = targets
+            .iter()
+            .filter(|x| x.kind == "normal" || x.kind == "essence")
+            .filter(|x| x.affix.as_deref() == Some(side) && x.family.as_ref().is_some_and(|f| plan.present.contains(f)))
+            .map(|x| Want {
+                text: x.text.clone(),
+                family: x.family.clone().unwrap_or_default(),
+                side: side.to_string(),
+                level: x.level.unwrap_or(0),
+            })
+            .collect();
+        for w in &lost {
+            plan.present.remove(&w.family);
+        }
+        let reslam = (!lost.is_empty())
+            .then(|| {
+                let pw = |lvl: u32| {
+                    let w = plan.weights(side, lvl, &lost);
+                    if w.total > 0.0 {
+                        w.hit / w.total
+                    } else {
+                        0.0
+                    }
+                };
+                plan.pick(&EXALTS, &[side_omen("Exaltation", side)], pw, plan.fix_cost(side)).and_then(|x| x.2)
+            })
+            .flatten();
+        for w in &lost {
+            plan.present.insert(w.family.clone());
+        }
+        let e = plan.price(&uses).map(|c| c + (1.0 - p) * reslam.unwrap_or(0.0));
         plan.push(
-            format!("{name} + {omen}"),
+            uses.join(" + "),
             t(
                 lang,
-                &format!("Garanti ekler: \"{text}\". Omen ile yalnızca {side} silinir: o tarafta yalnızca bir dolgu mod varken kullan (gerekirse önce bir Exalt ile dolgu ekle)."),
-                &format!("Guarantees: \"{text}\". With the omen only a {side} is removed: use it while that side holds just a filler mod (add one with an Exalt first if needed)."),
+                &format!("Garanti ekler: \"{text}\". {omen} ile yalnızca {side} silinir: önce o tarafa bir dolgu mod ekle (Exalt), essence {n} {side}'tan birini siler; dolgunun gitme şansı ~%{:.0}. Hedef mod giderse yeniden slam (maliyete dahil). Tek crafted mod hakkını kullanır.", p * 100.0),
+                &format!("Guarantees: \"{text}\". With {omen} only a {side} is removed: add a filler there first (Exalt); the essence removes one of {n} {side}es, the filler with chance ~{:.0}%. If a target goes, slam it again (included in the cost). Uses the one crafted mod.", p * 100.0),
             ),
-            vec![name.clone(), omen],
+            uses,
             vec![text.clone()],
-            None,
-            None,
-            None,
+            Some(p),
+            e,
+            Some(t(lang, "Hedef mod silinirse onu yeniden slam et.", "If a target is removed, slam it again.")),
         );
         plan.add(side, None);
     }
@@ -807,7 +854,9 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
         }
     }
 
-    // 6. Exalts with side omens, two at once with Omen of Greater Exaltation where cheaper
+    // 6. Exalts with side omens, two at once with Omen of Greater Exaltation where cheaper; one desecration per item
+    // where it beats a slam (3 options to pick from, and a miss costs only Annul + Omen of Light)
+    let mut desec_used = !desecrated.is_empty();
     let mut guard = 0;
     while !wants.is_empty() && guard < 8 {
         guard += 1;
@@ -899,9 +948,9 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
             }
             continue;
         }
-        // the last normal mod: a desecration shows 3 options (at item level 65+ one of them is a Lich mod) and a miss
-        // costs only Annul + Omen of Light, which removes just the desecrated mod. One desecration per plan.
-        if wants.len() == 1 && desecrated.is_empty() {
+        // a desecration shows 3 options (at item level 65+ one of them is a Lich mod) and a miss costs only Annul +
+        // Omen of Light, which removes just the desecrated mod
+        if !desec_used {
             if let Some(b) = bone_for(&class, cx.k) {
                 let normal_opts = if ilvl >= 65 { 2 } else { 3 };
                 let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
@@ -943,13 +992,13 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
                         _ => single.is_none_or(|x| p > x.1),
                     };
                     if take {
-                        let text = wants[0].text.clone();
+                        let text = wants.iter().filter(|w| w.side == side).map(|w| w.text.clone()).collect::<Vec<_>>().join(" / ");
                         plan.push(
                             uses.join(" + "),
                             t(
                                 lang,
-                                &format!("Son {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten hedefi seç (\"{text}\" veya daha iyi tier). En az bir seçeneğin uyma şansı ~%{:.0} (seçeneklerin normal mod ağırlıklarıyla geldiği varsayıldı).", p * 100.0),
-                                &format!("A hidden mod in the last {side} slot; at the Well of Souls pick the target among 3 options (\"{text}\" or a better tier). Chance one option fits ~{:.0}% (options assumed to follow normal mod weights).", p * 100.0),
+                                &format!("Boş bir {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten bir hedefi seç ({text}; aynı veya daha iyi tier). En az bir seçeneğin uyma şansı ~%{:.0} (seçeneklerin normal mod ağırlıklarıyla geldiği varsayıldı).", p * 100.0),
+                                &format!("A hidden mod in an open {side} slot; at the Well of Souls pick a target among 3 options ({text}; same or better tier). Chance one option fits ~{:.0}% (options assumed to follow normal mod weights).", p * 100.0),
                             ),
                             uses,
                             vec![text],
@@ -957,8 +1006,12 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
                             e,
                             Some(t(lang, "Kaçarsa Orb of Annulment + Omen of Light yalnızca desecrated modu siler; tekrar kemik.", "On a miss, Orb of Annulment + Omen of Light removes only the desecrated mod; bone again.")),
                         );
-                        plan.add(side, Some(&wants[0].family));
-                        wants.clear();
+                        let got = plan.likely(side, 0, &wants);
+                        if let Some(g) = got {
+                            plan.add(side, Some(&g.family));
+                            wants.retain(|w| w.text != g.text);
+                        }
+                        desec_used = true;
                         continue;
                     }
                 }
@@ -1118,6 +1171,11 @@ mod tests {
             ("Ancient Rib", 183.0),
             ("Omen of Light", 250.0),
             ("Omen of Abyssal Echoes", 60.0),
+            ("Perfect Essence of Battle", 40.0),
+            ("Omen of Dextral Crystallisation", 30.0),
+            ("Preserved Jawbone", 10.0),
+            ("Omen of Sinistral Necromancy", 5.0),
+            ("Omen of Dextral Necromancy", 5.0),
         ] {
             p.insert(n, "Currency", v);
         }
@@ -1141,12 +1199,27 @@ mod tests {
         assert!(pos("Transmutation") < pos("Augmentation"));
         assert!(pos("Augmentation") < pos("Essence of Opulence"));
         assert!(pos("Essence of Opulence") < pos("Sinistral Exaltation"));
-        // the last mod goes to a desecration: a miss costs only Annul + Omen of Light
-        assert!(titles.last().unwrap().contains("Rib"), "{titles:?}");
+        // one mod comes from a desecration (a miss costs only Annul + Omen of Light)
+        assert_eq!(titles.iter().filter(|t| t.contains("Rib")).count(), 1, "{titles:?}");
         // every target lands in exactly one step
         let added: usize = r.steps.iter().filter(|s| s.p.is_some()).count();
         assert_eq!(added, 6, "{titles:?}");
         assert!(r.total_ex.is_some_and(|t| t > 0.0));
+    }
+
+    #[test]
+    fn sword_recipe_models_the_perfect_essence_filler() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // shaped like Arkk's 1.0 two-handed sword: phys prefixes, +3 attack skills from Perfect Essence of Battle
+        let it = parse("Item Class: Two Hand Swords\nRarity: Rare\nDoom Edge\nPrimordial Blade\n--------\nItem Level: 82\n--------\n165% increased Physical Damage\nAdds 30 to 60 Physical Damage\n+3 to Level of all Attack Skills\n22% increased Attack Speed\n40% increased Critical Hit Chance\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        let ess = r.steps.iter().find(|s| s.title.contains("Perfect Essence of Battle")).expect("essence step");
+        assert!(ess.title.contains("Dextral Crystallisation"));
+        assert!(ess.p.is_some_and(|p| p > 0.0 && p <= 1.0));
+        assert!(r.targets.iter().any(|t| t.kind == "perfect_essence"));
     }
 
     #[test]

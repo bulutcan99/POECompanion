@@ -1889,7 +1889,7 @@ mod tests {
                     for side in ["prefix", "suffix"] {
                         let Some(list) = g.mods.get(side).and_then(|m| m.get(f)) else { continue };
                         let reach: Vec<&String> = list.iter().filter(|id| db.mod_def(id).is_some_and(|d| d.ilvl <= 82)).collect();
-                        if reach.is_empty() || side_n[side] >= 3 {
+                        if reach.is_empty() || side_n[side] >= base.side_cap(side) as usize {
                             continue;
                         }
                         let id = reach[reach.len() - 1 - rnd(reach.len().min(3))];

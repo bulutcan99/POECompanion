@@ -1642,25 +1642,33 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                 } else {
                     None
                 };
-                let best = st
+                // every keeper below the top tier can take a mark (essence and desecrated mods too): the bench reforges
+                // once, so all of them go in the same go (GhazzyTV's 1.0 minion sceptre: +2 minion levels and the damage mod)
+                let mut ups: Vec<(&ModEval, u32)> = st
                     .mods
                     .iter()
                     .filter(|m| m.source != ModSource::Fractured && State::keeper(m))
-                    .filter_map(|m| m.info.as_ref().map(|i| (m, i)))
-                    .filter(|(_, i)| i.tier > 1)
-                    .min_by_key(|(m, i)| (m.relevance != Relevance::Core, i.tier));
-                if let (Some(mat), Some((m, i))) = (upgrader, best) {
-                    let line = m.text.lines().next().unwrap_or("");
-                    let (from, to) = (i.tier, i.tier - 1);
+                    .filter_map(|m| m.info.as_ref().map(|i| (m, i.tier)))
+                    .filter(|(_, tier)| *tier > 1)
+                    .collect();
+                ups.sort_by_key(|(m, tier)| (m.relevance != Relevance::Core, *tier));
+                if let (Some(mat), false) = (upgrader, ups.is_empty()) {
+                    let list = ups
+                        .iter()
+                        .map(|(m, tier)| format!("\"{}\" T{tier} → T{}", m.text.lines().next().unwrap_or(""), tier - 1))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    let n = ups.len();
+                    let mats = vec![mat; n];
                     cx.step(
                         &mut out,
-                        format!("{mat}: {}", t(lang, "modu bir tier yükselt", "upgrade a mod one tier")),
+                        format!("{mat}: {}", t(lang, &format!("{n} modu bir tier yükselt"), &format!("upgrade {n} mod(s) one tier"))),
                         t(
                             lang,
-                            &format!("\"{line}\" üzerine Upgrading Forgemark koy (item level 35'e kadar): Reforging Bench'te T{from} → T{to} olur ve fractured kalır. Bench item'ı bir kez reforge eder; zayıf modlara Forgemark'ları da aynı seferde koy."),
-                            &format!("Put an Upgrading Forgemark on \"{line}\" (item level 35 or lower): at the Reforging Bench it goes T{from} → T{to} and stays fractured. The bench reforges an item once, so mark weak mods with Forgemarks in the same go."),
+                            &format!("Her birine bir Upgrading Forgemark koy (item level 35'e kadar; essence ve desecrated modlarda da çalışır): {list}. Reforging Bench'te hepsi bir tier yükselir ve fractured kalır. Bench item'ı bir kez reforge eder; zayıf modlara Forgemark'ları da aynı seferde koy."),
+                            &format!("Put an Upgrading Forgemark on each (item level 35 or lower; works on essence and desecrated mods too): {list}. At the Reforging Bench each goes up one tier and stays fractured. The bench reforges an item once, so mark weak mods with Forgemarks in the same go."),
                         ),
-                        &[mat],
+                        &mats,
                         Some(Odds { hit: 1, of: 1, p: 1.0, weighted: false, w: None }),
                         "dusuk",
                         None,

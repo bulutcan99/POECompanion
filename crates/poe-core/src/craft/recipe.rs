@@ -331,6 +331,7 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
         (!d.is_empty()).then_some(d)
     });
     let corrupted = lines.iter().any(|l| l.eq_ignore_ascii_case("corrupted"));
+    let sanctified = lines.iter().any(|l| l.eq_ignore_ascii_case("sanctified"));
     // the line as the game writes it: the mod's own template with the read values put in
     let canonical = |text: &str| -> Option<String> {
         let m = ItemMod { text: text.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
@@ -374,7 +375,12 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
     };
     let skip = |l: &str| {
         let low = l.to_lowercase();
-        l.contains(':') || low == "corrupted" || low.starts_with("requires") || low.starts_with("level ") || l.len() < 4
+        l.contains(':')
+            || low == "corrupted"
+            || low == "sanctified"
+            || low.starts_with("requires")
+            || low.starts_with("level ")
+            || l.len() < 4
     };
     let mut mods: Vec<String> = Vec::new();
     let mut i = bi + 1;
@@ -421,6 +427,9 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
     }
     if corrupted {
         out.push_str("--------\nCorrupted\n");
+    }
+    if sanctified {
+        out.push_str("--------\nSanctified\n");
     }
     Some(out)
 }
@@ -1300,6 +1309,25 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         plan.add(side, None);
     }
 
+    // Sanctification (Divine Orb + Omen of Sanctification, rare items only): each mod value times 0.78-1.22, then
+    // the item can't be changed (poe2wiki, 0.5.1 values). It goes last; the values read count as the mods' own rolls
+    if item.sanctified && !item.corrupted {
+        let uses = vec!["Divine Orb".to_string(), "Omen of Sanctification".to_string()];
+        let e = plan.price(&uses);
+        plan.push(
+            t(lang, "Divine Orb + Omen of Sanctification", "Divine Orb + Omen of Sanctification"),
+            t(
+                lang,
+                "Hedef item sanctified: en son, her şey bittikten sonra. Her modun değeri ayrı ayrı ×0,78–1,22 ile çarpılır ve item kilitlenir (artık değiştirilemez, corrupt edilemez). Rota okunan değerleri modların kendi değeri sayar; sanctify öncesi değerler biraz farklı olabilir.",
+                "The target is sanctified: last, after everything else. Each mod value is multiplied by 0.78–1.22 on its own and the item is locked (no more changes, no corruption). The route counts the values read as the mods' own rolls; before sanctifying they may have been a little different.",
+            ),
+            uses,
+            Vec::new(),
+            None,
+            e,
+            None,
+        );
+    }
     if item.corrupted {
         notes.push(t(
             lang,
@@ -1507,6 +1535,19 @@ mod tests {
         let r = recipe(&it, &cx).expect("recipe");
         assert_eq!(r.targets.len(), 1, "{:?}", r.targets);
         assert_eq!(r.targets[0].via.as_deref(), Some("Transcendent Alloy"));
+    }
+
+    #[test]
+    fn sanctified_target_ends_with_sanctification() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let it = parse("Item Class: Rings\nRarity: Rare\nX\nSapphire Ring\n--------\nItem Level: 82\n--------\n+80 to maximum Life\n+40% to Fire Resistance\n--------\nSanctified\n").unwrap();
+        assert!(it.sanctified);
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(r.targets.iter().all(|t| t.kind != "unknown"), "{:?}", r.targets);
+        assert_eq!(r.steps.last().map(|s| s.title.as_str()), Some("Divine Orb + Omen of Sanctification"));
     }
 
     #[test]

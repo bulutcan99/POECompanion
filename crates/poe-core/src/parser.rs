@@ -50,6 +50,8 @@ pub struct ParsedItem {
     pub quality: Option<u32>,
     pub stack_size: Option<u32>,
     pub corrupted: bool,
+    /// Divine Orb + Omen of Sanctification: every mod value multiplied by 0.78-1.22, the item locked
+    pub sanctified: bool,
     pub unidentified: bool,
     pub mirrored: bool,
     /// Ctrl+Alt+C ile kopyalandiysa true: prefix/suffix ve tier bilgisi vardir.
@@ -197,6 +199,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
         quality: None,
         stack_size: None,
         corrupted: false,
+        sanctified: false,
         unidentified: false,
         mirrored: false,
         advanced: text.contains("{ ") && (text.contains("Modifier") || text.contains("Tier:")),
@@ -215,6 +218,8 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
                 item.stack_size = first_number(v.split('/').next().unwrap_or(v));
             } else if *line == "Corrupted" {
                 item.corrupted = true;
+            } else if *line == "Sanctified" {
+                item.sanctified = true;
             } else if *line == "Unidentified" {
                 item.unidentified = true;
             } else if *line == "Mirrored" {
@@ -228,7 +233,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
         return Ok(item);
     };
     for sec in sections.iter().skip(start + 1) {
-        if sec.len() == 1 && matches!(sec[0], "Corrupted" | "Unidentified" | "Mirrored" | "Split") {
+        if sec.len() == 1 && matches!(sec[0], "Corrupted" | "Sanctified" | "Unidentified" | "Mirrored" | "Split") {
             continue;
         }
         if item.rarity == Rarity::Unique && !item.advanced && sec.iter().all(|l| !l.chars().any(|c| c.is_ascii_digit())) {

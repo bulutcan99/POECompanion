@@ -135,12 +135,12 @@ fn plan_base(base: String, ilvl: u32, archetype: Option<String>, state: State<'_
 
 /// Route from a white base to the target item in `text` (Ctrl+C text, or text rebuilt from a screenshot).
 #[tauri::command]
-fn recipe_text(text: String, state: State<'_, AppState>) -> Result<craft::recipe::Recipe, String> {
+fn recipe_text(text: String, optional: Option<Vec<String>>, state: State<'_, AppState>) -> Result<craft::recipe::Recipe, String> {
     let item = parser::parse(&text)?;
     let db = state.prices.read().map_err(|e| e.to_string())?;
     let st = state.settings.read().unwrap().clone();
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
-    craft::recipe::recipe(&item, &cx)
+    craft::recipe::recipe_with(&item, &cx, &optional.unwrap_or_default())
         .ok_or_else(|| "Base tanınmadı ya da bu item craft edilemez / unknown base or not a craftable item".to_string())
 }
 

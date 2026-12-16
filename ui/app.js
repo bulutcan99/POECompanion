@@ -333,10 +333,17 @@ function showToast(msg) {
 
 // ---------------------------------------------------------------- hedef item -> craft rotasi
 
+// target mods the user marked "take what lands" (left out of the route)
+let rcOptional = new Set();
+
 function renderRecipe(r) {
   const tier = (m) => (m.tier ? `<span class="tier ${m.tier === 1 ? "great" : m.tier <= 2 ? "good" : "ok"}">T${m.tier}<small>/${m.tiers}</small></span>` : "");
   const targets = r.targets
-    .map((m) => `<tr><td class="side">${T("side")[m.affix] ?? "·"}</td><td>${esc(m.text)}</td><td class="num">${tier(m)}</td><td>${pill(m.kind === "unknown" ? "warn" : "", T("rcKind")[m.kind] ?? m.kind)}</td></tr>`)
+    .map((m, i) => {
+      const can = m.kind !== "unknown" && m.kind !== "fractured";
+      const box = can ? `<input type="checkbox" class="rc-need" data-i="${i}" ${m.kind === "optional" ? "" : "checked"} title="${esc(T("rcNeedTip"))}">` : "";
+      return `<tr class="${m.kind === "optional" ? "muted" : ""}"><td>${box}</td><td class="side">${T("side")[m.affix] ?? "·"}</td><td>${esc(m.text)}</td><td class="num">${tier(m)}</td><td>${pill(m.kind === "unknown" ? "warn" : "", T("rcKind")[m.kind] ?? m.kind)}</td></tr>`;
+    })
     .join("");
   const steps = r.steps
     .map((s, i) => {
@@ -354,17 +361,26 @@ function renderRecipe(r) {
     .join("");
   const total = r.total_ex != null ? `<p class="lead">${esc(T("rcTotal")(fmtEx(r.total_ex), r.partial))}</p>` : "";
   const notes = r.notes.map((n) => `<li>${esc(n)}</li>`).join("");
+  const shop = (r.shopping ?? [])
+    .map((x) => `<tr><td class="num">${x.qty}×</td><td>${esc(x.item)}</td><td class="num muted">${x.unit_ex != null ? fmtEx(x.unit_ex) : x.item === r.base ? "" : T("missingPrice")}</td></tr>`)
+    .join("");
   return `<h3>${esc(T("rcTargets"))} · ${esc(r.base)} · ilvl ${r.min_ilvl}+</h3>
-    <table class="modtable"><tbody>${targets}</tbody></table>
+    <p class="muted small">${esc(T("rcNeedHint"))}</p>
+    <table class="modtable rc-targets"><tbody>${targets}</tbody></table>
     <h3>${esc(T("rcSteps"))}</h3>${steps}${total}
+    ${shop ? `<h3>${esc(T("rcShop"))}</h3><table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rcShopNote"))}</p>` : ""}
     ${notes ? `<ul class="muted small">${notes}</ul>` : ""}`;
 }
 
-async function buildRecipe() {
+let rcLast = null;
+
+async function buildRecipe(keep = false) {
   const text = $("#rc-text").value.trim();
   if (!text) return;
+  if (!keep) rcOptional = new Set();
   try {
-    $("#recipe-result").innerHTML = renderRecipe(await invoke("recipe_text", { text }));
+    rcLast = await invoke("recipe_text", { text, optional: [...rcOptional] });
+    $("#recipe-result").innerHTML = renderRecipe(rcLast);
   } catch (e) {
     $("#recipe-result").innerHTML = `<div class="notice">${esc(e)}</div>`;
   }
@@ -391,7 +407,16 @@ const fileToDataUrl = (f) =>
     r.readAsDataURL(f);
   });
 
-$("#rc-go").addEventListener("click", buildRecipe);
+$("#rc-go").addEventListener("click", () => buildRecipe());
+$("#recipe-result").addEventListener("change", (e) => {
+  const box = e.target.closest(".rc-need");
+  if (!box || !rcLast) return;
+  const m = rcLast.targets[Number(box.dataset.i)];
+  if (!m) return;
+  if (box.checked) rcOptional.delete(m.text);
+  else rcOptional.add(m.text);
+  buildRecipe(true);
+});
 $("#rc-clip").addEventListener("click", () => readImage(() => invoke("ocr_clipboard")));
 $("#rc-file-btn").addEventListener("click", () => $("#rc-file").click());
 $("#rc-file").addEventListener("change", (e) => {

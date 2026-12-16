@@ -15,7 +15,8 @@ use std::collections::{HashMap, HashSet};
 #[derive(Debug, Clone, Serialize)]
 pub struct TargetMod {
     pub text: String,
-    /// "normal" | "essence" | "perfect_essence" | "special_essence" | "desecrated" | "fractured" | "bloodforged" | "unknown"
+    /// "normal" | "essence" | "perfect_essence" | "special_essence" | "desecrated" | "fractured" | "bloodforged" |
+    /// "optional" (the user takes whatever lands there) | "unknown"
     pub kind: &'static str,
     pub family: Option<String>,
     pub affix: Option<String>,
@@ -55,6 +56,15 @@ pub struct Recipe {
     /// Some step with odds had no price: the total leaves it out.
     pub partial: bool,
     pub notes: Vec<String>,
+    /// What to buy for the whole route: each step's items times its expected tries (misses' fixes not included).
+    pub shopping: Vec<ShopItem>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ShopItem {
+    pub item: String,
+    pub qty: f64,
+    pub unit_ex: Option<f64>,
 }
 
 /// A normal target still to roll.
@@ -417,6 +427,12 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
 
 /// Builds the recipe for a target item. None when the base is unknown or the item is not a craftable rare/magic base.
 pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
+    recipe_with(item, cx, &[])
+}
+
+/// Like [recipe], with some mods marked optional: the route doesn't aim for them (a lucky slam is taken as it comes;
+/// asking for every exact tier is what makes a route expensive).
+pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<Recipe> {
     let lang = cx.lang;
     let (base_name, base) = cx.db.find_base(item)?;
     if matches!(item.rarity, Rarity::Unique | Rarity::Currency | Rarity::Gem | Rarity::Other) {
@@ -453,6 +469,20 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
     }
     for m in &mods {
         let text = m.text.clone();
+        if optional.iter().any(|o| o.trim() == text.trim()) {
+            let info = cx.db.identify(base, Some(probe_ilvl), m);
+            targets.push(TargetMod {
+                text,
+                kind: "optional",
+                family: info.as_ref().map(|i| i.family.clone()),
+                affix: info.as_ref().map(|i| i.affix.clone()),
+                tier: info.as_ref().map(|i| i.tier),
+                tiers: info.as_ref().map(|i| i.tiers),
+                level: None,
+                via: None,
+            });
+            continue;
+        }
         if let Some(info) = cx.db.identify(base, Some(probe_ilvl), m) {
             // Essence of Hysteria/Delirium/Horror/Insanity work like a Perfect Essence (a rare loses a random mod and
             // gets theirs, steered with a Crystallisation omen): the way to a mod they give at its value or better,
@@ -1251,6 +1281,26 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
             ));
         }
     }
+    let mut shopping: Vec<ShopItem> = Vec::new();
+    for (i, st) in plan.steps.iter().enumerate() {
+        let mut n = st.tries.unwrap_or(1.0);
+        // an Augment miss spends the magic base: every one of them needs a new base and Transmute
+        if st.title.ends_with("Orb of Transmutation") {
+            if let Some(aug) = plan.steps.get(i + 1).filter(|x| x.title.ends_with("Orb of Augmentation")) {
+                n *= aug.tries.unwrap_or(1.0);
+            }
+            shopping.push(ShopItem { item: base_name.to_string(), qty: n, unit_ex: None });
+        }
+        for u in &st.uses {
+            match shopping.iter_mut().find(|x| &x.item == u) {
+                Some(x) => x.qty += n,
+                None => shopping.push(ShopItem { item: u.clone(), qty: n, unit_ex: cx.prices.ex(u) }),
+            }
+        }
+    }
+    for x in &mut shopping {
+        x.qty = x.qty.ceil();
+    }
     Some(Recipe {
         base: base_name.to_string(),
         class: plan.class.clone(),
@@ -1261,6 +1311,7 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
         total_ex: total,
         partial: plan.partial,
         notes,
+        shopping,
     })
 }
 
@@ -1399,6 +1450,23 @@ mod tests {
             r.targets.iter().map(|t| &t.text).collect::<Vec<_>>()
         );
         assert!(!r.notes.iter().any(|n| n.contains("same mod family")), "{:?}", r.notes);
+    }
+
+    #[test]
+    fn optional_mods_leave_the_route_and_shopping_adds_up() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let it = parse("Item Class: Boots\nRarity: Rare\nOnslaught Track\nVaal Greaves\n--------\nItem Level: 82\n--------\n+150 to maximum Life\n85% increased Armour\n30% increased Movement Speed\n+38% to Fire Resistance\n+21% to Chaos Resistance\n+30% to Cold Resistance\n").unwrap();
+        let all = recipe(&it, &cx).unwrap();
+        let some = recipe_with(&it, &cx, &["+21% to Chaos Resistance".to_string()]).unwrap();
+        assert_eq!(some.targets.iter().find(|t| t.text.contains("Chaos")).unwrap().kind, "optional");
+        assert!(!some.steps.iter().any(|s| s.adds.iter().any(|a| a.contains("Chaos"))));
+        assert!(some.total_ex.unwrap() < all.total_ex.unwrap());
+        // the shopping list counts each item over the expected tries
+        let ex = all.shopping.iter().find(|x| x.item == "Orb of Transmutation" || x.item.ends_with("Orb of Transmutation")).unwrap();
+        assert!(ex.qty >= 1.0 && ex.unit_ex.is_some());
     }
 
     /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture

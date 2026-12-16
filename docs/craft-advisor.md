@@ -61,6 +61,8 @@ The route follows the 1.0 meta crafts:
 4. **Slams:** Exalts with the side omen while the other side still has room; two at once with Omen of Greater Exaltation where that is cheaper.
 5. **Last slot:** a desecration when cheaper (3 options to pick from, and a miss costs only Annul + Omen of Light). Lich mods use their bone and Lich omen.
 
+Untick a target to take whatever lands in its slot: asking for every exact tier is what makes a route expensive, and a note names the step that carries most of the cost. The shopping list adds up each step's items over its expected tries (every Augment miss needs a new base and Transmute).
+
 Each step shows its chance (game spawn weights; a target counts at its tier or better), the tries it takes and the expected cost. That cost roughly includes undoing a miss (Annul with the side omen); the base price is not included. Perfect Essence and Bloodvial steps are listed without exact odds where the rules leave a choice to the player.
 
 ## Fixing the data

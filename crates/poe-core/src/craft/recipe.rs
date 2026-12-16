@@ -94,6 +94,12 @@ const TRANSMUTES: [(&str, u32, u32); 3] =
     [("Orb of Transmutation", 0, 0), ("Greater Orb of Transmutation", 44, 70), ("Perfect Orb of Transmutation", 70, 80)];
 const AUGMENTS: [(&str, u32, u32); 3] =
     [("Orb of Augmentation", 0, 0), ("Greater Orb of Augmentation", 44, 70), ("Perfect Orb of Augmentation", 70, 80)];
+/// A white base of a high item level, when the price list has none: FGKorbyn21's 1.0 sword guide puts them at 1 to 30
+/// exalts, so the low end. Each Transmute try on a fresh base uses one.
+const WHITE_BASE_EX: f64 = 1.0;
+/// Beyond this many fresh bases a Transmute stage is bought on trade, not fished (MinionCasualMaster bought his +4
+/// minion sceptre base).
+const MAX_FISHED_BASES: f64 = 200.0;
 const REGALS: [(&str, u32, u32); 3] = [("Regal Orb", 0, 0), ("Greater Regal Orb", 35, 0), ("Perfect Regal Orb", 50, 75)];
 const EXALTS: [(&str, u32, u32); 3] = [("Exalted Orb", 0, 0), ("Greater Exalted Orb", 35, 0), ("Perfect Exalted Orb", 50, 75)];
 
@@ -481,6 +487,17 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
 /// Like [recipe], with some mods marked optional: the route doesn't aim for them (a lucky slam is taken as it comes;
 /// asking for every exact tier is what makes a route expensive).
 pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<Recipe> {
+    // the magic stage either fishes for any target, or for the one that would cost most to slam later (the +4 minion
+    // sceptre of MinionCasualMaster's 1.0 craft: the base was bought with it); both are built, the cheaper is kept
+    let any = build(item, cx, optional, false)?;
+    let Some(hard) = build(item, cx, optional, true) else { return Some(any) };
+    match (any.total_ex, hard.total_ex) {
+        (Some(a), Some(h)) if h < a => Some(hard),
+        _ => Some(any),
+    }
+}
+
+fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Option<Recipe> {
     let lang = cx.lang;
     let (base_name, base) = cx.db.find_base(item)?;
     if matches!(item.rarity, Rarity::Unique | Rarity::Currency | Rarity::Gem | Rarity::Other) {
@@ -870,6 +887,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
 
     // 3. Magic stage: Transmute fishes on fresh bases for any target, Augment adds the other side
     let magic = fractured.is_empty();
+    let base_ex = cx.prices.ex(base_name).unwrap_or(WHITE_BASE_EX);
     if magic && !wants.is_empty() {
         let has_p = wants.iter().any(|w| w.side == "prefix");
         let has_s = wants.iter().any(|w| w.side == "suffix");
@@ -883,10 +901,12 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 0.0
             }
         };
-        // the target that would cost most to slam later can be fished alone on cheap Transmutes instead (the +4 minion
-        // sceptre of MinionCasualMaster's 1.0 craft: the base was bought with it)
+        // aim_hard: fish for the target that would cost most to slam later, alone
         let focus: Option<Want> = (|| {
-            let (any_name, _, e_any) = plan.pick(&TRANSMUTES, &[], pt, None)?;
+            if !aim_hard {
+                return None;
+            }
+            let (any_name, _, _) = plan.pick(&TRANSMUTES, &[], pt, None)?;
             let slam = |w: &Want| -> Option<f64> {
                 let one = vec![w.clone()];
                 let pw = |lvl: u32| {
@@ -899,7 +919,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 };
                 plan.pick(&EXALTS, &[side_omen("Exaltation", &w.side)], pw, plan.fix_cost(&w.side)).and_then(|x| x.2)
             };
-            let (hard, e_hard) = wants.iter().filter_map(|w| slam(w).map(|e| (w.clone(), e))).max_by(|a, b| a.1.total_cmp(&b.1))?;
+            let (hard, _) = wants.iter().filter_map(|w| slam(w).map(|e| (w.clone(), e))).max_by(|a, b| a.1.total_cmp(&b.1))?;
             let one = vec![hard.clone()];
             let pf = |lvl: u32| {
                 let a = plan.weights("prefix", lvl, &one);
@@ -911,16 +931,12 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                     0.0
                 }
             };
-            let (_, _, e_focus) = plan.pick(&TRANSMUTES, &[], pf, None)?;
+            plan.pick(&TRANSMUTES, &[], pf, None)?;
             // with any target, the likeliest lands first and the hard one is slammed later
             let lvl = TRANSMUTES.iter().find(|x| x.0 == any_name).map(|x| x.1).unwrap_or(0);
             let side = if plan.weights("prefix", lvl, &wants).hit >= plan.weights("suffix", lvl, &wants).hit { "prefix" } else { "suffix" };
             let first = plan.likely(side, lvl, &wants)?;
-            if first.text == hard.text {
-                return None;
-            }
-            let saved = e_hard - slam(&first).unwrap_or(0.0);
-            (e_focus? - e_any? < saved).then_some(hard)
+            (first.text != hard.text).then_some(hard)
         })();
         let tw: Vec<Want> = focus.clone().map(|f| vec![f]).unwrap_or_else(|| wants.clone());
         let pt = |lvl: u32| {
@@ -942,7 +958,8 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             // Augment on the other side, if a target is wanted there
             let aug_side = other(first_side);
             let mut aug: Option<(&'static str, f64)> = None;
-            if (aug_side == "prefix" && has_p) || (aug_side == "suffix" && has_s) {
+            // a base fished for the hard target isn't thrown away on an Augment miss: no Augment, the rest is slammed
+            if focus.is_none() && ((aug_side == "prefix" && has_p) || (aug_side == "suffix" && has_s)) {
                 if let Some(f) = &first {
                     plan.present.insert(f.family.clone());
                 }
@@ -962,21 +979,26 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             }
             let p2 = aug.map(|a| a.1).unwrap_or(1.0);
             let ct = plan.cx.prices.ex(tname);
-            let e1 = ct.map(|c| c / p1 / p2);
+            let e1 = ct.map(|c| (c + base_ex) / p1 / p2);
             let names: Vec<String> = tw.iter().map(|w| w.text.clone()).collect();
             plan.push(
                 tname.to_string(),
                 t(
                     lang,
                     &format!(
-                        "Beyaz base'e at; {} gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base).{}",
+                        "Beyaz base'e at; {} gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base, her biri {base_ex} ex sayıldı).{}",
                         focus
                             .as_ref()
                             .map(|f| format!("\"{}\" (sonra slam ile en pahalı mod)", f.text))
                             .unwrap_or_else(|| "hedef modlardan biri".into()),
                         p1 * 100.0,
                         1.0 / p1,
-                        if p1 < 0.1 {
+                        if p1 < 1.0 / MAX_FISHED_BASES {
+                            format!(
+                                " Elle bu kadar base denemek pratik değil: trade'den {} magic bir {base_name} al. Buradaki maliyet bunu kendin çıkarmanın maliyeti; fiyatı için kaba bir ölçü.",
+                                if focus.is_some() { "bu modla" } else { "bu modlardan biriyle" }
+                            )
+                        } else if p1 < 0.1 {
                             format!(
                                 " Şans düşük: trade'de {} magic bir {base_name} almak çoğu zaman daha ucuzdur.",
                                 if focus.is_some() { "bu modla" } else { "bu modlardan biriyle" }
@@ -986,14 +1008,19 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                         }
                     ),
                     &format!(
-                        "On a white base; a new base each try until {} lands. Chance ~{:.1}% (~{:.0} bases).{}",
+                        "On a white base; a new base each try until {} lands. Chance ~{:.1}% (~{:.0} bases, each counted at {base_ex} ex).{}",
                         focus
                             .as_ref()
                             .map(|f| format!("\"{}\" (the costliest mod to slam later)", f.text))
                             .unwrap_or_else(|| "one of the target mods".into()),
                         p1 * 100.0,
                         1.0 / p1,
-                        if p1 < 0.1 {
+                        if p1 < 1.0 / MAX_FISHED_BASES {
+                            format!(
+                                " Too many bases to try by hand: buy a magic {base_name} with {} on trade. The cost here is what making it yourself would take, a rough guide to its price.",
+                                if focus.is_some() { "this mod" } else { "one of these mods" }
+                            )
+                        } else if p1 < 0.1 {
                             format!(
                                 " Low odds: a magic {base_name} with {} bought on trade is often cheaper.",
                                 if focus.is_some() { "this mod" } else { "one of these mods" }
@@ -1657,8 +1684,8 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
     }
     notes.push(t(
         lang,
-        "Şanslar oyun ağırlıklarıyla hesaplanır ve hedefi kendi tier'ı veya daha iyisi sayar. Beklenen maliyet kaçanları düzeltmeyi yaklaşık içerir; base fiyatı hariç.",
-        "Chances use the game's spawn weights and count a target at its own tier or better. Expected cost roughly includes fixing misses; the base price is not included.",
+        "Şanslar oyun ağırlıklarıyla hesaplanır ve hedefi kendi tier'ı veya daha iyisi sayar. Beklenen maliyet kaçanları düzeltmeyi yaklaşık içerir; Transmute aşamasındaki beyaz base'ler fiyat listesinde yoksa tanesi 1 ex sayılır.",
+        "Chances use the game's spawn weights and count a target at its own tier or better. Expected cost roughly includes fixing misses; the white bases of the Transmute stage count at 1 ex each when the price list has none.",
     ));
 
     let total = (!plan.steps.is_empty()).then_some(plan.total);
@@ -1793,8 +1820,12 @@ mod tests {
         let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
         // magic stage, then the guaranteed rarity essence makes it rare, then the side slams
         let pos = |needle: &str| titles.iter().position(|t| t.contains(needle)).unwrap_or_else(|| panic!("{needle} in {titles:?}"));
-        assert!(pos("Transmutation") < pos("Augmentation"));
-        assert!(pos("Augmentation") < pos("Essence of Opulence"));
+        // (no Augment when the magic stage fishes for the costliest target alone)
+        if titles.iter().any(|t| t.contains("Augmentation")) {
+            assert!(pos("Transmutation") < pos("Augmentation"));
+            assert!(pos("Augmentation") < pos("Essence of Opulence"));
+        }
+        assert!(pos("Transmutation") < pos("Essence of Opulence"));
         assert!(pos("Essence of Opulence") < pos("Sinistral Exaltation"));
         // one mod comes from a desecration (a miss costs only Annul + Omen of Light)
         assert_eq!(titles.iter().filter(|t| t.contains("Rib")).count(), 1, "{titles:?}");

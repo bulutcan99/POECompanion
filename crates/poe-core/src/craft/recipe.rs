@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 #[derive(Debug, Clone, Serialize)]
 pub struct TargetMod {
     pub text: String,
-    /// "normal" | "essence" | "perfect_essence" | "desecrated" | "fractured" | "bloodforged" | "unknown"
+    /// "normal" | "essence" | "perfect_essence" | "special_essence" | "desecrated" | "fractured" | "bloodforged" | "unknown"
     pub kind: &'static str,
     pub family: Option<String>,
     pub affix: Option<String>,
@@ -101,6 +101,13 @@ fn other(side: &str) -> &'static str {
 }
 
 /// "+120–139 maximum Life" -> "+129 maximum Life": the middle of every range, to read an essence's tier.
+/// The first number in a mod line ("30% increased..." -> 30).
+fn first_num(text: &str) -> Option<f64> {
+    let start = text.find(|c: char| c.is_ascii_digit())?;
+    let num: String = text[start..].chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+    num.parse().ok()
+}
+
 fn mid_value(text: &str) -> String {
     let mut out = String::new();
     let cs: Vec<char> = text.chars().collect();
@@ -429,6 +436,30 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
     for m in item.explicit_mods() {
         let text = m.text.clone();
         if let Some(info) = cx.db.identify(base, Some(probe_ilvl), m) {
+            // Essence of Hysteria/Delirium/Horror/Insanity work like a Perfect Essence (a rare loses a random mod and
+            // gets theirs, steered with a Crystallisation omen): the way to a mod they give at its value or better,
+            // e.g. movement speed on boots (Arkk's 1.0 boots)
+            if m.source != ModSource::Fractured && perfect_ess.is_none() {
+                let special = cx.k.special.iter().find(|e| {
+                    e.family.as_deref() == Some(info.family.as_str())
+                        && cx.k.class_in(&class, &e.classes)
+                        && matches!((first_num(&mid_value(&e.text)), first_num(&text)), (Some(ev), Some(tv)) if ev >= tv)
+                });
+                if let Some(e) = special {
+                    targets.push(TargetMod {
+                        text: text.clone(),
+                        kind: "special_essence",
+                        family: Some(info.family.clone()),
+                        affix: Some(e.affix.clone()),
+                        tier: Some(info.tier),
+                        tiers: Some(info.tiers),
+                        level: None,
+                        via: Some(e.name.clone()),
+                    });
+                    perfect_ess = Some((e.name.clone(), e.affix.clone(), text));
+                    continue;
+                }
+            }
             let kind = match m.source {
                 ModSource::Fractured => "fractured",
                 _ => "normal",
@@ -1172,6 +1203,8 @@ mod tests {
             ("Omen of Light", 250.0),
             ("Omen of Abyssal Echoes", 60.0),
             ("Perfect Essence of Battle", 40.0),
+            ("Essence of Hysteria", 30.0),
+            ("Omen of Sinistral Crystallisation", 30.0),
             ("Omen of Dextral Crystallisation", 30.0),
             ("Preserved Jawbone", 10.0),
             ("Omen of Sinistral Necromancy", 5.0),
@@ -1220,6 +1253,30 @@ mod tests {
         assert!(ess.title.contains("Dextral Crystallisation"));
         assert!(ess.p.is_some_and(|p| p > 0.0 && p <= 1.0));
         assert!(r.targets.iter().any(|t| t.kind == "perfect_essence"));
+    }
+
+    #[test]
+    fn boots_movement_speed_comes_from_essence_of_hysteria() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // shaped like Arkk's 1.0 Master-at-Arms boots
+        let it = parse("Item Class: Boots\nRarity: Rare\nOnslaught Track\nVaal Greaves\n--------\nItem Level: 82\n--------\n+150 to maximum Life\n85% increased Armour\n30% increased Movement Speed\n+38% to Fire Resistance\n+21% to Chaos Resistance\n+30% to Cold Resistance\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        let ms = r.targets.iter().find(|t| t.text.contains("Movement Speed")).unwrap();
+        assert_eq!(ms.kind, "special_essence");
+        let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
+        let h = r.steps.iter().find(|s| s.title.contains("Essence of Hysteria")).expect("{titles:?}");
+        assert!(h.title.contains("Sinistral Crystallisation"), "{}", h.title);
+        // the only crafted mod: no Greater Essence before it
+        assert!(!titles.iter().any(|t| t.starts_with("Greater Essence")), "{titles:?}");
+        // T1 movement speed (35%) is beyond the essence: slammed instead
+        let it =
+            parse("Item Class: Boots\nRarity: Rare\nX\nVaal Greaves\n--------\nItem Level: 82\n--------\n35% increased Movement Speed\n")
+                .unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert_eq!(r.targets[0].kind, "normal");
     }
 
     #[test]

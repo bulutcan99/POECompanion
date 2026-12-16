@@ -358,6 +358,22 @@ fn clean_ocr(line: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
+/// Letters to change, add or remove to turn `a` into `b`.
+fn edit_distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
+    let mut row: Vec<usize> = (0..=b.len()).collect();
+    for (i, ca) in a.chars().enumerate() {
+        let mut prev = row[0];
+        row[0] = i + 1;
+        for j in 0..b.len() {
+            let cur = row[j + 1];
+            row[j + 1] = (prev + usize::from(ca != b[j])).min(row[j] + 1).min(cur + 1);
+            prev = cur;
+        }
+    }
+    row[b.len()]
+}
+
 /// Rebuilds a Ctrl+C style item text from the OCR lines of a tooltip screenshot, so the normal parser and the
 /// recipe can read it. Finds the base by name, the item level, and the mod lines (a wrapped mod is joined with the
 /// next line; a lost leading "+" is put back). None when no known base name is on the image.
@@ -394,6 +410,20 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
             .find(|p| shape(p).0 == sh)
             .map(|p| fill(p, &vals))
     };
+    // the read values sit inside one tier of the mod
+    let fits = |text: &str| -> bool {
+        let m = ItemMod { text: text.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
+        let Some(info) = db.identify(base, None, &m) else { return true };
+        let (sh, vals) = shape(text);
+        let Some(part) = info.template.split(" / ").find(|p| shape(p).0 == sh) else { return true };
+        vals.iter().zip(shape(part).1.iter()).all(|(v, r)| v[0] >= r[0] - 1e-9 && v[0] <= r[1] + 1e-9)
+    };
+    // a mod whose tier ranges have decimals: only there can OCR have lost a point (a sum of two mods, like 137% ES from
+    // a hybrid, is above every tier too and must not become 13.7%)
+    let decimal = |text: &str| -> bool {
+        let m = ItemMod { text: text.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
+        db.identify(base, None, &m).is_some_and(|i| i.template.contains('.'))
+    };
     let variants = |text: &str| -> Option<String> {
         let mut v = vec![text.to_string()];
         // a lost or misread leading "+"
@@ -416,7 +446,28 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
                 }
             }
         }
-        v.into_iter().find_map(|x| canonical(&x))
+        let read: Vec<String> = v.iter().filter_map(|x| canonical(x)).collect();
+        // a lost decimal point ("134 LIFE REGENERATION PER SECOND" for 28.4): when the value is above every tier of the
+        // mod, the reading with a point before its last digit that fits a tier
+        if read.first().is_some_and(|r| !fits(r)) {
+            for cand in &v {
+                let words: Vec<&str> = cand.split(' ').collect();
+                for (i, w) in words.iter().enumerate() {
+                    let (sign, rest) = w.split_at(w.find(|c: char| c.is_ascii_digit()).unwrap_or(w.len()));
+                    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+                    if digits.len() < 2 || rest.contains('.') {
+                        continue;
+                    }
+                    let mut ws: Vec<String> = words.iter().map(|x| x.to_string()).collect();
+                    let cut = digits.len() - 1;
+                    ws[i] = format!("{sign}{}.{}{}", &digits[..cut], &digits[cut..], &rest[digits.len()..]);
+                    if let Some(r) = canonical(&ws.join(" ")).filter(|r| fits(r) && decimal(r)) {
+                        return Some(r);
+                    }
+                }
+            }
+        }
+        read.into_iter().next()
     };
     // a line cut off at the screenshot's edge ("35% REDUCED ATTRIBUTE REQUIREMEN"): the one mod line of this base that
     // starts with it
@@ -437,6 +488,54 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
             }
         })
     };
+    // a line cut at the left edge or with a misread word ("IN YOUR PRESENS! REGENERATE 284 LIFE PER SECOND" for
+    // "Allies in your Presence Regenerate 28.4 ..."): the one mod line that ends with these words, up to 2 letters off;
+    // up to 2 leading words may be the cut-off scrap (".1ES")
+    let fuzzy = |text: &str| -> Option<String> {
+        let words: Vec<&str> = text.split(' ').collect();
+        for drop in 0..=2.min(words.len()) {
+            let (sh, vals) = shape(&words[drop..].join(" "));
+            let toks: Vec<String> =
+                sh.split(' ').map(|w| w.trim_matches(|c: char| !c.is_alphanumeric() && c != '#' && c != '%').to_string()).collect();
+            if toks.len() < 4 || toks.iter().filter(|w| w.chars().all(char::is_alphabetic)).count() < 3 {
+                continue;
+            }
+            let mut scored: Vec<(usize, &str)> = Vec::new();
+            for p in &templates {
+                let (tsh, tv) = shape(p);
+                let tt: Vec<&str> = tsh.split(' ').collect();
+                if tt.len() < toks.len() || tv.len() != vals.len() || (drop > 0 && tt.len() == toks.len()) {
+                    continue;
+                }
+                let tail = &tt[tt.len() - toks.len()..];
+                let mut cost = 0;
+                for (a, b) in toks.iter().zip(tail) {
+                    let d = if a.contains('#') || b.contains('#') {
+                        if a == b {
+                            0
+                        } else {
+                            9
+                        }
+                    } else {
+                        edit_distance(a, b)
+                    };
+                    cost += d;
+                }
+                if cost <= 2 && (cost > 0 || tt.len() > toks.len()) {
+                    scored.push((cost, p));
+                }
+            }
+            scored.sort();
+            scored.dedup_by(|a, b| shape(a.1).0 == shape(b.1).0);
+            match scored.as_slice() {
+                [(_, p)] => return Some(fill(p, &vals)),
+                [(a, p), (b, _), ..] if a < b => return Some(fill(p, &vals)),
+                [_, _, ..] => return None,
+                [] => {}
+            }
+        }
+        None
+    };
     let skip = |l: &str| {
         let low = l.to_lowercase();
         l.contains(':')
@@ -454,7 +553,7 @@ pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String>
             i += 1;
             continue;
         }
-        if let Some(m) = variants(l).or_else(|| truncated(l)) {
+        if let Some(m) = variants(l).or_else(|| truncated(l)).or_else(|| fuzzy(l).map(|f| variants(&f).unwrap_or(f))) {
             mods.push(m);
             i += 1;
             continue;
@@ -2334,6 +2433,29 @@ mod tests {
         let raw = "DEMON TWINE\nWARMONGER Bow\n138% INCREASED PHYSICAL DAMAGE\n19% INCREASED\n";
         let text = item_text_from_ocr(raw, &db).expect("base");
         assert!(!text.contains("19% increased Attack Speed"), "{text}");
+    }
+
+    #[test]
+    fn ocr_reads_a_line_cut_at_the_left_edge() {
+        let db = ModDb::load_default().unwrap();
+        // MinionCasualMaster's 1.0 sceptre, the tooltip cut at the frame's left edge
+        let raw = "APOCALYPSE BLOW\nRATTLING SCEPTRE\nMINIONS HAVE 43% INCREASED MAXIMUM LIFE\nIN YOUR PRESENS! REGENERATE 284 LIFE PER SECOND\n+4 TO LEVEL OF ALL MINION SKILLS\n.1ES IN YOUR PRESENCE DEAL 80% INCREASED DAMAGE\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(text.contains("\nAllies in your Presence Regenerate 28.4 Life per second\n"), "{text}");
+        assert!(text.contains("\nAllies in your Presence deal 80% increased Damage\n"), "{text}");
+    }
+
+    #[test]
+    fn ocr_puts_back_a_lost_decimal_point() {
+        let db = ModDb::load_default().unwrap();
+        let raw = "GLOOM LOOP\nPRISMATIC RING\n134 LIFE REGENERATION PER SECOND\n+41% TO FIRE RESISTANCE\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(text.contains("\n13.4 Life Regeneration per second\n"), "{text}");
+        assert!(text.contains("\n+41% to Fire Resistance\n"), "{text}");
+        // whole-number mods are never given a point
+        let raw = "GLOOM LOOP\nPRISMATIC RING\n+410% TO FIRE RESISTANCE\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(!text.contains("41.0"), "{text}");
     }
 
     #[test]

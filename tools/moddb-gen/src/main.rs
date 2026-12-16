@@ -81,7 +81,11 @@ fn clean_text(t: &str) -> String {
 }
 
 fn read<T: for<'de> Deserialize<'de>>(dir: &Path, file: &str) -> T {
-    let p = dir.join(file);
+    // newer RePoE exports ship only the plain .json files
+    let mut p = dir.join(file);
+    if !p.exists() {
+        p = dir.join(file.replace(".min.json", ".json"));
+    }
     let s = fs::read_to_string(&p).unwrap_or_else(|e| panic!("{} okunamadi: {e}", p.display()));
     serde_json::from_str(&s).unwrap_or_else(|e| panic!("{} ayristirilamadi: {e}", p.display()))
 }

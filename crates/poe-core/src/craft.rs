@@ -2208,13 +2208,28 @@ fn essence_steps(st: &State, after: &State, cx: &Ctx, out: &mut Vec<Step>, perfe
                 "1.0 value is disputed; hover in game to check.",
             )
         });
-        let detail = t(
-            lang,
-            &format!("Garantili ekler: {text} ({affix}). {omen} ile yalnızca {remove_side} silinir; zayıf mod silinme şansı {bad}/{}. Crafted slotu kullanır.", on.len()),
-            &format!("Guarantees: {text} ({affix}). With {omen} only a {remove_side} is removed; chance to remove a weak mod {bad}/{}. Uses the crafted slot.", on.len()),
-        );
+        // a full item leaves the essence no choice: it removes a mod of its own side, no omen needed (FGKorbyn21's and
+        // Arkk's 1.0 crafts)
+        let item_full = st.open("prefix") == 0 && st.open("suffix") == 0;
+        let detail = if item_full {
+            t(
+                lang,
+                &format!("Garantili ekler: {text} ({affix}). Item dolu: essence yer açmak için bir {affix} silmek zorunda, Crystallisation omen'i gerekmez; zayıf mod silinme şansı {bad}/{}. Crafted slotu kullanır.", on.len()),
+                &format!("Guarantees: {text} ({affix}). The item is full: the essence must remove a {affix} to make room, so no Crystallisation omen is needed; chance to remove a weak mod {bad}/{}. Uses the crafted slot.", on.len()),
+            )
+        } else {
+            t(
+                lang,
+                &format!("Garantili ekler: {text} ({affix}). {omen} ile yalnızca {remove_side} silinir; zayıf mod silinme şansı {bad}/{}. Crafted slotu kullanır.", on.len()),
+                &format!("Guarantees: {text} ({affix}). With {omen} only a {remove_side} is removed; chance to remove a weak mod {bad}/{}. Uses the crafted slot.", on.len()),
+            )
+        };
         let score = 62 + if st.core.contains(f) { 10 } else { 0 };
-        cx.step(out, format!("{name} + {omen}"), detail, &[name.as_str(), omen], Some(o), "orta", warn, score);
+        if item_full {
+            cx.step(out, name.clone(), detail, &[name.as_str()], Some(o), "orta", warn, score);
+        } else {
+            cx.step(out, format!("{name} + {omen}"), detail, &[name.as_str(), omen], Some(o), "orta", warn, score);
+        }
     }
 }
 
@@ -2611,6 +2626,17 @@ Item Level: 82
         let aug = r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Orb of Augmentation")).unwrap();
         assert!(regal.warn.is_some());
         assert!(aug < r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Regal Orb")).unwrap());
+    }
+
+    #[test]
+    fn essence_on_a_full_item_needs_no_crystallisation_omen() {
+        let f = fx();
+        // full boots without movement speed: Hysteria must take a prefix, the junk one with chance 1/3
+        let it = parse("Item Class: Boots\nRarity: Rare\nGrim Track\nVaal Greaves\n--------\nItem Level: 82\n--------\n+150 to maximum Life\n85% increased Armour\n+20 to Armour\n+38% to Fire Resistance\n+35% to Cold Resistance\n+30% to Lightning Resistance\n").unwrap();
+        let r = report(&it, None, &f.cx()).unwrap();
+        let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
+        let h = r.steps.iter().find(|s| s.title.starts_with("Essence of Hysteria")).expect(&format!("{titles:?}"));
+        assert!(!h.title.contains("Crystallisation") && h.uses == vec!["Essence of Hysteria".to_string()], "{}", h.title);
     }
 
     #[test]

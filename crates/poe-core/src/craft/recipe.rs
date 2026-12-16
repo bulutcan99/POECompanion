@@ -1321,12 +1321,13 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
         if !desec_used {
             if let Some(b) = bone_for(&class, cx.k) {
                 let exclusive = !crate::desecrated::pool(&base.tags, ilvl, &[side], None, &plan.present).is_empty();
-                // chance that no normal option of one reveal fits, a normal option fitting with chance p0
-                let miss = |p0: f64| {
+                // chance that no normal option of one reveal fits: the normal options are drawn without replacement (a
+                // drawn family leaves the pool; Craft of Exile's getRevealPicks)
+                let miss = |w: &crate::moddb::TargetWeights| {
                     if exclusive {
-                        crate::desecrated::EXCLUSIVE_PICKS.iter().map(|&(k, pk)| pk * (1.0 - p0).powi(3 - k as i32)).sum::<f64>()
+                        crate::desecrated::EXCLUSIVE_PICKS.iter().map(|&(k, pk)| pk * w.miss_without_replacement(3 - k as u32)).sum::<f64>()
                     } else {
-                        (1.0 - p0).powi(3)
+                        w.miss_without_replacement(3)
                     }
                 };
                 let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
@@ -1345,12 +1346,12 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
                     if w.total <= 0.0 || w.hit <= 0.0 {
                         continue;
                     }
-                    let p0 = w.hit / w.total;
+                    let m1 = miss(&w);
                     for (echo, fill) in [(false, false), (true, false), (false, true), (true, true)] {
                         if fill && !can_fill {
                             continue;
                         }
-                        let p = 1.0 - miss(p0).powi(if echo { 2 } else { 1 });
+                        let p = 1.0 - m1.powi(if echo { 2 } else { 1 });
                         let mut uses = vec![bone.clone()];
                         if other_open && !fill {
                             uses.push(side_omen("Necromancy", side));
@@ -1728,19 +1729,25 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
                     top.title
                 ),
             ));
-            // Hinekora's Lock shows what the next currency will do (omens included) before it is used: on a long-odds
-            // slam whose try (slam plus undoing a miss) costs more than a Lock, a bad preview can be cleared with
-            // something cheap (quality, a socket) instead of spent (poe2wiki)
-            let per_try = top.expected_ex.zip(top.tries).filter(|(_, n)| *n > 1.0).map(|(e, n)| e / n);
-            let lock = cx.prices.ex("Hinekora's Lock");
-            if top.p.is_some_and(|p| p < 0.1) && per_try.zip(lock).is_some_and(|(c, l)| c > l) {
-                notes.push(t(
-                    lang,
-                    &format!("\"{}\" adımında Hinekora's Lock düşün: bir sonraki currency'nin sonucunu (omen dahil) kullanmadan önce gösterir. Önizleme kötüyse ucuz bir şeyle (quality, socket) bozup yeniden kilitle; bir deneme ~{:.0} ex, Lock daha ucuz.", top.title, per_try.unwrap_or(0.0)),
-                    &format!("Consider Hinekora's Lock on the \"{}\" step: it shows what the next currency will do (omens included) before you use it. If the preview is bad, clear it with something cheap (quality, a socket) and lock again; a try costs ~{:.0} ex, more than a Lock.", top.title, per_try.unwrap_or(0.0)),
-                ));
-            }
         }
+    }
+    // Hinekora's Lock shows what the next currency will do (omens included) before it is used: on the costliest
+    // long-odds step whose try (the currency plus undoing a miss) costs more than a Lock, a bad preview can be cleared
+    // with something cheap (quality, a socket) instead of spent (poe2wiki)
+    let lock = cx.prices.ex("Hinekora's Lock");
+    let long = plan
+        .steps
+        .iter()
+        .filter(|x| !x.adds.is_empty() && x.p.is_some_and(|p| p < 0.1))
+        .filter_map(|x| x.expected_ex.zip(x.tries).filter(|(_, n)| *n > 1.0).map(|(e, n)| (x, e, e / n)))
+        .filter(|(_, _, c)| lock.is_some_and(|l| *c > l))
+        .max_by(|a, b| a.1.total_cmp(&b.1));
+    if let Some((st, _, per_try)) = long {
+        notes.push(t(
+            lang,
+            &format!("\"{}\" adımında Hinekora's Lock düşün: bir sonraki currency'nin sonucunu (omen dahil) kullanmadan önce gösterir. Önizleme kötüyse ucuz bir şeyle (quality, socket) bozup yeniden kilitle; bir deneme ~{per_try:.0} ex, Lock daha ucuz.", st.title),
+            &format!("Consider Hinekora's Lock on the \"{}\" step: it shows what the next currency will do (omens included) before you use it. If the preview is bad, clear it with something cheap (quality, a socket) and lock again; a try costs ~{per_try:.0} ex, more than a Lock.", st.title),
+        ));
     }
     let mut shopping: Vec<ShopItem> = Vec::new();
     for (i, st) in plan.steps.iter().enumerate() {
@@ -1937,6 +1944,19 @@ mod tests {
         let it = parse("Item Class: Bows\nRarity: Rare\nX\nWarmonger Bow\n--------\nItem Level: 82\n--------\n138% increased Physical Damage\nAdds 24 to 33 Physical Damage\n19% increased Attack Speed\n").unwrap();
         let r = recipe(&it, &cx).expect("recipe");
         assert!(r.targets.iter().any(|t| t.via.as_deref() == Some("Greater Essence of Abrasion")), "{:?}", r.targets);
+    }
+
+    #[test]
+    fn reveal_options_are_drawn_without_replacement() {
+        // two families of weight 1, one a target: 3 draws always reach it (with replacement it would miss 1/8)
+        let w = crate::moddb::TargetWeights { hit: 1.0, total: 2.0, pool: vec![(1.0, 1.0), (0.0, 1.0)], ..Default::default() };
+        assert!(w.miss_without_replacement(3).abs() < 1e-12);
+        assert!((w.miss_without_replacement(1) - 0.5).abs() < 1e-12);
+        // a large even pool is close to the with-replacement value
+        let mut pool = vec![(1.0, 1.0)];
+        pool.extend(std::iter::repeat_n((0.0, 1.0), 99));
+        let w = crate::moddb::TargetWeights { hit: 1.0, total: 100.0, pool, ..Default::default() };
+        assert!((w.miss_without_replacement(3) - 0.97).abs() < 1e-9, "{}", w.miss_without_replacement(3));
     }
 
     #[test]

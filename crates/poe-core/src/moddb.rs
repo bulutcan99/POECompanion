@@ -137,6 +137,38 @@ pub struct TargetWeights {
     pub total: f64,
     pub weighted: bool,
     pub fams: Vec<(String, f64, f64)>,
+    /// every rollable family: (hitting weight, weight of all its reachable tiers)
+    pub pool: Vec<(f64, f64)>,
+}
+
+impl TargetWeights {
+    /// Chance that none of `draws` picks without replacement (a picked family leaves the pool, as Craft of Exile's
+    /// Well of Souls reveal does) hits a target.
+    pub fn miss_without_replacement(&self, draws: u32) -> f64 {
+        fn go(pool: &[(f64, f64)], used: &mut Vec<bool>, left: f64, draws: u32) -> f64 {
+            if draws == 0 || left <= 0.0 {
+                return 1.0;
+            }
+            let mut p = 0.0;
+            for i in 0..pool.len() {
+                if used[i] {
+                    continue;
+                }
+                let (h, a) = pool[i];
+                if a - h <= 0.0 {
+                    continue;
+                }
+                used[i] = true;
+                p += (a - h) / left * go(pool, used, left - a, draws - 1);
+                used[i] = false;
+            }
+            p
+        }
+        if self.total <= 0.0 {
+            return 1.0;
+        }
+        go(&self.pool, &mut vec![false; self.pool.len()], self.total, draws)
+    }
 }
 
 pub struct ModDb {
@@ -630,6 +662,9 @@ impl ModDb {
             }
             out.total += fa;
             out.hit += fh;
+            if fa > 0.0 {
+                out.pool.push((fh, fa));
+            }
             if fh > 0.0 {
                 out.fams.push((fam.clone(), fh, fa));
             }

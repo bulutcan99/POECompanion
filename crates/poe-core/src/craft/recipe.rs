@@ -156,7 +156,8 @@ fn mid_value(text: &str) -> String {
 
 /// Whether every value of `text` lies within the ranges of `ranges` ("Adds 16–24 to 28–42 Physical Damage"), the same
 /// line shape: an essence whose own roll can give the target's values, though its middle maps to a lower normal tier.
-fn within_range(ranges: &str, text: &str) -> bool {
+/// "16–24" ranges of essence text as the "(16-24)" of mod templates
+fn wrap_ranges(ranges: &str) -> String {
     let cs: Vec<char> = ranges.chars().collect();
     let mut wrapped = String::new();
     let mut i = 0;
@@ -183,6 +184,21 @@ fn within_range(ranges: &str, text: &str) -> bool {
             i += 1;
         }
     }
+    wrapped
+}
+
+/// Mod level of the tier an essence's range gives (identified by the exact ranges; by the middle value when the
+/// game data has no tier with those ranges)
+fn essence_level(db: &crate::moddb::ModDb, base: &crate::moddb::Base, family: &str, ranges: &str) -> Option<u32> {
+    let r = shape(&wrap_ranges(ranges)).1;
+    db.level_of_ranges(base, family, &r).or_else(|| {
+        let im = ItemMod { text: mid_value(ranges), source: ModSource::Explicit, affix: None, tier: None, name: None };
+        db.identify(base, Some(100), &im).filter(|i| i.family == family).map(|i| i.tier_ilvl)
+    })
+}
+
+fn within_range(ranges: &str, text: &str) -> bool {
+    let wrapped = wrap_ranges(ranges);
     let (sa, ra) = shape(&wrapped);
     let (sb, rb) = shape(text.lines().next().unwrap_or(""));
     sa.eq_ignore_ascii_case(&sb) && ra.len() == rb.len() && ra.iter().zip(&rb).all(|(r, v)| v[0] >= r[0] && v[0] <= r[1])
@@ -919,9 +935,52 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
         ));
     }
 
-    // item level the base needs: the best tier asked for, and the level-65 Desecrated/Bloodforged mods
+    // 1.0 Upgrading Forgemark (Crimson Copper / Leather / Silver, item level 35 or lower): on such an item a mod
+    // above the item level came from a mark the Reforging Bench raised one tier, so the route aims one tier lower
+    // and marks it at the end (CaptainLance9's 1.0 leveling daggers: Greater Essence of Abrasion, then upgraded).
+    // The tier below must roll at the item level, or come from a Greater Essence.
+    let upgrader = item.item_level.filter(|&l| l <= 35 && cx.league).and_then(|_| crate::craft::upgrading_forgemark(&class, cx.k));
+    let mut upgraded: Vec<String> = Vec::new();
+    if let (Some(il), Some(mat)) = (item.item_level, upgrader) {
+        let ess_level = |family: &str| -> u32 {
+            let mut best = 0;
+            for e in &cx.k.essences {
+                for s in &e.slots {
+                    if s.family.as_deref().or(e.family.as_deref()) != Some(family) || !cx.k.class_in(&class, &s.classes) {
+                        continue;
+                    }
+                    let Some(g) = &s.greater else { continue };
+                    if let Some(l) = essence_level(cx.db, base, family, g) {
+                        best = best.max(l);
+                    }
+                }
+            }
+            best
+        };
+        for w in wants.iter_mut() {
+            if w.level <= il {
+                continue;
+            }
+            let Some(lower) = cx.db.lower_tier_level(base, &w.side, &w.family, w.level) else { continue };
+            if lower > il && ess_level(&w.family) < lower {
+                continue;
+            }
+            w.level = lower;
+            if let Some(tm) = targets.iter_mut().find(|x| x.text == w.text) {
+                tm.level = Some(lower);
+                tm.via = Some(mat.to_string());
+            }
+            upgraded.push(w.text.clone());
+        }
+    }
+
+    // item level the base needs: the best tier asked for, and the level-65 Desecrated/Bloodforged mods; with upgraded
+    // mods the item level read (an essence's mod needs no item level)
     let min_ilvl = targets.iter().filter(|x| x.kind != "unknown").filter_map(|x| x.level).max().unwrap_or(1).max(base.drop_level.min(1));
-    let ilvl = item.item_level.unwrap_or(82).max(min_ilvl);
+    let (min_ilvl, ilvl) = match item.item_level.filter(|_| !upgraded.is_empty()) {
+        Some(il) => (min_ilvl.min(il), il),
+        None => (min_ilvl, item.item_level.unwrap_or(82).max(min_ilvl)),
+    };
     let mut plan = Plan {
         cx,
         base,
@@ -939,7 +998,7 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
     // Essence mod is wanted)
     let mut essence: Option<(String, Want)> = None;
     if perfect_ess.is_none() {
-        let mut best: Option<(String, Want, f64)> = None;
+        let mut best: Option<(String, Want, f64, String)> = None;
         for w in &wants {
             for e in &cx.k.essences {
                 for s in &e.slots {
@@ -948,23 +1007,26 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
                         continue;
                     }
                     let Some(g) = &s.greater else { continue };
-                    let im = ItemMod { text: mid_value(g), source: ModSource::Explicit, affix: None, tier: None, name: None };
-                    let Some(info) = cx.db.identify(base, Some(ilvl), &im) else { continue };
+                    let Some(lvl) = essence_level(cx.db, base, &w.family, g) else { continue };
                     // the essence's own range can also cover the target (Sheepishly's 1.0 bow: Greater Essence of
                     // Abrasion rolled the "Adds 24 to 33" a normal T3 also gives)
-                    if info.tier_ilvl < w.level && !within_range(g, &w.text) {
+                    if lvl < w.level && !within_range(g, &w.text) {
                         continue;
                     }
                     // the hardest target to slam is the best use of the essence
                     let tw = plan.weights(&w.side, 0, std::slice::from_ref(w));
                     let p = if tw.total > 0.0 { tw.hit / tw.total } else { 1.0 };
                     if best.as_ref().is_none_or(|b| p < b.2) {
-                        best = Some((format!("Greater Essence of {}", e.name), w.clone(), p));
+                        best = Some((format!("Greater Essence of {}", e.name), w.clone(), p, g.clone()));
                     }
                 }
             }
         }
-        if let Some((name, w, _)) = best {
+        if let Some((name, w, _, g)) = best {
+            // the essence's own value needs no Upgrading Forgemark
+            if within_range(&g, &w.text) {
+                upgraded.retain(|x| x != &w.text);
+            }
             if let Some(tm) = targets.iter_mut().find(|x| x.text == w.text) {
                 tm.kind = "essence";
                 tm.via = Some(name.clone());
@@ -1771,6 +1833,27 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
         }
     }
 
+    // the Upgrading Forgemarks go on once every mod is there: the bench reforges the item once
+    if let (Some(mat), false) = (upgrader, upgraded.is_empty()) {
+        let n = upgraded.len();
+        let list = upgraded.iter().map(|s| format!("\"{s}\"")).collect::<Vec<_>>().join(", ");
+        let uses = vec![mat.to_string(); n];
+        let e = plan.price(&uses);
+        plan.push(
+            format!("{mat} ×{n} + Reforging Bench"),
+            t(
+                lang,
+                &format!("Her birine bir Upgrading Forgemark koy (item level 35'e kadar), Reforging Bench'te hepsi bir tier yükselir (item level'ın izin verdiğinin üstüne de) ve fractured olur: {list}. Bench item'ı bir kez reforge eder; işaretlerin hepsi aynı seferde. Yalnızca hedef modları işaretle. Yükselen essence modu da sayılır ve item'ın gereken seviyesi düşer."),
+                &format!("Put an Upgrading Forgemark on each (item level 35 or lower); at the Reforging Bench each goes up one tier (even past what the item level allows) and becomes fractured: {list}. The bench reforges an item once, so all marks go in the same go. Mark only the target mods. An essence mod can be upgraded too, and the item's level requirement drops back."),
+            ),
+            uses,
+            vec![],
+            Some(1.0),
+            e,
+            None,
+        );
+    }
+
     // Sanctification (Divine Orb + Omen of Sanctification, rare items only): each mod value times 0.78-1.22, then
     // the item can't be changed (poe2wiki, 0.5.1 values). It goes last; the values read count as the mods' own rolls
     if item.sanctified && !item.corrupted {
@@ -2222,6 +2305,33 @@ mod tests {
         };
         assert!(miss(true).contains("Incurable Hide"), "{}", miss(true));
         assert!(!miss(false).contains("Forgemark"));
+    }
+
+    #[test]
+    fn a_low_level_item_with_higher_tiers_gets_upgrading_forgemarks() {
+        // CaptainLance9's 1.0 leveling dagger: item level 35, flat phys T2 (level 65), crit T3 (44), attack speed T4 (37)
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let it = parse("Item Class: Dagger\nRarity: Rare\nOblivion Bite\nObsidian Dagger\n--------\nItem Level: 35\n--------\nAdds 29 to 37 Physical Damage\n41% increased Elemental Damage with Attacks\n98% increased Physical Damage\nCauses 33% increased Stun Buildup\n44% increased Critical Hit Chance\n17% increased Attack Speed\n").unwrap();
+        let route = |league| {
+            let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league };
+            recipe(&it, &cx).unwrap()
+        };
+        let r = route(true);
+        let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
+        assert_eq!(r.ilvl, 35, "{titles:?}");
+        // Greater Essence of Abrasion gives the tier below T2; the mark raises it
+        assert!(titles.contains(&"Greater Essence of Abrasion"), "{titles:?}");
+        let mark = r.steps.iter().find(|s| s.title.starts_with("Crimson Copper ×3")).expect("mark step");
+        assert!(
+            mark.detail.contains("Adds 29 to 37") && mark.detail.contains("Critical Hit") && mark.detail.contains("Attack Speed"),
+            "{}",
+            mark.detail
+        );
+        // without the league there are no marks, and the base must reach the tiers itself
+        let r = route(false);
+        assert!(r.steps.iter().all(|s| !s.title.contains("Crimson")) && r.ilvl >= 65);
     }
 
     /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture

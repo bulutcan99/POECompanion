@@ -471,6 +471,20 @@ fn k_class(class: &str, k: &Knowledge, list: &[&str]) -> bool {
     k.class_in(class, &list.iter().map(|s| s.to_string()).collect::<Vec<_>>())
 }
 
+/// The Upgrading Forgemark material for this item class (item level 35 or lower): Copper for weapons and quivers,
+/// Leather for armour and belts, Silver for jewellery.
+pub(crate) fn upgrading_forgemark(class: &str, k: &Knowledge) -> Option<&'static str> {
+    if k_class(class, k, &["@martial", "@caster", "Sceptre", "Quiver"]) {
+        Some("Crimson Copper")
+    } else if k_class(class, k, &["@armour", "@shield", "Focus", "Belt"]) {
+        Some("Crimson Leather")
+    } else if k_class(class, k, &["Ring", "Amulet"]) {
+        Some("Crimson Silver")
+    } else {
+        None
+    }
+}
+
 pub(crate) fn forgemark_tiers(class: &str, k: &Knowledge) -> Option<[&'static str; 3]> {
     if class == "Jewel" {
         Some(["Raw Bloodstone"; 3])
@@ -1699,15 +1713,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
             // one tier at the Reforging Bench and becomes fractured. A leveling tool; the bench reforges an item once,
             // so other marks belong on the same item before it goes in.
             if cx.league && !st.fractured && st.ilvl <= 35 {
-                let upgrader = if k_class(class, cx.k, &["@martial", "@caster", "Sceptre", "Quiver"]) {
-                    Some("Crimson Copper")
-                } else if k_class(class, cx.k, &["@armour", "@shield", "Focus", "Belt"]) {
-                    Some("Crimson Leather")
-                } else if k_class(class, cx.k, &["Ring", "Amulet"]) {
-                    Some("Crimson Silver")
-                } else {
-                    None
-                };
+                let upgrader = upgrading_forgemark(class, cx.k);
                 // every keeper below the top tier can take a mark (essence and desecrated mods too): the bench reforges
                 // once, so all of them go in the same go (GhazzyTV's 1.0 minion sceptre: +2 minion levels and the damage mod)
                 let mut ups: Vec<(&ModEval, u32)> = st

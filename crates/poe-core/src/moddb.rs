@@ -357,6 +357,25 @@ impl ModDb {
     }
 
     /// Bir ailenin bu base'deki tier listesi (dusuk -> yuksek ilvl).
+    /// Mod level of the tier just below the one of mod level `level` in this family (None for the lowest tier).
+    pub fn lower_tier_level(&self, base: &Base, side: &str, family: &str, level: u32) -> Option<u32> {
+        let list = self.family_list(self.group(base), side, family)?;
+        let pos = list.iter().position(|id| self.mods[id].ilvl == level)?;
+        pos.checked_sub(1).map(|p| self.mods[&list[p]].ilvl)
+    }
+
+    /// Mod level of the tier in this family whose ranges are exactly these (an essence's range names its tier;
+    /// a value from it can fit two overlapping tiers).
+    pub fn level_of_ranges(&self, base: &Base, family: &str, ranges: &[[f64; 2]]) -> Option<u32> {
+        let g = self.group(base);
+        ["prefix", "suffix"].iter().filter_map(|side| self.family_list(g, side, family)).flatten().find_map(|id| {
+            let d = &self.mods[id];
+            let r = shape(d.text.split(" / ").next().unwrap_or("")).1;
+            (r.len() == ranges.len() && r.iter().zip(ranges).all(|(a, b)| (a[0] - b[0]).abs() < 0.01 && (a[1] - b[1]).abs() < 0.01))
+                .then_some(d.ilvl)
+        })
+    }
+
     fn family_list<'a>(&'a self, g: &'a Group, side: &str, family: &str) -> Option<&'a Vec<String>> {
         g.mods.get(side)?.get(family)
     }

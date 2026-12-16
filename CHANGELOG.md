@@ -10,6 +10,8 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   - The Perfect (or special) Essence goes last: on a full item it has to take a mod of its own side, so no Crystallisation omen is needed (from FGKorbyn21's 1.0 sword and Arkk's boots crafts).
   - A hybrid mod's two lines (plain copy or screenshot) count as one target; two lines of one family keep the better one.
   - When one step carries most of the cost, a note names the mod: a tier lower is far cheaper.
+  - An item of level 35 or lower with tiers above its level is read as a 1.0 Upgrading Forgemark craft: the route aims one tier lower (a Greater Essence can give it) and ends with Crimson Copper/Leather/Silver on those mods and the Reforging Bench, instead of asking for a level-65 base (from CaptainLance9's 1.0 leveling daggers).
+  - An essence's tier is read from its exact ranges: overlapping tiers made some Greater Essences look a tier lower than they are, so routes used a Regal or slam where the essence already gives the mod (life on jewellery, chaos resistance, flat physical).
   - Advisor: the Fracturing Orb step says to remove weak mods first when the item has more than 4 fracturable mods (Annul + side omen, or Chaos + Omen of Whittling), and shows the better odds.
   - A missed slam also suggests one Greater Forgemark on the bad mod (league mechanics on): only that mod rerolls, and the item comes out fractured, so it works once per item.
   - A button searches the finished item on the trade site (its target mods): buying it is often cheaper than crafting it.

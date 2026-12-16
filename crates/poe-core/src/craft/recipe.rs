@@ -1661,6 +1661,89 @@ mod tests {
         }
     }
 
+    /// Writes one Craft of Exile scenario per slam of each route (the item as the route has it right before the
+    /// slam), for tools/coe-check/run.mjs:
+    /// RECIPE_DIR=dir-of-item-texts COE_SCEN=out.json cargo test -p poe-core dump_recipe_scenarios -- --ignored
+    #[test]
+    #[ignore]
+    fn dump_recipe_scenarios() {
+        let (Ok(dir), Ok(out_path)) = (std::env::var("RECIPE_DIR"), std::env::var("COE_SCEN")) else { return };
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let mut files: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).collect();
+        files.sort();
+        let mut out = Vec::new();
+        for f in files.iter().filter(|f| f.extension().is_some_and(|x| x == "txt")) {
+            let name = f.file_name().unwrap().to_string_lossy().to_string();
+            let Ok(item) = parse(&std::fs::read_to_string(f).unwrap()) else { continue };
+            let Some(r) = recipe(&item, &cx) else {
+                eprintln!("{name}: no recipe");
+                continue;
+            };
+            let Some((_, base)) = db.find_base(&item) else { continue };
+            let mut ids: Vec<String> = Vec::new();
+            let mut fams: HashSet<String> = HashSet::new();
+            let mut count: HashMap<&str, u32> = HashMap::from([("prefix", 0), ("suffix", 0)]);
+            for (si, s) in r.steps.iter().enumerate() {
+                let cur = [&TRANSMUTES, &AUGMENTS, &REGALS, &EXALTS]
+                    .iter()
+                    .enumerate()
+                    .find_map(|(i, l)| l.iter().find(|c| s.uses.iter().any(|u| u == c.0)).map(|c| (i, c.1)));
+                // a step lists every target it may bring; the one it brings is the one no later step aims for
+                let later: HashSet<&String> = r.steps[si + 1..].iter().flat_map(|x| x.adds.iter()).collect();
+                let n = if s.uses.iter().any(|u| u == "Omen of Greater Exaltation") { 2 } else { 1 };
+                let added: Vec<&TargetMod> = s
+                    .adds
+                    .iter()
+                    .filter(|a| !later.contains(a))
+                    .filter_map(|a| r.targets.iter().find(|t| &t.text == a && t.kind == "normal"))
+                    .take(if cur.is_some() { n } else { usize::MAX })
+                    .collect();
+                // the chance a slam brings one of the targets it lists
+                let aims: Vec<&TargetMod> =
+                    s.adds.iter().filter_map(|a| r.targets.iter().find(|t| &t.text == a && t.kind == "normal")).collect();
+                if let Some((kind, min)) = cur.filter(|_| !aims.is_empty()) {
+                    let max = if kind < 2 { 1 } else { 3 };
+                    let only = if s.uses.iter().any(|u| u.starts_with("Omen of Sinistral")) {
+                        Some("prefix")
+                    } else if s.uses.iter().any(|u| u.starts_with("Omen of Dextral")) {
+                        Some("suffix")
+                    } else {
+                        None
+                    };
+                    let mut want = serde_json::Map::new();
+                    for side in ["prefix", "suffix"] {
+                        let mut m = serde_json::Map::new();
+                        if count[side] < max && only.is_none_or(|o| o == side) {
+                            for o in db.open_families_min(base, r.ilvl, side, &fams, min) {
+                                m.insert(o.family, o.weight.into());
+                            }
+                        }
+                        want.insert(side.into(), m.into());
+                    }
+                    let targets: Vec<_> = aims.iter().map(|t| serde_json::json!({"side": t.affix, "family": t.family})).collect();
+                    out.push(serde_json::json!({
+                        "id": out.len(), "base": r.base, "group": base.group, "ilvl": r.ilvl, "min": min, "max": max,
+                        "present": ids, "want": want,
+                        "recipe": {"item": name, "step": s.title, "p": s.p, "targets": targets}
+                    }));
+                }
+                for t in added {
+                    let m = ItemMod { text: t.text.clone(), source: ModSource::Explicit, affix: None, tier: None, name: None };
+                    if let Some(info) = db.identify(base, Some(r.ilvl), &m) {
+                        ids.push(info.id);
+                        fams.insert(info.family);
+                        *count.entry(if info.affix == "prefix" { "prefix" } else { "suffix" }).or_default() += 1;
+                    }
+                }
+            }
+        }
+        eprintln!("{} scenarios", out.len());
+        std::fs::write(out_path, serde_json::to_string(&out).unwrap()).unwrap();
+    }
+
     #[test]
     fn ocr_lines_become_item_text() {
         let db = ModDb::load_default().unwrap();

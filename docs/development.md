@@ -66,7 +66,13 @@ $env:COE_MAP = "$PWD\scratch\map.json"; node tools/coe-weights/gen.mjs
 node tools/coe-check/run.mjs scratch/scen.json scratch/map.json scratch/out
 ```
 
-`scratch/out/report.md` lists every difference. Craft of Exile leaves the STR/DEX/INT armour bases out of its base list (the page can't open them) and stops drawing its mod table on a modifier with no mod groups; the harness works around both. Known Craft of Exile data error (marked `coeData`): its STR/DEX/INT gloves have Critical Damage Bonus where every other glove base, and the game, has Critical Hit Chance; `gen.mjs` takes that family's weight from another glove base. Known Craft of Exile quirk (marked `coeQuirk`): with Greater/Perfect currency on a low item level it drops a family whose only tier between the item level and the minimum level is cut, where its own code means to keep the highest tier.
+To check the routes the Craft tab builds, dump one scenario per slam of each route instead (the item as the route has it right before the slam); the report then adds a **Route steps** table with the chance to hit the step's target families, ours next to Craft of Exile's:
+
+```powershell
+$env:RECIPE_DIR = "$PWD\scratch\items"; $env:COE_SCEN = "$PWD\scratch\scen.json"; cargo test -p poe-core dump_recipe_scenarios -- --ignored
+```
+
+`RECIPE_DIR` holds item texts (`.txt`, as copied in game). `scratch/out/report.md` lists every difference. Craft of Exile leaves the STR/DEX/INT armour bases out of its base list (the page can't open them) and stops drawing its mod table on a modifier with no mod groups; the harness works around both. Known Craft of Exile data error (marked `coeData`): its STR/DEX/INT gloves have Critical Damage Bonus where every other glove base, and the game, has Critical Hit Chance; `gen.mjs` takes that family's weight from another glove base. Known Craft of Exile quirk (marked `coeQuirk`): with Greater/Perfect currency on a low item level it drops a family whose only tier between the item level and the minimum level is cut, where its own code means to keep the highest tier.
 
 ## Releasing
 1. Bump the version in `Cargo.toml` (`[workspace.package]`) and `src-tauri/tauri.conf.json`, and add a `## x.y.z (date)` section to `CHANGELOG.md` (a test fails without it).

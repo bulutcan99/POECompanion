@@ -153,6 +153,7 @@ const issues = { weight: [], weOnly: [], coeOnly: [], notOnItem: [], error: [], 
 const borrowedFam = (group, family) => !!weights.groups[group]?.borrowed?.[family];
 let maxPct = 0;
 const pctDiffs = [];
+const recipeRows = [];
 for (const r of results) {
   const s = scen[r.id];
   if (r.error) {
@@ -211,6 +212,11 @@ for (const r of results) {
     if (d > worst) (worst = d), (worstKey = k);
   }
   pctDiffs.push({ id: s.id, worst, worstKey });
+  // a route step (dump_recipe_scenarios): the chance the slam brings one of the target families it aims for
+  if (s.recipe) {
+    const share = (m, tot) => s.recipe.targets.reduce((x, t) => x + (m[`${t.side} ${t.family}`] ?? 0), 0) / (tot || 1);
+    recipeRows.push({ id: s.id, ...s.recipe, ours: share(ours, oursTotal), coe: share(theirs, theirsTotal) });
+  }
   maxPct = Math.max(maxPct, worst);
 }
 pctDiffs.sort((a, b) => b.worst - a.worst);
@@ -224,6 +230,22 @@ const lines = [
   `## Worst scenarios`,
   ...pctDiffs.slice(0, 25).map((d) => `- #${d.id} ${scen[d.id].base} ilvl ${scen[d.id].ilvl} min ${scen[d.id].min}: ${(100 * d.worst).toFixed(2)} points on ${d.worstKey}`),
 ];
+if (recipeRows.length) {
+  const worst = Math.max(...recipeRows.map((r) => Math.abs(r.ours - r.coe)));
+  lines.push(
+    "",
+    "## Route steps",
+    "",
+    `${recipeRows.length} slams from routes; worst difference in the chance to hit a target family ${(100 * worst).toFixed(2)} points. "route p" is the route's own chance (target tier or better); the other two count any tier of the family.`,
+    "",
+    "| # | item | step | route p | ours (family) | CoE (family) | diff |",
+    "|---|---|---|---|---|---|---|",
+    ...recipeRows.map(
+      (r) =>
+        `| ${r.id} | ${r.item} | ${r.step} | ${r.p == null ? "" : (100 * r.p).toFixed(1) + " %"} | ${(100 * r.ours).toFixed(2)} % | ${(100 * r.coe).toFixed(2)} % | ${(100 * (r.ours - r.coe)).toFixed(2)} |`,
+    ),
+  );
+}
 for (const [k, v] of Object.entries(issues)) {
   lines.push("", `## ${k} (${v.length})`, ...v.slice(0, 200).map((x) => `- ${x}`));
 }

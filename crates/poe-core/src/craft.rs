@@ -1361,19 +1361,19 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         let fits = |m: &crate::desecrated::DesecratedMod| desecrated_fits(st, m);
                         let all = crate::desecrated::pool(&st.base.tags, st.ilvl, &sides, None, &st.present);
                         let all_hit = all.iter().filter(|m| fits(m)).count();
-                        let base_p = crate::desecrated::any_of_three(all_hit, all.len());
+                        let base_p = crate::desecrated::exclusive_odds(all_hit, all.len());
                         let pool_note = if all.is_empty() {
                             String::new()
                         } else {
                             t(
                                 lang,
                                 &format!(
-                                    " Havuz (oyun verisi): {} mod, hedefe uyan {all_hit}; 3 seçenekten en az biri uyar ~%{:.0} (ağırlıklar bilinmediği için eşit varsayıldı).",
+                                    " Havuz (oyun verisi): {} mod, hedefe uyan {all_hit}; bir seçenek uyar ~%{:.0} (3 seçeneğin 1–3'ü özel mod; Craft of Exile modeli, ağırlıklar eşit varsayıldı).",
                                     all.len(),
                                     base_p * 100.0
                                 ),
                                 &format!(
-                                    " Pool (game files): {} mods, {all_hit} fit the goal; at least one of the 3 options fits ~{:.0}% (weights unknown, assumed equal).",
+                                    " Pool (game files): {} mods, {all_hit} fit the goal; an option fits ~{:.0}% (1 to 3 of the 3 options are exclusive mods; Craft of Exile's model, weights assumed equal).",
                                     all.len(),
                                     base_p * 100.0
                                 ),
@@ -1405,7 +1405,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                                 .map(|(id, name, omen)| {
                                     let pool = crate::desecrated::pool(&st.base.tags, st.ilvl, &sides, Some(id), &st.present);
                                     let hit: Vec<_> = pool.iter().filter(|m| fits(m)).collect();
-                                    let p = crate::desecrated::any_of_three(hit.len(), pool.len());
+                                    let p = crate::desecrated::lich_odds(hit.len(), pool.len(), all.len());
                                     let names = hit.iter().map(|m| m.text.lines().next().unwrap_or("").to_string()).collect::<Vec<_>>();
                                     (*name, *omen, pool.len(), names, p)
                                 })
@@ -1421,8 +1421,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                                     format!("Desecrate + {omen}"),
                                     t(
                                         lang,
-                                        &format!("Desecrated mod {name} havuzundan gelir (oyun metni: rastgele bir {name} modu garanti). Bu item'da {name} havuzu {n} mod, hedefe uyanlar: {list}. 3 seçenekten en az biri uyar ~%{pct:.0} (ağırlıklar bilinmediği için eşit varsayıldı)."),
-                                        &format!("The desecrated mod comes from {name}'s pool (game text: guarantees a random {name} modifier). {name}'s pool on this item: {n} mods; the ones that fit: {list}. At least one of the 3 options fits ~{pct:.0}% (weights unknown, assumed equal)."),
+                                        &format!("Desecrated mod {name} havuzundan gelir (oyun metni: rastgele bir {name} modu garanti). Bu item'da {name} havuzu {n} mod, hedefe uyanlar: {list}. bir seçenek uyar ~%{pct:.0} (omen bu Lich'ten bir seçeneği garanti eder; Craft of Exile modeli, ağırlıklar eşit varsayıldı)."),
+                                        &format!("The desecrated mod comes from {name}'s pool (game text: guarantees a random {name} modifier). {name}'s pool on this item: {n} mods; the ones that fit: {list}. An option fits ~{pct:.0}% (the omen guarantees one option from this Lich; Craft of Exile's model, weights assumed equal)."),
                                     ),
                                     &lu,
                                     Some(Odds { hit: names.len() as u32, of: n as u32, p, weighted: false, w: None }),
@@ -1483,7 +1483,7 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                     }
                     let pool = crate::desecrated::pool(&st.base.tags, st.ilvl, &[side], None, &taken);
                     let hit = pool.iter().filter(|m| desecrated_fits(st, m)).count();
-                    let p = crate::desecrated::any_of_three(hit, pool.len());
+                    let p = crate::desecrated::exclusive_odds(hit, pool.len());
                     if p <= 0.0 {
                         continue;
                     }
@@ -1496,8 +1496,8 @@ fn next_steps(item: &ParsedItem, st: &State, cx: &Ctx) -> Vec<Step> {
                         t(lang, &format!("Desecrate/essence döngüsü ({side})"), &format!("Desecrate/essence cycle ({side})")),
                         t(
                             lang,
-                            &format!("Bu tarafta fractured olmayan tek mod var. {bone_name} + {omen} yalnızca onu değiştirir; seçenek kötüyse {essence} yalnızca desecrated modu siler (kendi modunu ekler), sonra tekrar kemik. Omen of Light gerekmez. Havuz {n} mod, {hit} tanesi hedefe uyar: döngü başına 3 seçenekten en az biri uyar ~%{pct:.0} (ağırlıklar bilinmediği için eşit varsayıldı)."),
-                            &format!("Only one mod on this side isn't fractured. {bone_name} + {omen} can only replace it; if the options are bad, {essence} can only remove the desecrated mod (adding its own), then bone again. No Omen of Light needed. Pool {n} mods, {hit} fit: per cycle at least one of the 3 options fits ~{pct:.0}% (weights unknown, assumed equal)."),
+                            &format!("Bu tarafta fractured olmayan tek mod var. {bone_name} + {omen} yalnızca onu değiştirir; seçenek kötüyse {essence} yalnızca desecrated modu siler (kendi modunu ekler), sonra tekrar kemik. Omen of Light gerekmez. Havuz {n} mod, {hit} tanesi hedefe uyar: döngü başına bir seçenek uyar ~%{pct:.0} (omen bu Lich'ten bir seçeneği garanti eder; Craft of Exile modeli, ağırlıklar eşit varsayıldı)."),
+                            &format!("Only one mod on this side isn't fractured. {bone_name} + {omen} can only replace it; if the options are bad, {essence} can only remove the desecrated mod (adding its own), then bone again. No Omen of Light needed. Pool {n} mods, {hit} fit: per cycle an option fits ~{pct:.0}% (1 to 3 of the 3 options are exclusive mods; Craft of Exile's model)."),
                         ),
                         &[bone_name.as_str(), omen, essence.as_str()],
                         Some(Odds { hit: hit as u32, of: n as u32, p, weighted: false, w: None }),
@@ -2573,9 +2573,13 @@ Item Level: 82
         .unwrap();
         let r = report(&it, Some("ring-res"), &f.cx()).unwrap();
         let plain = r.steps.iter().find(|s| s.title.starts_with("Desecrate (")).expect("desecrate");
-        let lich = r.steps.iter().find(|s| s.title.starts_with("Desecrate + Omen of the")).expect("lich omen step");
-        assert!(lich.odds.as_ref().unwrap().p > plain.odds.as_ref().map_or(0.0, |o| o.p));
-        assert!(lich.uses.iter().any(|u| u.contains("Collarbone")));
+        // every Lich has a resistance suffix here: with one option guaranteed from the Lich (Craft of Exile's model)
+        // the omen is no clear gain, so no omen step; when one is listed it beats the plain bone
+        if let Some(lich) = r.steps.iter().find(|s| s.title.starts_with("Desecrate + Omen of the")) {
+            assert!(lich.odds.as_ref().unwrap().p > plain.odds.as_ref().map_or(0.0, |o| o.p) + 0.05);
+            assert!(lich.uses.iter().any(|u| u.contains("Collarbone")));
+        }
+        assert!(plain.odds.as_ref().is_some_and(|o| o.p > 0.2 && o.p < 0.4), "{:?}", plain.odds);
     }
 
     #[test]

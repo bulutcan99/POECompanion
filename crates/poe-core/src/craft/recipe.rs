@@ -1138,11 +1138,20 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             }
             continue;
         }
-        // a desecration shows 3 options (at item level 65+ one of them is a Lich mod) and a miss costs only Annul +
-        // Omen of Light, which removes just the desecrated mod
+        // a desecration shows 3 options: 1 to 3 of them exclusive desecrated mods when the side has any (Craft of
+        // Exile's model), the rest normal mods by weight; a miss costs only Annul + Omen of Light, which removes just
+        // the desecrated mod
         if !desec_used {
             if let Some(b) = bone_for(&class, cx.k) {
-                let normal_opts = if ilvl >= 65 { 2 } else { 3 };
+                let exclusive = !crate::desecrated::pool(&base.tags, ilvl, &[side], None, &plan.present).is_empty();
+                // chance that no normal option of one reveal fits, a normal option fitting with chance p0
+                let miss = |p0: f64| {
+                    if exclusive {
+                        crate::desecrated::EXCLUSIVE_PICKS.iter().map(|&(k, pk)| pk * (1.0 - p0).powi(3 - k as i32)).sum::<f64>()
+                    } else {
+                        (1.0 - p0).powi(3)
+                    }
+                };
                 let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
                 let plain = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
                 let mut best: Option<(Vec<String>, f64, Option<f64>)> = None;
@@ -1154,8 +1163,7 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                     }
                     let p0 = w.hit / w.total;
                     for echo in [false, true] {
-                        let n = if echo { 2 * normal_opts } else { normal_opts };
-                        let p = 1.0 - (1.0 - p0).powi(n);
+                        let p = 1.0 - miss(p0).powi(if echo { 2 } else { 1 });
                         let mut uses = vec![bone.clone()];
                         if other_open {
                             uses.push(side_omen("Necromancy", side));
@@ -1188,8 +1196,8 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                             uses.join(" + "),
                             t(
                                 lang,
-                                &format!("Boş bir {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten bir hedefi seç ({text}; aynı veya daha iyi tier). En az bir seçeneğin uyma şansı ~%{:.0} (seçeneklerin normal mod ağırlıklarıyla geldiği varsayıldı).", p * 100.0),
-                                &format!("A hidden mod in an open {side} slot; at the Well of Souls pick a target among 3 options ({text}; same or better tier). Chance one option fits ~{:.0}% (options assumed to follow normal mod weights).", p * 100.0),
+                                &format!("Boş bir {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten bir hedefi seç ({text}; aynı veya daha iyi tier). En az bir seçeneğin uyma şansı ~%{:.0} (özel olmayan seçenekler normal mod ağırlıklarıyla gelir; Craft of Exile modeli).", p * 100.0),
+                                &format!("A hidden mod in an open {side} slot; at the Well of Souls pick a target among 3 options ({text}; same or better tier). Chance one option fits ~{:.0}% (the options that aren't exclusive mods follow normal mod weights; Craft of Exile's model).", p * 100.0),
                             ),
                             uses,
                             vec![text],
@@ -1278,7 +1286,15 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             }
         }
         let pool = crate::desecrated::pool(&base.tags, ilvl, &[side], lich, &plan.present);
-        let p = crate::desecrated::any_of_three(1, pool.len().max(1));
+        // 1 to 3 of the 3 options are exclusive mods; a Lich omen guarantees one from that Lich (Craft of Exile's model)
+        let p = match lich {
+            Some(_) => crate::desecrated::lich_odds(
+                1,
+                pool.len().max(1),
+                crate::desecrated::pool(&base.tags, ilvl, &[side], None, &plan.present).len(),
+            ),
+            None => crate::desecrated::exclusive_odds(1, pool.len().max(1)),
+        };
         let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
         let mut with_echo = uses.clone();
         with_echo.push("Omen of Abyssal Echoes".into());
@@ -1330,8 +1346,8 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
             uses.join(" + "),
             t(
                 lang,
-                &format!("Boş {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten \"{text}\" gelirse seç. Havuz {} mod (ağırlıklar bilinmediği için eşit varsayıldı): şans ~%{:.0}.", pool.len(), p * 100.0),
-                &format!("A hidden mod in the open {side} slot; at the Well of Souls pick \"{text}\" if it is among the 3 options. Pool {} mods (weights unknown, assumed equal): chance ~{:.0}%.", pool.len(), p * 100.0),
+                &format!("Boş {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten \"{text}\" gelirse seç. Havuz {} mod; 3 seçeneğin 1–3'ü özel mod (Craft of Exile modeli, ağırlıklar eşit varsayıldı): şans ~%{:.0}.", pool.len(), p * 100.0),
+                &format!("A hidden mod in the open {side} slot; at the Well of Souls pick \"{text}\" if it is among the 3 options. Pool {} mods; 1 to 3 of the 3 options are exclusive mods (Craft of Exile's model, weights assumed equal): chance ~{:.0}%.", pool.len(), p * 100.0),
             ),
             uses,
             vec![text.clone()],
@@ -1686,6 +1702,7 @@ mod tests {
         let mut p = prices();
         let it = parse("Item Class: Belts\nRarity: Rare\nX\nFine Belt\n--------\nItem Level: 82\n--------\n+120 to maximum Life\n+15% to Cold and Chaos Resistances (desecrated)\n").unwrap();
         // a cheap Necromancy omen: the bone takes it on each try
+        p.insert("Omen of Dextral Necromancy", "Currency", 0.2);
         let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
         let r = recipe(&it, &cx).expect("recipe");
         assert!(

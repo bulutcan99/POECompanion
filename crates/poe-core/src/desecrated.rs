@@ -62,21 +62,49 @@ pub fn pool(tags: &[String], ilvl: u32, sides: &[&str], lich: Option<&str>, take
         .collect()
 }
 
-/// Chance that at least one of the 3 options the Well of Souls shows is among `hit` of `n` equally likely mods (the
-/// options are different mods).
+/// How many of the 3 options at the Well of Souls are exclusive desecrated mods (the rest are the item's normal mods,
+/// by their weights): 1, 2 or 3 with these chances. Not in the game files; Craft of Exile's emulator
+/// (`DESECRATION_MOD_SPAWN_RATE`), and the wiki agrees that at least one option is exclusive when the item has any.
+pub const EXCLUSIVE_PICKS: [(usize, f64); 3] = [(1, 0.80), (2, 0.15), (3, 0.05)];
+
+/// Chance that none of `k` different picks from `n` equally likely mods is among `hit` of them.
+fn miss_all(hit: usize, n: usize, k: usize) -> f64 {
+    let mut miss = 1.0;
+    for i in 0..k.min(n) {
+        if n - hit < i + 1 {
+            return 0.0;
+        }
+        miss *= (n - hit - i) as f64 / (n - i) as f64;
+    }
+    miss
+}
+
+/// Chance that at least one of 3 different picks is among `hit` of `n` equally likely mods.
 pub fn any_of_three(hit: usize, n: usize) -> f64 {
     if n == 0 || hit == 0 {
         return 0.0;
     }
-    let k = n.min(3);
-    let mut miss = 1.0;
-    for i in 0..k {
-        if n - i == 0 || n - hit < i + 1 {
-            return 1.0;
-        }
-        miss *= (n - hit - i) as f64 / (n - i) as f64;
+    1.0 - miss_all(hit, n, 3)
+}
+
+/// Chance that an exclusive option at the Well of Souls is among `hit` of the item's `n` exclusive mods (equal
+/// weights): 1 to 3 of the options are exclusive (`EXCLUSIVE_PICKS`).
+pub fn exclusive_odds(hit: usize, n: usize) -> f64 {
+    if n == 0 || hit == 0 {
+        return 0.0;
     }
-    1.0 - miss
+    EXCLUSIVE_PICKS.iter().map(|&(k, p)| p * (1.0 - miss_all(hit, n, k))).sum()
+}
+
+/// The same with a Lich omen (Sovereign / Liege / Blackblooded): one option is guaranteed from that Lich's `m` mods
+/// (`hit` of them fit), any further exclusive options come from all `n` exclusive mods.
+pub fn lich_odds(hit: usize, m: usize, n: usize) -> f64 {
+    if m == 0 || hit == 0 {
+        return 0.0;
+    }
+    let first_miss = (m - hit.min(m)) as f64 / m as f64;
+    let rest_miss: f64 = EXCLUSIVE_PICKS.iter().map(|&(k, p)| p * miss_all(hit, n.saturating_sub(1), k - 1)).sum();
+    1.0 - first_miss * rest_miss
 }
 
 #[cfg(test)]
@@ -105,5 +133,17 @@ mod tests {
         assert!((any_of_three(1, 10) - 0.3).abs() < 1e-9);
         assert_eq!(any_of_three(2, 3), 1.0);
         assert_eq!(any_of_three(1, 1), 1.0);
+    }
+
+    #[test]
+    fn exclusive_options_follow_craft_of_exile() {
+        // one of 10: 1 exclusive option 80 %, 2 of them 15 %, 3 of them 5 %
+        assert!((exclusive_odds(1, 10) - (0.8 * 0.1 + 0.15 * 0.2 + 0.05 * 0.3)).abs() < 1e-9);
+        assert_eq!(exclusive_odds(0, 10), 0.0);
+        assert_eq!(exclusive_odds(1, 1), 1.0);
+        // a Lich omen: one of that Lich's 4 mods is shown for sure
+        let p = lich_odds(1, 4, 12);
+        assert!(p > 0.25 && p < 0.3, "{p}");
+        assert_eq!(lich_odds(1, 1, 12), 1.0);
     }
 }

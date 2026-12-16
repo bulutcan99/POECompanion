@@ -2635,7 +2635,7 @@ Item Level: 82
         let it = parse("Item Class: Boots\nRarity: Rare\nGrim Track\nVaal Greaves\n--------\nItem Level: 82\n--------\n+150 to maximum Life\n85% increased Armour\n+20 to Armour\n+38% to Fire Resistance\n+35% to Cold Resistance\n+30% to Lightning Resistance\n").unwrap();
         let r = report(&it, None, &f.cx()).unwrap();
         let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
-        let h = r.steps.iter().find(|s| s.title.starts_with("Essence of Hysteria")).expect(&format!("{titles:?}"));
+        let h = r.steps.iter().find(|s| s.title.starts_with("Essence of Hysteria")).unwrap_or_else(|| panic!("{titles:?}"));
         assert!(!h.title.contains("Crystallisation") && h.uses == vec!["Essence of Hysteria".to_string()], "{}", h.title);
     }
 

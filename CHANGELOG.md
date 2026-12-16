@@ -4,6 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
+- **Target item → craft route** (Craft tab): paste a screenshot of an item you want, pick an image, or enter its text. The app reads it with Windows' built-in OCR (on your computer, nothing uploaded) and lists the route from a white base: the base and item level to buy, Transmute/Augment, essence or Regal, side-omen Exalts (Greater Exaltation where cheaper) and a final desecration, with each step's chance, tries and expected cost.
 From 1.0 craft videos (GhazzyTV, SaVeQ, P4wnyhof, Belton, MazBro, XTheFarmerX, Raxxanterax):
 
 - **Omen of Putrefaction:** for a rare with no useful mods on a good base (item level 65+), a bone with this omen replaces every mod with up to 6 hidden mods (pick one of 3 each) and corrupts the item. No odds: the mod count and weights are unknown.

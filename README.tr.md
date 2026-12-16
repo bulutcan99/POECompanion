@@ -20,6 +20,7 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Mod tablosu:** her modun tier'ı (T2/8), değer aralığındaki yeri (%), hedefe uyup uymadığı. Basit `Ctrl+C` kopyasında da çalışır.
 - **Sıradaki adımlar:** maliyete ve olasılığa göre sıralı. Omen'li Exalt, Abyss kemiği (Desecrate), Perfect Essence, Whittling (silinecek modu kesin hesaplar), taraf omen'li Annul, Reforging, Fracturing. Her adımda canlı fiyat ve isabet başına beklenen maliyet yazar.
 - **Craft rotaları:** her slot için topluluk rehberlerinden derlenmiş ucuz → pahalı rotalar; her biri kaynağıyla. Item'ın hangi adımda olduğunu işaretler.
+- **Hedef → rota:** yapmak istediğin item'ın ekran görüntüsünü (ya da metnini) yapıştır: alınacak base ve item level, sonra hangi orb, omen, essence ve kemiğin hangi sırayla kullanılacağı, her adımın şansı ve beklenen maliyetiyle. Görüntüyü Windows'un kendi OCR'ı bilgisayarında okur.
 - **Craft planlayıcı:** slot, hedef, base ve ilvl seç; hangi modların hangi tier'a kadar gelebildiğini gör.
 - **Unique fiyatı:** kopyaladığın unique'in poe.ninja fiyatı; base (ör. Runemastered) ve corruption'a göre eşleşir, ilan sayısıyla birlikte.
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
@@ -38,6 +39,7 @@ Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çık
 - [GGG'nin üçüncü parti araç politikasına](https://www.pathofexile.com/developer/docs#policy) uyar: oyunun belleğini ya da dosyalarını okumaz, oyuna tuş veya fare girdisi göndermez. Bir kısayol basışı panoyu bir kez okur, o kadar.
 - Yalnızca fiyatlar için [poe.ninja](https://poe.ninja/poe2)'ya ve güncelleme denetimi için GitHub'a bağlanır; isteğe bağlı AI asistan ise yalnızca kendi anahtarınla ve sen sorduğunda Anthropic'e bağlanır. Telemetri yok, hesap yok.
 - Trade API'sine istek atmaz; trade aramaları senin tarayıcında açılır.
+- *Hedef → rota* için yapıştırdığın ekran görüntüsünü Windows'un yerleşik OCR'ı bilgisayarında okur; görüntü hiçbir yere yüklenmez.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

@@ -2,6 +2,7 @@
 
 mod applog;
 mod assistant_cmd;
+mod ocr;
 mod selftest;
 mod settings;
 mod updater;
@@ -130,6 +131,52 @@ fn plan_base(base: String, ilvl: u32, archetype: Option<String>, state: State<'_
     let st = state.settings.read().unwrap().clone();
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
     craft::plan_for_base(&base, ilvl.clamp(1, 100), archetype.as_deref(), &cx).ok_or_else(|| format!("Base bulunamadı: {base}"))
+}
+
+/// Route from a white base to the target item in `text` (Ctrl+C text, or text rebuilt from a screenshot).
+#[tauri::command]
+fn recipe_text(text: String, state: State<'_, AppState>) -> Result<craft::recipe::Recipe, String> {
+    let item = parser::parse(&text)?;
+    let db = state.prices.read().map_err(|e| e.to_string())?;
+    let st = state.settings.read().unwrap().clone();
+    let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
+    craft::recipe::recipe(&item, &cx)
+        .ok_or_else(|| "Base tanınmadı ya da bu item craft edilemez / unknown base or not a craftable item".to_string())
+}
+
+#[derive(Serialize)]
+struct OcrOut {
+    /// Item text for the recipe box: rebuilt when a base was found, else the raw OCR lines to fix by hand.
+    text: String,
+    found: bool,
+}
+
+async fn ocr_to_text(img: image::RgbaImage, state: &AppState) -> Result<OcrOut, String> {
+    let raw = tokio::task::spawn_blocking(move || ocr::recognize(&img)).await.map_err(|e| e.to_string())??;
+    Ok(match craft::recipe::item_text_from_ocr(&raw, &state.moddb) {
+        Some(text) => OcrOut { text, found: true },
+        None => OcrOut { text: raw, found: false },
+    })
+}
+
+/// Reads a screenshot file the user picked or pasted (base64 PNG/JPEG/BMP/WebP).
+#[tauri::command]
+async fn ocr_image(data: String, state: State<'_, AppState>) -> Result<OcrOut, String> {
+    use base64::Engine;
+    let b64 = data.split_once(',').map_or(data.as_str(), |(_, b)| b);
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64.trim()).map_err(|e| format!("base64: {e}"))?;
+    let img = ocr::decode(&bytes)?;
+    ocr_to_text(img, &state).await
+}
+
+/// Reads the image on the clipboard (a screenshot taken with Win+Shift+S, for example).
+#[tauri::command]
+async fn ocr_clipboard(state: State<'_, AppState>) -> Result<OcrOut, String> {
+    let img = arboard::Clipboard::new()
+        .and_then(|mut c| c.get_image())
+        .map_err(|_| "Panoda görüntü yok / no image on the clipboard".to_string())?;
+    let rgba = image::RgbaImage::from_raw(img.width as u32, img.height as u32, img.bytes.into_owned()).ok_or("bad clipboard image")?;
+    ocr_to_text(rgba, &state).await
 }
 
 #[tauri::command]
@@ -500,6 +547,9 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             analyze_text,
             analyze_clipboard,
+            recipe_text,
+            ocr_image,
+            ocr_clipboard,
             reanalyze,
             get_mechanics,
             get_opportunities,
@@ -534,6 +584,29 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// OCR on a real tooltip screenshot: OCR_IMG=path cargo test -p poe-companion ocr_reads -- --ignored --nocapture
+    #[test]
+    #[ignore]
+    fn ocr_reads_a_tooltip() {
+        let path = std::env::var("OCR_IMG").expect("OCR_IMG");
+        let img = ocr::decode(&std::fs::read(path).unwrap()).unwrap();
+        let raw = ocr::recognize(&img).unwrap();
+        eprintln!("RAW:\n{raw}");
+        let db = moddb::ModDb::load_default().unwrap();
+        let text = craft::recipe::item_text_from_ocr(&raw, &db).expect("base found");
+        eprintln!("ITEM:\n{text}");
+        let k = craft::Knowledge::load().unwrap();
+        let p = prices::PriceDb::default();
+        let cx = craft::Ctx { db: &db, k: &k, prices: &p, lang: craft::Lang::En, league: true };
+        let r = craft::recipe::recipe(&parser::parse(&text).unwrap(), &cx).expect("recipe");
+        for s in &r.steps {
+            eprintln!("STEP {} | p={:?} | {}", s.title, s.p, s.detail);
+        }
+        for n in &r.notes {
+            eprintln!("NOTE {n}");
+        }
+    }
 
     #[test]
     fn changelog_has_this_version() {

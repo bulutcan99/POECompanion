@@ -331,6 +331,82 @@ function showToast(msg) {
   setTimeout(() => t.remove(), 4000);
 }
 
+// ---------------------------------------------------------------- hedef item -> craft rotasi
+
+function renderRecipe(r) {
+  const tier = (m) => (m.tier ? `<span class="tier ${m.tier === 1 ? "great" : m.tier <= 2 ? "good" : "ok"}">T${m.tier}<small>/${m.tiers}</small></span>` : "");
+  const targets = r.targets
+    .map((m) => `<tr><td class="side">${T("side")[m.affix] ?? "·"}</td><td>${esc(m.text)}</td><td class="num">${tier(m)}</td><td>${pill(m.kind === "unknown" ? "warn" : "", T("rcKind")[m.kind] ?? m.kind)}</td></tr>`)
+    .join("");
+  const steps = r.steps
+    .map((s, i) => {
+      const odds = s.p != null ? `<span class="odds"><strong>${pct(s.p)}</strong>${s.tries && s.p < 1 ? ` <span class="muted">${T("rcTries")(Math.ceil(s.tries))}</span>` : ""}</span>` : "";
+      const cost = s.uses.length
+        ? `<div class="meta">${s.uses.map(esc).join(" + ")} · ${s.cost_ex == null ? T("missingPrice") : `<strong>${fmtEx(s.cost_ex)}</strong> ${T("perTry")}`}${s.expected_ex != null && s.p != null && s.p < 1 ? ` · ≈ ${fmtEx(s.expected_ex)} ${T("expected")}` : ""}</div>`
+        : "";
+      return `<div class="step${i === 0 ? " first" : ""}">
+        <div class="row"><span class="title">${i + 1}. ${esc(s.title)}</span><span class="row-end">${odds}</span></div>
+        <div class="detail">${esc(s.detail)}</div>
+        ${cost}
+        ${s.on_miss ? `<div class="warn">${esc(T("rcMiss"))}: ${esc(s.on_miss)}</div>` : ""}
+      </div>`;
+    })
+    .join("");
+  const total = r.total_ex != null ? `<p class="lead">${esc(T("rcTotal")(fmtEx(r.total_ex), r.partial))}</p>` : "";
+  const notes = r.notes.map((n) => `<li>${esc(n)}</li>`).join("");
+  return `<h3>${esc(T("rcTargets"))} · ${esc(r.base)} · ilvl ${r.min_ilvl}+</h3>
+    <table class="modtable"><tbody>${targets}</tbody></table>
+    <h3>${esc(T("rcSteps"))}</h3>${steps}${total}
+    ${notes ? `<ul class="muted small">${notes}</ul>` : ""}`;
+}
+
+async function buildRecipe() {
+  const text = $("#rc-text").value.trim();
+  if (!text) return;
+  try {
+    $("#recipe-result").innerHTML = renderRecipe(await invoke("recipe_text", { text }));
+  } catch (e) {
+    $("#recipe-result").innerHTML = `<div class="notice">${esc(e)}</div>`;
+  }
+}
+
+async function readImage(call) {
+  $("#rc-status").textContent = T("rcReading");
+  try {
+    const o = await call();
+    $("#rc-text").value = o.text;
+    $("#rc-status").textContent = o.found ? T("rcRead") : T("rcNoBase");
+    if (o.found) await buildRecipe();
+  } catch (e) {
+    $("#rc-status").textContent = "";
+    showToast(e);
+  }
+}
+
+const fileToDataUrl = (f) =>
+  new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = () => fail(r.error);
+    r.readAsDataURL(f);
+  });
+
+$("#rc-go").addEventListener("click", buildRecipe);
+$("#rc-clip").addEventListener("click", () => readImage(() => invoke("ocr_clipboard")));
+$("#rc-file-btn").addEventListener("click", () => $("#rc-file").click());
+$("#rc-file").addEventListener("change", (e) => {
+  const f = e.target.files?.[0];
+  if (f) readImage(async () => invoke("ocr_image", { data: await fileToDataUrl(f) }));
+  e.target.value = "";
+});
+$("#rc-text").addEventListener("paste", (e) => {
+  const img = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
+  if (!img) return;
+  e.preventDefault();
+  const f = img.getAsFile();
+  readImage(async () => invoke("ocr_image", { data: await fileToDataUrl(f) }));
+});
+
 // ---------------------------------------------------------------- craft planlayici
 
 async function loadCraft() {

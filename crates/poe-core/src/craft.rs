@@ -6,6 +6,8 @@
 //! "k/N aile" esit agirlik varsayimina duser ve arayuz bunu ayri etiketler.
 
 use crate::moddb::{Base, ModDb, ModInfo};
+pub mod recipe;
+
 use crate::parser::{ModSource, ParsedItem, Rarity};
 use crate::prices::PriceDb;
 use serde::{Deserialize, Serialize};
@@ -2568,7 +2570,10 @@ Item Level: 82
         let r = report(&junk, Some("ring-res"), &f.cx()).unwrap();
         let p = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Omen of Putrefaction")).expect("putrefaction step");
         assert!(p.uses.iter().any(|u| u == "Preserved Collarbone") && p.warn.is_some());
-        let magic = parse("Item Class: Amulets\nRarity: Magic\nAmber Amulet of the Kiln\n--------\nItem Level: 82\n--------\n+38% to Fire Resistance\n").unwrap();
+        let magic = parse(
+            "Item Class: Amulets\nRarity: Magic\nAmber Amulet of the Kiln\n--------\nItem Level: 82\n--------\n+38% to Fire Resistance\n",
+        )
+        .unwrap();
         let r = report(&magic, Some("ring-res"), &f.cx()).unwrap();
         let regal = r.steps.iter().find(|s| s.uses.iter().any(|u| u == "Regal Orb")).unwrap();
         let aug = r.steps.iter().position(|s| s.uses.iter().any(|u| u == "Orb of Augmentation")).unwrap();
@@ -2629,7 +2634,31 @@ Item Level: 82
     #[ignore]
     fn dump_ui_fixture() {
         let out = std::env::var("FIXTURE_OUT").expect("FIXTURE_OUT");
-        let prices = std::env::var("PRICES").ok().and_then(|p| crate::prices::load_cache(std::path::Path::new(&p))).unwrap_or_else(prices);
+        let prices = std::env::var("PRICES").ok().and_then(|p| crate::prices::load_cache(std::path::Path::new(&p))).unwrap_or_else(|| {
+            // the test prices plus what the recipe needs (poe.ninja, Dec 2026)
+            let mut p = prices();
+            for (n, v) in [
+                ("Greater Orb of Transmutation", 1.0),
+                ("Perfect Orb of Transmutation", 20.0),
+                ("Greater Orb of Augmentation", 1.0),
+                ("Perfect Orb of Augmentation", 25.0),
+                ("Greater Regal Orb", 3.0),
+                ("Perfect Regal Orb", 40.0),
+                ("Greater Exalted Orb", 15.7),
+                ("Perfect Exalted Orb", 177.1),
+                ("Omen of Greater Exaltation", 8.8),
+                ("Omen of Sinistral Annulment", 20.0),
+                ("Omen of Dextral Annulment", 20.0),
+                ("Greater Essence of Opulence", 4.0),
+                ("Omen of Light", 250.0),
+                ("Omen of Abyssal Echoes", 60.0),
+                ("Omen of Sinistral Necromancy", 5.0),
+                ("Omen of Dextral Necromancy", 5.0),
+            ] {
+                p.insert(n, "Currency", v);
+            }
+            p
+        });
         let db = ModDb::load_default().unwrap();
         let k = Knowledge::load().unwrap();
         let ts = crate::trade::TradeStats::load().unwrap();
@@ -2643,6 +2672,9 @@ Item Level: 82
             let l = if lang == Lang::Tr { "tr" } else { "en" };
             res.insert(format!("analysis_{l}"), serde_json::to_value(&a).unwrap());
             res.insert(format!("plan_{l}"), serde_json::to_value(&plan).unwrap());
+            let target = "Item Class: Boots\nRarity: Rare\nBramble League\nSandsworn Sandals\n--------\nItem Level: 82\n--------\n35% increased Movement Speed\n+55 to maximum Energy Shield\n88% increased Energy Shield\n+41% to Fire Resistance\n+39% to Cold Resistance\n18% increased Rarity of Items found\n";
+            res.insert(format!("recipe_text_{l}"), serde_json::Value::String(target.into()));
+            res.insert(format!("recipe_{l}"), serde_json::to_value(recipe::recipe(&parse(target).unwrap(), &cx).unwrap()).unwrap());
         }
         let classes: Vec<serde_json::Value> = db
             .bases_by_class()

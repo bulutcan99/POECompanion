@@ -113,6 +113,16 @@ pub struct PoolFamily {
 }
 
 #[allow(dead_code)]
+/// What `target_weights` returns: the weight that hits a target, the weight of every possible roll, and per target
+/// family its hitting weight and the weight of all its reachable tiers.
+#[derive(Debug, Clone, Default)]
+pub struct TargetWeights {
+    pub hit: f64,
+    pub total: f64,
+    pub weighted: bool,
+    pub fams: Vec<(String, f64, f64)>,
+}
+
 pub struct ModDb {
     pub version: String,
     groups: Vec<Group>,
@@ -261,6 +271,16 @@ impl ModDb {
             }
         }
         None
+    }
+
+    /// The base whose name appears as whole words in a free text line (OCR), longest name first.
+    pub fn base_in_text(&self, line: &str) -> Option<&str> {
+        let l = line.to_lowercase();
+        self.base_names
+            .iter()
+            .filter(|(n, _)| contains_word(&l, n))
+            .max_by_key(|(n, _)| n.len())
+            .and_then(|(_, orig)| self.bases.get_key_value(orig.as_str()).map(|(k, _)| k.as_str()))
     }
 
     pub fn base_by_name(&self, name: &str) -> Option<&Base> {
@@ -433,6 +453,57 @@ impl ModDb {
             });
         }
         out.sort_by(|a, b| a.family.cmp(&b.family));
+        out
+    }
+
+    /// For one roll on `side`: the weight that lands a target (its family at a tier whose level is at least the
+    /// target's) and the weight of everything that can roll, with the same exclusions and minimum-level rule as
+    /// `open_families_min`. Without spawn weights every family weighs 1, split over its reachable tiers; the bool
+    /// says whether real weights were used.
+    pub fn target_weights(
+        &self,
+        base: &Base,
+        ilvl: u32,
+        side: &str,
+        present: &HashSet<String>,
+        min_lvl: u32,
+        targets: &HashMap<String, u32>,
+    ) -> TargetWeights {
+        let mut out = TargetWeights::default();
+        let g = self.group(base);
+        let Some(fams) = g.mods.get(side) else { return out };
+        let mg = self.modgroups.get(&base.group);
+        let groups_of = |fam: &str| -> Vec<String> { mg.and_then(|m| m.get(fam)).cloned().unwrap_or_else(|| vec![fam.to_string()]) };
+        let taken: HashSet<String> = present.iter().flat_map(|f| groups_of(f)).collect();
+        let bl = self.blocks.get(&base.group);
+        let blocked: HashSet<&String> = present.iter().filter_map(|f| bl.and_then(|b| b.get(f))).flatten().collect();
+        let w = self.weights.get(&base.group);
+        out.weighted = w.is_some();
+        for (fam, list) in fams {
+            if present.contains(fam) || blocked.contains(fam) || groups_of(fam).iter().any(|g| taken.contains(g)) {
+                continue;
+            }
+            let Some(p) = list.iter().rposition(|id| self.mods[id].ilvl <= ilvl) else { continue };
+            let lo = list[..=p].iter().position(|id| self.mods[id].ilvl >= min_lvl).unwrap_or(p);
+            let reach = &list[lo..=p];
+            let each = 1.0 / reach.len() as f64;
+            let (mut fh, mut fa) = (0.0, 0.0);
+            for id in reach {
+                let x = match w {
+                    Some(w) => w.get(id).copied().unwrap_or(0) as f64,
+                    None => each,
+                };
+                fa += x;
+                if targets.get(fam).is_some_and(|need| self.mods[id].ilvl >= *need) {
+                    fh += x;
+                }
+            }
+            out.total += fa;
+            out.hit += fh;
+            if fh > 0.0 {
+                out.fams.push((fam.clone(), fh, fa));
+            }
+        }
         out
     }
 

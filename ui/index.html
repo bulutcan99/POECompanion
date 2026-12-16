@@ -57,6 +57,20 @@
 
     <!-- CRAFT PLANLAYICI -->
     <section id="tab-craft" class="panel">
+      <div class="card" id="recipe-card">
+        <h2 data-i18n="rcTitle">Hedef item → craft rotası</h2>
+        <p class="muted" data-i18n="rcHint">Yapmak istediğin item'ın ekran görüntüsünü yapıştır (Win+Shift+S, sonra Ctrl+V) ya da metnini gir: beyaz base'ten başlayarak hangi orb, omen, essence ve kemiği hangi sırayla kullanacağını, şansını ve maliyetini gösterir.</p>
+        <div class="row-actions">
+          <button id="rc-clip" data-i18n="rcClip">Panodaki görüntüyü oku</button>
+          <button id="rc-file-btn" data-i18n="rcFile">Görüntü seç…</button>
+          <input id="rc-file" type="file" accept="image/png,image/jpeg,image/bmp,image/webp" hidden />
+          <span id="rc-status" class="muted" role="status"></span>
+        </div>
+        <label for="rc-text" class="label" data-i18n="rcTextLabel">Hedef item metni (OCR sonrası düzeltebilirsin)</label>
+        <textarea id="rc-text" rows="8" data-i18n-ph="rcPh" placeholder="Ekran görüntüsünü buraya Ctrl+V ile yapıştır ya da item metnini gir…"></textarea>
+        <button id="rc-go" class="primary" data-i18n="rcGo">Rota çıkar</button>
+        <div id="recipe-result"></div>
+      </div>
       <div class="form-grid">
         <label><span data-i18n="slot">Slot</span><select id="c-class"></select></label>
         <label><span data-i18n="target">Hedef</span><select id="c-arch"></select></label>

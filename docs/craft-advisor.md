@@ -49,5 +49,17 @@ Prices come from poe.ninja every 15 minutes and are cached on disk for offline u
 ## 7. Routes
 `data/routes.json` holds step-by-step routes per slot from cheap to expensive, each with a `source`. The app marks the step your item is on. Values that come from guides rather than game data are labelled `community`, `derived from rules` or `unverified`.
 
+## 8. Target item → route
+In the Craft tab, paste a screenshot of an item you want (Win+Shift+S, then Ctrl+V in the box), pick an image file, or enter its text. Windows' built-in OCR (`Windows.Media.Ocr`) reads the image on your computer; the app rebuilds the item text (base by name, mods matched to the game's mod lines, common misreads such as "%" read as "96" fixed) and you can correct it before building the route.
+
+The route follows the 1.0 meta crafts:
+1. **Base:** a white base of that type at the item level the best target tier needs. A fractured target mod means buying a base with it fractured.
+2. **Magic stage:** Transmute on fresh bases until a target lands, then Augment the other side. The orb tier (plain, Greater, Perfect) is the one with the lowest expected cost.
+3. **Rare:** a Greater Essence when one gives a target at its tier or better (the hardest one to slam), else a Regal.
+4. **Slams:** Exalts with the side omen while the other side still has room; two at once with Omen of Greater Exaltation where that is cheaper.
+5. **Last slot:** a desecration when cheaper (3 options to pick from, and a miss costs only Annul + Omen of Light). Lich mods use their bone and Lich omen.
+
+Each step shows its chance (game spawn weights; a target counts at its tier or better), the tries it takes and the expected cost. That cost roughly includes undoing a miss (Annul with the side omen); the base price is not included. Perfect Essence and Bloodvial steps are listed without exact odds where the rules leave a choice to the player.
+
 ## Fixing the data
 Wrong route, missing essence, better goal for a slot? Most fixes are JSON edits in `data/`: see [CONTRIBUTING.md](../CONTRIBUTING.md#craft-data). `cargo test` checks that every family name you use exists.

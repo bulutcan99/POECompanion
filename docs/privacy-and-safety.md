@@ -16,7 +16,7 @@ Grinding Gear Games allows third-party tools that don't automate the game and do
 | `github.com` (Releases) | Is there a new version? Download it when you click Update. | A few seconds after start, then every hour |
 | `api.anthropic.com` | The optional AI assistant | Only when you have added your own API key **and** ask a question |
 
-Nothing else. No telemetry, no analytics, no account. Requests carry a generic user agent with the app version and nothing about you.
+Nothing else. Screenshots you give *Target → route* are read by Windows' built-in OCR on your PC and are not stored or sent anywhere. No telemetry, no analytics, no account. Requests carry a generic user agent with the app version and nothing about you.
 
 ## What it keeps on your PC
 | File | Where |

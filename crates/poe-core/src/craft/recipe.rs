@@ -1,0 +1,1165 @@
+//! Target recipe: from a finished item (pasted text, or a screenshot read by OCR) to the steps that build it from a
+//! white base. Which base and item level to buy, then which orbs, omens, essences and bones in which order, with the
+//! chance of each slam, the tries it takes and the expected cost.
+//!
+//! The order follows the 1.0 meta crafts: fish the magic stage on cheap white bases (Transmute + Augment), go rare
+//! with a Greater Essence (or a Regal), fill each side with side-omen Exalts (Greater Exaltation when two mods are
+//! still missing on a side), and desecrate the last slot. A target counts as hit at its own tier or better.
+
+use super::{blood_for, bone_for, t, Ctx};
+use crate::moddb::{shape, Base, ModInfo};
+use crate::parser::{ItemMod, ModSource, ParsedItem, Rarity};
+use serde::Serialize;
+use std::collections::{HashMap, HashSet};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct TargetMod {
+    pub text: String,
+    /// "normal" | "essence" | "perfect_essence" | "desecrated" | "fractured" | "bloodforged" | "unknown"
+    pub kind: &'static str,
+    pub family: Option<String>,
+    pub affix: Option<String>,
+    pub tier: Option<u32>,
+    pub tiers: Option<u32>,
+    /// Minimum item level for this tier.
+    pub level: Option<u32>,
+    /// The currency that brings it (essence, bone, Bloodvial).
+    pub via: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct RecipeStep {
+    pub title: String,
+    pub detail: String,
+    pub uses: Vec<String>,
+    /// The target mods this step brings.
+    pub adds: Vec<String>,
+    pub p: Option<f64>,
+    pub tries: Option<f64>,
+    /// Cost of one try.
+    pub cost_ex: Option<f64>,
+    /// Expected cost of the step until it lands, misses and their fixes included (approximate).
+    pub expected_ex: Option<f64>,
+    pub on_miss: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Recipe {
+    pub base: String,
+    pub class: String,
+    pub min_ilvl: u32,
+    pub ilvl: u32,
+    pub targets: Vec<TargetMod>,
+    pub steps: Vec<RecipeStep>,
+    pub total_ex: Option<f64>,
+    /// Some step with odds had no price: the total leaves it out.
+    pub partial: bool,
+    pub notes: Vec<String>,
+}
+
+/// A normal target still to roll.
+#[derive(Clone)]
+struct Want {
+    text: String,
+    family: String,
+    side: String,
+    level: u32,
+}
+
+struct Plan<'a> {
+    cx: &'a Ctx<'a>,
+    base: &'a Base,
+    class: String,
+    ilvl: u32,
+    present: HashSet<String>,
+    pre: u32,
+    suf: u32,
+    steps: Vec<RecipeStep>,
+    total: f64,
+    partial: bool,
+}
+
+/// Currency with a minimum modifier level: (name, level, item level it needs).
+const TRANSMUTES: [(&str, u32, u32); 3] =
+    [("Orb of Transmutation", 0, 0), ("Greater Orb of Transmutation", 44, 70), ("Perfect Orb of Transmutation", 70, 80)];
+const AUGMENTS: [(&str, u32, u32); 3] =
+    [("Orb of Augmentation", 0, 0), ("Greater Orb of Augmentation", 44, 70), ("Perfect Orb of Augmentation", 70, 80)];
+const REGALS: [(&str, u32, u32); 3] = [("Regal Orb", 0, 0), ("Greater Regal Orb", 35, 0), ("Perfect Regal Orb", 50, 75)];
+const EXALTS: [(&str, u32, u32); 3] = [("Exalted Orb", 0, 0), ("Greater Exalted Orb", 35, 0), ("Perfect Exalted Orb", 50, 75)];
+
+fn side_omen(kind: &str, side: &str) -> String {
+    let lr = if side == "prefix" { "Sinistral" } else { "Dextral" };
+    format!("Omen of {lr} {kind}")
+}
+
+fn other(side: &str) -> &'static str {
+    if side == "prefix" {
+        "suffix"
+    } else {
+        "prefix"
+    }
+}
+
+/// "+120–139 maximum Life" -> "+129 maximum Life": the middle of every range, to read an essence's tier.
+fn mid_value(text: &str) -> String {
+    let mut out = String::new();
+    let cs: Vec<char> = text.chars().collect();
+    let mut i = 0;
+    while i < cs.len() {
+        if cs[i].is_ascii_digit() {
+            let s = i;
+            while i < cs.len() && (cs[i].is_ascii_digit() || cs[i] == '.') {
+                i += 1;
+            }
+            let a: f64 = cs[s..i].iter().collect::<String>().parse().unwrap_or(0.0);
+            if i + 1 < cs.len() && (cs[i] == '–' || cs[i] == '-') && cs[i + 1].is_ascii_digit() {
+                let mut j = i + 1;
+                while j < cs.len() && (cs[j].is_ascii_digit() || cs[j] == '.') {
+                    j += 1;
+                }
+                let b: f64 = cs[i + 1..j].iter().collect::<String>().parse().unwrap_or(a);
+                out.push_str(&format!("{}", ((a + b) / 2.0).floor()));
+                i = j;
+            } else {
+                out.push_str(&cs[s..i].iter().collect::<String>());
+            }
+        } else {
+            out.push(cs[i]);
+            i += 1;
+        }
+    }
+    out
+}
+
+fn same_shape(a: &str, b: &str) -> bool {
+    let first = |s: &str| s.split(" / ").next().unwrap_or("").lines().next().unwrap_or("").trim().to_string();
+    shape(&first(a)).0.eq_ignore_ascii_case(&shape(&first(b)).0)
+}
+
+impl Plan<'_> {
+    fn price(&self, uses: &[String]) -> Option<f64> {
+        uses.iter().map(|u| self.cx.prices.ex(u)).sum()
+    }
+
+    fn used(&self, side: &str) -> u32 {
+        if side == "prefix" {
+            self.pre
+        } else {
+            self.suf
+        }
+    }
+
+    fn add(&mut self, side: &str, family: Option<&str>) {
+        if side == "prefix" {
+            self.pre += 1;
+        } else {
+            self.suf += 1;
+        }
+        if let Some(f) = family {
+            self.present.insert(f.to_string());
+        }
+    }
+
+    fn targets_of(wants: &[Want], side: &str) -> HashMap<String, u32> {
+        wants.iter().filter(|w| w.side == side).map(|w| (w.family.clone(), w.level)).collect()
+    }
+
+    fn weights(&self, side: &str, min_lvl: u32, wants: &[Want]) -> crate::moddb::TargetWeights {
+        self.cx.db.target_weights(self.base, self.ilvl, side, &self.present, min_lvl, &Self::targets_of(wants, side))
+    }
+
+    /// Cost to undo a missed slam on `side`: Annul with the side omen until it takes the bad mod (n mods there).
+    fn fix_cost(&self, side: &str) -> Option<f64> {
+        let n = (self.used(side) + 1) as f64;
+        Some((self.cx.prices.ex("Orb of Annulment")? + self.cx.prices.ex(&side_omen("Annulment", side))?) * n)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn push(
+        &mut self,
+        title: String,
+        detail: String,
+        uses: Vec<String>,
+        adds: Vec<String>,
+        p: Option<f64>,
+        expected: Option<f64>,
+        on_miss: Option<String>,
+    ) {
+        let cost = if uses.is_empty() { None } else { self.price(&uses) };
+        match expected {
+            Some(e) => self.total += e,
+            None if p.is_some() || !uses.is_empty() => self.partial = true,
+            None => {}
+        }
+        self.steps.push(RecipeStep {
+            title,
+            detail,
+            uses,
+            adds,
+            tries: p.filter(|p| *p > 0.0).map(|p| 1.0 / p),
+            p,
+            cost_ex: cost,
+            expected_ex: expected,
+            on_miss,
+        });
+    }
+
+    /// Picks the orb tier for one slam: cheapest expected cost when every option is priced, else the best chance.
+    /// Returns (orb, min level, p, expected cost).
+    fn pick(
+        &self,
+        orbs: &[(&'static str, u32, u32)],
+        extra: &[String],
+        p_of: impl Fn(u32) -> f64,
+        fix: Option<f64>,
+    ) -> Option<(&'static str, f64, Option<f64>)> {
+        let mut best: Option<(&'static str, f64, Option<f64>)> = None;
+        let opts: Vec<(&'static str, f64, Option<f64>)> = orbs
+            .iter()
+            .filter(|(_, _, need)| self.ilvl >= *need)
+            .map(|(name, lvl, _)| {
+                let p = p_of(*lvl);
+                let mut uses = vec![name.to_string()];
+                uses.extend(extra.iter().cloned());
+                let e = self.price(&uses).filter(|_| p > 0.0).map(|c| (c + (1.0 - p) * fix.unwrap_or(0.0)) / p);
+                (*name, p, e)
+            })
+            .filter(|o| o.1 > 0.0)
+            .collect();
+        let all_priced = opts.iter().all(|o| o.2.is_some());
+        for o in opts {
+            best = match best {
+                None => Some(o),
+                Some(b) => {
+                    let better = if all_priced { o.2.unwrap() < b.2.unwrap() } else { o.1 > b.1 + 1e-9 };
+                    Some(if better { o } else { b })
+                }
+            };
+        }
+        best
+    }
+
+    /// The target most likely to land among `wants` on `side` (to carry the item state forward).
+    fn likely(&self, side: &str, min_lvl: u32, wants: &[Want]) -> Option<Want> {
+        let w = self.weights(side, min_lvl, wants);
+        let fam = w.fams.iter().max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))?.0.clone();
+        wants.iter().find(|x| x.family == fam && x.side == side).cloned()
+    }
+}
+
+/// Writes a mod template with values: each "(a-b)" range or number takes the next read value.
+fn fill(template: &str, vals: &[[f64; 2]]) -> String {
+    let cs: Vec<char> = template.chars().collect();
+    let mut out = String::new();
+    let mut k = 0;
+    let mut i = 0;
+    let fmt = |x: f64| if x.fract() == 0.0 { format!("{}", x as i64) } else { format!("{x}") };
+    while i < cs.len() {
+        let c = cs[i];
+        if c == '(' {
+            if let Some(end) = cs[i..].iter().position(|x| *x == ')') {
+                let inner: String = cs[i + 1..i + end].iter().collect();
+                if inner.chars().all(|x| x.is_ascii_digit() || x == '-' || x == '.' || x == '—') {
+                    out.push_str(&vals.get(k).map(|v| fmt(v[0])).unwrap_or(inner));
+                    k += 1;
+                    i += end + 1;
+                    continue;
+                }
+            }
+        }
+        if c.is_ascii_digit() {
+            let s = i;
+            while i < cs.len() && (cs[i].is_ascii_digit() || cs[i] == '.') {
+                i += 1;
+            }
+            out.push_str(&vals.get(k).map(|v| fmt(v[0])).unwrap_or_else(|| cs[s..i].iter().collect()));
+            k += 1;
+            continue;
+        }
+        out.push(c);
+        i += 1;
+    }
+    out
+}
+
+/// One OCR line cleaned of the usual misreads: curly quotes, spaced percent signs, doubled spaces.
+fn clean_ocr(line: &str) -> String {
+    let s: String = line
+        .chars()
+        .map(|c| match c {
+            '’' | '‘' => '\'',
+            '—' => '–',
+            _ => c,
+        })
+        .collect();
+    let s = s.replace(" %", "%").replace("°/o", "%").replace("0/o", "%");
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Rebuilds a Ctrl+C style item text from the OCR lines of a tooltip screenshot, so the normal parser and the
+/// recipe can read it. Finds the base by name, the item level, and the mod lines (a wrapped mod is joined with the
+/// next line; a lost leading "+" is put back). None when no known base name is on the image.
+pub fn item_text_from_ocr(raw: &str, db: &crate::moddb::ModDb) -> Option<String> {
+    let lines: Vec<String> = raw.lines().map(clean_ocr).filter(|l| !l.is_empty()).collect();
+    let (bi, base_name) = lines.iter().enumerate().find_map(|(i, l)| db.base_in_text(l).map(|b| (i, b.to_string())))?;
+    let base = db.base_by_name(&base_name)?;
+    let name = (bi > 0)
+        .then(|| lines[bi - 1].clone())
+        .filter(|n| !n.chars().any(|c| c.is_ascii_digit()) && db.base_in_text(n).is_none())
+        .unwrap_or_else(|| "Target".into());
+    let ilvl = lines.iter().find_map(|l| {
+        let low = l.to_lowercase();
+        let rest = &low[low.find("item level")? + 10..];
+        let d: String = rest.chars().skip_while(|c| !c.is_ascii_digit()).take_while(|c| c.is_ascii_digit()).collect();
+        (!d.is_empty()).then_some(d)
+    });
+    let corrupted = lines.iter().any(|l| l.eq_ignore_ascii_case("corrupted"));
+    // the line as the game writes it: the mod's own template with the read values put in
+    let canonical = |text: &str| -> Option<String> {
+        let m = ItemMod { text: text.to_string(), source: ModSource::Explicit, affix: None, tier: None, name: None };
+        if let Some(info) = db.identify(base, None, &m) {
+            let (sh, vals) = shape(text);
+            let part = info.template.split(" / ").find(|p| shape(p).0 == sh)?;
+            return Some(fill(part, &vals));
+        }
+        let (sh, vals) = shape(text);
+        crate::desecrated::all()
+            .iter()
+            .map(|d| d.text.as_str())
+            .chain(crate::bloodforged::all().iter().map(|b| b.text.as_str()))
+            .flat_map(|t| t.split(" / "))
+            .find(|p| shape(p).0 == sh)
+            .map(|p| fill(p, &vals))
+    };
+    let variants = |text: &str| -> Option<String> {
+        let mut v = vec![text.to_string()];
+        // a lost or misread leading "+"
+        let t = text.trim_start_matches(['•', '*', '·', '-', '‡', '†']);
+        if t.starts_with(|c: char| c.is_ascii_digit()) {
+            v.push(format!("+{t}"));
+            v.push(t.to_string());
+        }
+        // "%" read as "96": "1896 increased" -> "18% increased"
+        if !text.contains('%') {
+            for cand in v.clone() {
+                let words: Vec<&str> = cand.split(' ').collect();
+                for (i, w) in words.iter().enumerate() {
+                    let digits = w.trim_start_matches('+');
+                    if digits.len() >= 3 && digits.ends_with("96") && digits.chars().all(|c| c.is_ascii_digit()) {
+                        let mut ws: Vec<String> = words.iter().map(|x| x.to_string()).collect();
+                        ws[i] = format!("{}%", &w[..w.len() - 2]);
+                        v.push(ws.join(" "));
+                    }
+                }
+            }
+        }
+        v.into_iter().find_map(|x| canonical(&x))
+    };
+    let skip = |l: &str| {
+        let low = l.to_lowercase();
+        l.contains(':') || low == "corrupted" || low.starts_with("requires") || low.starts_with("level ") || l.len() < 4
+    };
+    let mut mods: Vec<String> = Vec::new();
+    let mut i = bi + 1;
+    while i < lines.len() {
+        let l = &lines[i];
+        if skip(l) {
+            i += 1;
+            continue;
+        }
+        if let Some(m) = variants(l) {
+            mods.push(m);
+            i += 1;
+            continue;
+        }
+        if let Some(next) = lines.get(i + 1).filter(|n| !skip(n)) {
+            if let Some(m) = variants(&format!("{l} {next}")) {
+                mods.push(m);
+                i += 2;
+                continue;
+            }
+        }
+        // an unread line with a number is likely a mod: keep it so the user sees it
+        if l.chars().any(|c| c.is_ascii_digit()) {
+            mods.push(format!("?{l}"));
+        }
+        i += 1;
+    }
+    // unread lines above the first read mod are the implicit, rune or property block
+    if let Some(first) = mods.iter().position(|m| !m.starts_with('?')) {
+        mods.drain(..first);
+    }
+    // a rare has at most 6 explicit mods: extra recognised lines above them are the implicit or rune block
+    let read: Vec<usize> = mods.iter().enumerate().filter(|(_, m)| !m.starts_with('?')).map(|(i, _)| i).collect();
+    if read.len() > 6 {
+        let drop: HashSet<usize> = read[..read.len() - 6].iter().copied().collect();
+        mods = mods.into_iter().enumerate().filter(|(i, _)| !drop.contains(i)).map(|(_, m)| m).collect();
+    }
+    let mut out = format!("Item Class: {}\nRarity: Rare\n{name}\n{base_name}\n--------\n", base.class);
+    // the parser reads mods after the item level; a screenshot without one is taken as an endgame item (82)
+    out.push_str(&format!("Item Level: {}\n--------\n", ilvl.unwrap_or_else(|| "82".into())));
+    for m in &mods {
+        out.push_str(m.trim_start_matches('?'));
+        out.push('\n');
+    }
+    if corrupted {
+        out.push_str("--------\nCorrupted\n");
+    }
+    Some(out)
+}
+
+/// Builds the recipe for a target item. None when the base is unknown or the item is not a craftable rare/magic base.
+pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
+    let lang = cx.lang;
+    let (base_name, base) = cx.db.find_base(item)?;
+    if matches!(item.rarity, Rarity::Unique | Rarity::Currency | Rarity::Gem | Rarity::Other) {
+        return None;
+    }
+    let class = base.class.clone();
+    let mut notes: Vec<String> = Vec::new();
+    let mut targets: Vec<TargetMod> = Vec::new();
+    let probe_ilvl = item.item_level.unwrap_or(82).max(1);
+
+    // 1. Read the target mods
+    let mut wants: Vec<Want> = Vec::new();
+    let mut fractured: Vec<(ModInfo, String)> = Vec::new();
+    let mut desecrated: Vec<(&'static crate::desecrated::DesecratedMod, String)> = Vec::new();
+    let mut blood: Option<(&'static crate::bloodforged::BloodMod, String)> = None;
+    let mut perfect_ess: Option<(String, String, String)> = None; // (essence, side, text)
+    for m in item.explicit_mods() {
+        let text = m.text.clone();
+        if let Some(info) = cx.db.identify(base, Some(probe_ilvl), m) {
+            let kind = match m.source {
+                ModSource::Fractured => "fractured",
+                _ => "normal",
+            };
+            targets.push(TargetMod {
+                text: text.clone(),
+                kind,
+                family: Some(info.family.clone()),
+                affix: Some(info.affix.clone()),
+                tier: Some(info.tier),
+                tiers: Some(info.tiers),
+                level: Some(info.tier_ilvl),
+                via: None,
+            });
+            if kind == "fractured" {
+                fractured.push((info, text));
+            } else {
+                wants.push(Want { text, family: info.family, side: info.affix, level: info.tier_ilvl });
+            }
+            continue;
+        }
+        if let Some(d) = crate::desecrated::all()
+            .iter()
+            .find(|d| same_shape(&d.text, &text) && d.spawn.iter().any(|(tag, w)| *w > 0 && base.tags.contains(tag)))
+        {
+            targets.push(TargetMod {
+                text: text.clone(),
+                kind: "desecrated",
+                family: d.groups.first().cloned(),
+                affix: Some(d.affix.clone()),
+                tier: None,
+                tiers: None,
+                level: Some(d.level),
+                via: bone_for(&class, cx.k).map(|b| b.to_string()),
+            });
+            desecrated.push((d, text));
+            continue;
+        }
+        if let Some(b) = crate::bloodforged::all().iter().find(|b| same_shape(&b.text, &text)) {
+            targets.push(TargetMod {
+                text: text.clone(),
+                kind: "bloodforged",
+                family: b.groups.first().cloned(),
+                affix: Some(b.affix.clone()),
+                tier: None,
+                tiers: None,
+                level: Some(b.level),
+                via: blood_for(&class, cx.k).map(|v| v.to_string()),
+            });
+            blood = Some((b, text));
+            continue;
+        }
+        let perfect =
+            cx.k.essences
+                .iter()
+                .flat_map(|e| e.perfect.iter().map(move |p| (e, p)))
+                .find(|(_, p)| cx.k.class_in(&class, &p.classes) && same_shape(&mid_value(&p.text), &text));
+        if let Some((e, p)) = perfect {
+            let side = p.affix.clone().unwrap_or_else(|| e.affix.clone());
+            let name = format!("Perfect Essence of {}", e.name);
+            targets.push(TargetMod {
+                text: text.clone(),
+                kind: "perfect_essence",
+                family: p.family.clone(),
+                affix: Some(side.clone()),
+                tier: None,
+                tiers: None,
+                level: None,
+                via: Some(name.clone()),
+            });
+            perfect_ess = Some((name, side, text));
+            continue;
+        }
+        targets.push(TargetMod { text, kind: "unknown", family: None, affix: None, tier: None, tiers: None, level: None, via: None });
+    }
+    let unknown: Vec<String> = targets.iter().filter(|x| x.kind == "unknown").map(|x| x.text.clone()).collect();
+    if !unknown.is_empty() {
+        notes.push(t(
+            lang,
+            &format!("Tanınmayan satırlar rotaya alınmadı: {}", unknown.join(" · ")),
+            &format!("Lines not recognised, left out of the route: {}", unknown.join(" · ")),
+        ));
+    }
+
+    // item level the base needs: the best tier asked for, and the level-65 Desecrated/Bloodforged mods
+    let min_ilvl = targets.iter().filter(|x| x.kind != "unknown").filter_map(|x| x.level).max().unwrap_or(1).max(base.drop_level.min(1));
+    let ilvl = item.item_level.unwrap_or(82).max(min_ilvl);
+    let mut plan = Plan {
+        cx,
+        base,
+        class: class.clone(),
+        ilvl,
+        present: HashSet::new(),
+        pre: 0,
+        suf: 0,
+        steps: Vec::new(),
+        total: 0.0,
+        partial: false,
+    };
+
+    // which normal target a Greater Essence can give at its tier or better (one essence per item; none if a Perfect
+    // Essence mod is wanted)
+    let mut essence: Option<(String, Want)> = None;
+    if perfect_ess.is_none() {
+        let mut best: Option<(String, Want, f64)> = None;
+        for w in &wants {
+            for e in &cx.k.essences {
+                for s in &e.slots {
+                    let fam = s.family.clone().or(e.family.clone());
+                    if fam.as_deref() != Some(w.family.as_str()) || !cx.k.class_in(&class, &s.classes) {
+                        continue;
+                    }
+                    let Some(g) = &s.greater else { continue };
+                    let im = ItemMod { text: mid_value(g), source: ModSource::Explicit, affix: None, tier: None, name: None };
+                    let Some(info) = cx.db.identify(base, Some(ilvl), &im) else { continue };
+                    if info.tier_ilvl < w.level {
+                        continue;
+                    }
+                    // the hardest target to slam is the best use of the essence
+                    let tw = plan.weights(&w.side, 0, std::slice::from_ref(w));
+                    let p = if tw.total > 0.0 { tw.hit / tw.total } else { 1.0 };
+                    if best.as_ref().is_none_or(|b| p < b.2) {
+                        best = Some((format!("Greater Essence of {}", e.name), w.clone(), p));
+                    }
+                }
+            }
+        }
+        if let Some((name, w, _)) = best {
+            if let Some(tm) = targets.iter_mut().find(|x| x.text == w.text) {
+                tm.kind = "essence";
+                tm.via = Some(name.clone());
+            }
+            wants.retain(|x| x.text != w.text);
+            essence = Some((name, w));
+        }
+    }
+
+    // slots kept for the mods that come later (desecrated, Perfect Essence, Bloodforged)
+    let mut reserved: HashMap<&str, u32> = HashMap::new();
+    for (d, _) in &desecrated {
+        *reserved.entry(if d.affix == "prefix" { "prefix" } else { "suffix" }).or_default() += 1;
+    }
+    if let Some((_, side, _)) = &perfect_ess {
+        *reserved.entry(if side == "prefix" { "prefix" } else { "suffix" }).or_default() += 1;
+    }
+    if blood.is_some() {
+        *reserved.entry("suffix").or_default() += 1;
+    }
+
+    // 2. Base
+    let base_detail = if fractured.is_empty() {
+        t(
+            lang,
+            &format!("Beyaz (normal) {base_name}, item level en az {min_ilvl}. İlk aşama tuttuğunda yenisi gerekir; birkaç tane ucuz al."),
+            &format!("A white (normal) {base_name}, item level {min_ilvl} or higher. Each failed first stage needs a new one; buy a few cheap ones."),
+        )
+    } else {
+        let list: Vec<String> = fractured.iter().map(|(_, s)| format!("\"{s}\"")).collect();
+        t(
+            lang,
+            &format!("{base_name}, item level en az {min_ilvl}, üzerinde FRACTURED {} olan bir base al (trade). Fracturing Orb rastgele mod seçtiği için hazır almak daha ucuz.", list.join(", ")),
+            &format!("Buy a {base_name}, item level {min_ilvl}+, with {} FRACTURED (trade). A Fracturing Orb picks a random mod, so buying one is cheaper.", list.join(", ")),
+        )
+    };
+    plan.push(t(lang, "Base", "Base"), base_detail, vec![], vec![], None, None, None);
+    for (info, _) in &fractured {
+        plan.add(&info.affix, Some(&info.family));
+    }
+
+    // 3. Magic stage: Transmute fishes on fresh bases for any target, Augment adds the other side
+    let magic = fractured.is_empty();
+    if magic && !wants.is_empty() {
+        let has_p = wants.iter().any(|w| w.side == "prefix");
+        let has_s = wants.iter().any(|w| w.side == "suffix");
+        let pt = |lvl: u32| {
+            let a = plan.weights("prefix", lvl, &wants);
+            let b = plan.weights("suffix", lvl, &wants);
+            let tot = a.total + b.total;
+            if tot > 0.0 {
+                (a.hit + b.hit) / tot
+            } else {
+                0.0
+            }
+        };
+        if let Some((tname, p1, _)) = plan.pick(&TRANSMUTES, &[], pt, None) {
+            let lvl = TRANSMUTES.iter().find(|x| x.0 == tname).map(|x| x.1).unwrap_or(0);
+            let a = plan.weights("prefix", lvl, &wants);
+            let b = plan.weights("suffix", lvl, &wants);
+            let first_side = if a.hit >= b.hit { "prefix" } else { "suffix" };
+            let first = plan.likely(first_side, lvl, &wants);
+            // Augment on the other side, if a target is wanted there
+            let aug_side = other(first_side);
+            let mut aug: Option<(&'static str, f64)> = None;
+            if (aug_side == "prefix" && has_p) || (aug_side == "suffix" && has_s) {
+                if let Some(f) = &first {
+                    plan.present.insert(f.family.clone());
+                }
+                let rest: Vec<Want> = wants.iter().filter(|w| Some(&w.text) != first.as_ref().map(|f| &f.text)).cloned().collect();
+                let pa = |l: u32| {
+                    let w = plan.weights(aug_side, l, &rest);
+                    if w.total > 0.0 {
+                        w.hit / w.total
+                    } else {
+                        0.0
+                    }
+                };
+                aug = plan.pick(&AUGMENTS, &[], pa, None).map(|(n, p, _)| (n, p));
+                if let Some(f) = &first {
+                    plan.present.remove(&f.family);
+                }
+            }
+            let p2 = aug.map(|a| a.1).unwrap_or(1.0);
+            let ct = plan.cx.prices.ex(tname);
+            let e1 = ct.map(|c| c / p1 / p2);
+            let names: Vec<String> = wants.iter().map(|w| w.text.clone()).collect();
+            plan.push(
+                tname.to_string(),
+                t(
+                    lang,
+                    &format!(
+                        "Beyaz base'e at; hedef modlardan biri gelene kadar her denemede yeni base. Şans ~%{:.1} (~{:.0} base).",
+                        p1 * 100.0,
+                        1.0 / p1
+                    ),
+                    &format!(
+                        "On a white base; a new base each try until one of the target mods lands. Chance ~{:.1}% (~{:.0} bases).",
+                        p1 * 100.0,
+                        1.0 / p1
+                    ),
+                ),
+                vec![tname.to_string()],
+                names,
+                Some(p1),
+                e1,
+                Some(t(lang, "Yeni base ile tekrar.", "Again on a new base.")),
+            );
+            if let Some(f) = &first {
+                plan.add(&f.side, Some(&f.family));
+                wants.retain(|w| w.text != f.text);
+            }
+            if let Some((aname, pa)) = aug {
+                let second = plan.likely(aug_side, AUGMENTS.iter().find(|x| x.0 == aname).map(|x| x.1).unwrap_or(0), &wants);
+                let ea = plan.cx.prices.ex(aname).map(|c| c / pa);
+                plan.push(
+                    aname.to_string(),
+                    t(
+                        lang,
+                        &format!("Boş {aug_side} tarafına ekler. Şans ~%{:.1}.", pa * 100.0),
+                        &format!("Adds to the open {aug_side} side. Chance ~{:.1}%.", pa * 100.0),
+                    ),
+                    vec![aname.to_string()],
+                    wants.iter().filter(|w| w.side == aug_side).map(|w| w.text.clone()).collect(),
+                    Some(pa),
+                    ea,
+                    Some(t(
+                        lang,
+                        "Kaçarsa base'i bırakıp Transmute'tan tekrar başla (maliyete dahil).",
+                        "On a miss, drop the base and start again from Transmute (included in the cost).",
+                    )),
+                );
+                if let Some(s) = second {
+                    plan.add(&s.side, Some(&s.family));
+                    wants.retain(|w| w.text != s.text);
+                }
+            }
+        }
+    } else if magic && essence.is_some() {
+        plan.push(
+            "Orb of Transmutation".into(),
+            t(lang, "Essence magic item ister: önce magic yap.", "Essences need a magic item: make it magic first."),
+            vec!["Orb of Transmutation".into()],
+            vec![],
+            Some(1.0),
+            cx.prices.ex("Orb of Transmutation"),
+            None,
+        );
+        plan.pre += 1; // filler, any side
+    }
+
+    // 4. Rare: Greater Essence (guaranteed) or Regal
+    if let Some((name, w)) = &essence {
+        plan.push(
+            name.clone(),
+            t(
+                lang,
+                &format!("Item'ı rare yapar ve garanti ekler: \"{}\".", w.text),
+                &format!("Makes the item rare and guarantees: \"{}\".", w.text),
+            ),
+            vec![name.clone()],
+            vec![w.text.clone()],
+            Some(1.0),
+            cx.prices.ex(name),
+            None,
+        );
+        plan.add(&w.side, Some(&w.family));
+    } else if magic {
+        let fixes = [plan.fix_cost("prefix"), plan.fix_cost("suffix")];
+        let fix = fixes.iter().flatten().cloned().fold(None, |a: Option<f64>, b| Some(a.map_or(b, |a: f64| a.max(b))));
+        let pr = |lvl: u32| {
+            let a = plan.weights("prefix", lvl, &wants);
+            let b = plan.weights("suffix", lvl, &wants);
+            let tot = a.total + b.total;
+            if tot > 0.0 {
+                (a.hit + b.hit) / tot
+            } else {
+                0.0
+            }
+        };
+        if let Some((rname, p, e)) = plan.pick(&REGALS, &[], pr, fix) {
+            let a = plan.weights("prefix", 0, &wants);
+            let b = plan.weights("suffix", 0, &wants);
+            let side = if a.hit >= b.hit { "prefix" } else { "suffix" };
+            let got = plan.likely(side, 0, &wants);
+            plan.push(
+                rname.to_string(),
+                t(
+                    lang,
+                    &format!("Rare yapar ve bir mod ekler; hedef gelme şansı ~%{:.1}.", p * 100.0),
+                    &format!("Makes it rare and adds a mod; chance of a target ~{:.1}%.", p * 100.0),
+                ),
+                vec![rname.to_string()],
+                wants.iter().map(|w| w.text.clone()).collect(),
+                Some(p),
+                e,
+                Some(t(
+                    lang,
+                    "Kaçan mod: Annul + o tarafın Annulment omen'i ile sil (maliyete yaklaşık dahil).",
+                    "A missed mod: remove it with Annul + that side's Annulment omen (roughly included in the cost).",
+                )),
+            );
+            if let Some(g) = got {
+                plan.add(&g.side, Some(&g.family));
+                wants.retain(|w| w.text != g.text);
+            }
+        }
+    }
+
+    // 5. Perfect Essence and Bloodvial (they take a weak mod's place, so they come once the item is rare)
+    if let Some((name, side, text)) = &perfect_ess {
+        let omen = side_omen("Crystallisation", side);
+        plan.push(
+            format!("{name} + {omen}"),
+            t(
+                lang,
+                &format!("Garanti ekler: \"{text}\". Omen ile yalnızca {side} silinir: o tarafta yalnızca bir dolgu mod varken kullan (gerekirse önce bir Exalt ile dolgu ekle)."),
+                &format!("Guarantees: \"{text}\". With the omen only a {side} is removed: use it while that side holds just a filler mod (add one with an Exalt first if needed)."),
+            ),
+            vec![name.clone(), omen],
+            vec![text.clone()],
+            None,
+            None,
+            None,
+        );
+        plan.add(side, None);
+    }
+    if let Some((b, text)) = &blood {
+        if let Some(vial) = blood_for(&class, cx.k) {
+            let pool = crate::bloodforged::pool(&base.tags, vial, &HashSet::new());
+            let tot: u32 = pool.iter().map(|x| x.1).sum();
+            let hit: u32 = pool.iter().filter(|x| x.0.id == b.id).map(|x| x.1).sum();
+            let p = (tot > 0).then(|| hit as f64 / tot as f64);
+            plan.push(
+                format!("{vial} + Reforging Bench"),
+                t(
+                    lang,
+                    &format!("Zayıf bir suffix'e Bloodvial koy ve Reforging Bench'te reforge et: \"{text}\" gelme şansı ~%{:.0} (havuz eşit varsayıldı). Reforge item'ı fractured yapar ve tekrar reforge edilemez; bu yüzden başka fractured mod istenmiyorsa erken yap.", p.unwrap_or(0.0) * 100.0),
+                    &format!("Put the Bloodvial on a weak suffix and reforge at the Reforging Bench: chance of \"{text}\" ~{:.0}% (pool assumed equal). The reforge makes the item fractured and it can't be reforged again, so do it early.", p.unwrap_or(0.0) * 100.0),
+                ),
+                vec![vial.to_string()],
+                vec![text.clone()],
+                p,
+                p.and_then(|p| cx.prices.ex(vial).map(|c| c / p)),
+                Some(t(lang, "Kaçarsa item'ı yeniden reforge edemezsin; yeni base gerekir.", "On a miss the item can't be reforged again; a new base is needed.")),
+            );
+            plan.add("suffix", None);
+        }
+    }
+
+    // 6. Exalts with side omens, two at once with Omen of Greater Exaltation where cheaper
+    let mut guard = 0;
+    while !wants.is_empty() && guard < 8 {
+        guard += 1;
+        let side = {
+            let np = wants.iter().filter(|w| w.side == "prefix").count();
+            let ns = wants.len() - np;
+            if np >= ns {
+                "prefix"
+            } else {
+                "suffix"
+            }
+        };
+        let need = wants.iter().filter(|w| w.side == side).count() as u32;
+        if plan.used(side) >= 3 {
+            notes.push(t(
+                lang,
+                &format!("{side} tarafında yer kalmadı; kalan hedefler alınamadı."),
+                &format!("No room left on the {side} side; remaining targets left out."),
+            ));
+            wants.retain(|w| w.side != side);
+            continue;
+        }
+        let other_open = plan.used(other(side)) < 3;
+        let mut extra: Vec<String> = Vec::new();
+        if other_open {
+            extra.push(side_omen("Exaltation", side));
+        }
+        let fix = plan.fix_cost(side);
+        let p_one = |lvl: u32| {
+            let w = plan.weights(side, lvl, &wants);
+            if w.total > 0.0 {
+                w.hit / w.total
+            } else {
+                0.0
+            }
+        };
+        let single = plan.pick(&EXALTS, &extra, p_one, fix);
+        // two at once: both must be targets
+        let mut double: Option<(&'static str, f64, Option<f64>)> = None;
+        if need >= 2 && plan.used(side) + 2 <= 3 {
+            let mut ex2 = extra.clone();
+            ex2.push("Omen of Greater Exaltation".into());
+            let p_two = |lvl: u32| {
+                let w = plan.weights(side, lvl, &wants);
+                if w.total <= 0.0 {
+                    return 0.0;
+                }
+                w.fams.iter().map(|(_, fh, fa)| (fh / w.total) * ((w.hit - fh).max(0.0) / (w.total - fa).max(1e-9))).sum()
+            };
+            double = plan.pick(&EXALTS, &ex2, p_two, fix.map(|f| f * 2.0));
+        }
+        let single_twice = single.and_then(|s| s.2).map(|e| e * 2.0);
+        let use_double = match (double, single_twice) {
+            (Some((_, _, Some(d))), Some(s2)) => d < s2,
+            (Some(_), None) => single.is_none(),
+            _ => false,
+        };
+        if use_double {
+            let (orb, p, e) = double.unwrap();
+            let mut uses = vec![orb.to_string()];
+            uses.extend(extra.iter().cloned());
+            uses.push("Omen of Greater Exaltation".into());
+            let adds: Vec<String> = wants.iter().filter(|w| w.side == side).map(|w| w.text.clone()).collect();
+            plan.push(
+                format!(
+                    "{orb} + Omen of Greater Exaltation{}",
+                    if other_open { format!(" + {}", side_omen("Exaltation", side)) } else { String::new() }
+                ),
+                t(
+                    lang,
+                    &format!("Tek orb'la {side} tarafına iki mod ekler; ikisinin de hedef olma şansı ~%{:.2}.", p * 100.0),
+                    &format!("One orb adds two {side} mods; chance both are targets ~{:.2}%.", p * 100.0),
+                ),
+                uses,
+                adds,
+                Some(p),
+                e,
+                Some(t(
+                    lang,
+                    "Kaçan modları Annul + Annulment omen'i ile sil (maliyete yaklaşık dahil).",
+                    "Remove missed mods with Annul + the Annulment omen (roughly included in the cost).",
+                )),
+            );
+            for _ in 0..2 {
+                if let Some(g) = plan.likely(side, 0, &wants) {
+                    plan.add(side, Some(&g.family));
+                    wants.retain(|w| w.text != g.text);
+                }
+            }
+            continue;
+        }
+        // the last normal mod: a desecration shows 3 options (at item level 65+ one of them is a Lich mod) and a miss
+        // costs only Annul + Omen of Light, which removes just the desecrated mod. One desecration per plan.
+        if wants.len() == 1 && desecrated.is_empty() {
+            if let Some(b) = bone_for(&class, cx.k) {
+                let normal_opts = if ilvl >= 65 { 2 } else { 3 };
+                let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
+                let plain = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
+                let mut best: Option<(Vec<String>, f64, Option<f64>)> = None;
+                for (bone, lvl) in [(plain, 0), (format!("Ancient {b}"), 40)] {
+                    let w = plan.weights(side, lvl, &wants);
+                    if w.total <= 0.0 {
+                        continue;
+                    }
+                    let p0 = w.hit / w.total;
+                    for echo in [false, true] {
+                        let n = if echo { 2 * normal_opts } else { normal_opts };
+                        let p = 1.0 - (1.0 - p0).powi(n);
+                        let mut uses = vec![bone.clone()];
+                        if other_open {
+                            uses.push(side_omen("Necromancy", side));
+                        }
+                        if echo {
+                            uses.push("Omen of Abyssal Echoes".into());
+                        }
+                        let e = plan.price(&uses).map(|c| (c + (1.0 - p) * fix.unwrap_or(0.0)) / p);
+                        let better = match &best {
+                            None => true,
+                            Some((_, bp, be)) => match (e, be) {
+                                (Some(x), Some(y)) => x < *y,
+                                _ => p > *bp,
+                            },
+                        };
+                        if better {
+                            best = Some((uses, p, e));
+                        }
+                    }
+                }
+                let exalt_e = single.and_then(|x| x.2);
+                if let Some((uses, p, e)) = best {
+                    let take = match (e, exalt_e) {
+                        (Some(d), Some(x)) => d < x,
+                        _ => single.is_none_or(|x| p > x.1),
+                    };
+                    if take {
+                        let text = wants[0].text.clone();
+                        plan.push(
+                            uses.join(" + "),
+                            t(
+                                lang,
+                                &format!("Son {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten hedefi seç (\"{text}\" veya daha iyi tier). En az bir seçeneğin uyma şansı ~%{:.0} (seçeneklerin normal mod ağırlıklarıyla geldiği varsayıldı).", p * 100.0),
+                                &format!("A hidden mod in the last {side} slot; at the Well of Souls pick the target among 3 options (\"{text}\" or a better tier). Chance one option fits ~{:.0}% (options assumed to follow normal mod weights).", p * 100.0),
+                            ),
+                            uses,
+                            vec![text],
+                            Some(p),
+                            e,
+                            Some(t(lang, "Kaçarsa Orb of Annulment + Omen of Light yalnızca desecrated modu siler; tekrar kemik.", "On a miss, Orb of Annulment + Omen of Light removes only the desecrated mod; bone again.")),
+                        );
+                        plan.add(side, Some(&wants[0].family));
+                        wants.clear();
+                        continue;
+                    }
+                }
+            }
+        }
+        let Some((orb, p, e)) = single else {
+            notes.push(t(
+                lang,
+                &format!("{side} hedefleri bu base/ilvl'da çıkmıyor."),
+                &format!("The {side} targets can't roll on this base/item level."),
+            ));
+            wants.retain(|w| w.side != side);
+            continue;
+        };
+        let mut uses = vec![orb.to_string()];
+        uses.extend(extra.iter().cloned());
+        let adds: Vec<String> = wants.iter().filter(|w| w.side == side).map(|w| w.text.clone()).collect();
+        plan.push(
+            if other_open { format!("{orb} + {}", side_omen("Exaltation", side)) } else { orb.to_string() },
+            t(
+                lang,
+                &format!("Yalnızca {side} tarafına bir mod ekler; hedef gelme şansı ~%{:.1} (~{:.0} deneme).", p * 100.0, 1.0 / p),
+                &format!("Adds a {side} mod; chance of a target ~{:.1}% (~{:.0} tries).", p * 100.0, 1.0 / p),
+            ),
+            uses,
+            adds,
+            Some(p),
+            e,
+            Some(t(
+                lang,
+                &format!(
+                    "Kaçan modu Orb of Annulment + {} ile sil (yalnızca {side} siler; maliyete yaklaşık dahil).",
+                    side_omen("Annulment", side)
+                ),
+                &format!(
+                    "Remove the missed mod with Orb of Annulment + {} (removes only a {side}; roughly included in the cost).",
+                    side_omen("Annulment", side)
+                ),
+            )),
+        );
+        if let Some(g) = plan.likely(side, 0, &wants) {
+            plan.add(side, Some(&g.family));
+            wants.retain(|w| w.text != g.text);
+        }
+    }
+
+    // 7. Desecration last: bone (+ side and Lich omens), pick the target among 3 options
+    for (d, text) in &desecrated {
+        let Some(b) = bone_for(&class, cx.k) else { continue };
+        let bone = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
+        let side = d.affix.as_str();
+        let mut uses = vec![bone.clone()];
+        if plan.used(other(side)) < 3 {
+            uses.push(side_omen("Necromancy", side));
+        }
+        let lich = d.lich.as_deref().filter(|_| b == "Jawbone" || b == "Collarbone");
+        if let Some(l) = lich {
+            if let Some((_, _, omen)) = crate::desecrated::LICHES.iter().find(|x| x.0 == l) {
+                uses.push(omen.to_string());
+            }
+        }
+        let pool = crate::desecrated::pool(&base.tags, ilvl, &[side], lich, &plan.present);
+        let p = crate::desecrated::any_of_three(1, pool.len().max(1));
+        let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
+        let mut with_echo = uses.clone();
+        with_echo.push("Omen of Abyssal Echoes".into());
+        let p_echo = 1.0 - (1.0 - p) * (1.0 - p);
+        let e = |u: &[String], p: f64| plan.price(u).map(|c| (c + (1.0 - p) * fix.unwrap_or(0.0)) / p);
+        let (uses, p) = match (e(&uses, p), e(&with_echo, p_echo)) {
+            (Some(a), Some(b)) if b < a => (with_echo, p_echo),
+            _ => (uses, p),
+        };
+        let ex = e(&uses, p);
+        plan.push(
+            uses.join(" + "),
+            t(
+                lang,
+                &format!("Boş {side} slotuna gizli mod; Well of Souls'ta 3 seçenekten \"{text}\" gelirse seç. Havuz {} mod (ağırlıklar bilinmediği için eşit varsayıldı): şans ~%{:.0}.", pool.len(), p * 100.0),
+                &format!("A hidden mod in the open {side} slot; at the Well of Souls pick \"{text}\" if it is among the 3 options. Pool {} mods (weights unknown, assumed equal): chance ~{:.0}%.", pool.len(), p * 100.0),
+            ),
+            uses,
+            vec![text.clone()],
+            Some(p),
+            ex,
+            Some(t(lang, "Kaçarsa Orb of Annulment + Omen of Light yalnızca desecrated modu siler; tekrar kemik.", "On a miss, Orb of Annulment + Omen of Light removes only the desecrated mod; bone again.")),
+        );
+        plan.add(side, None);
+    }
+
+    if item.corrupted {
+        notes.push(t(
+            lang,
+            "Hedef item corrupted: Vaal Orb en son, her şey bittikten sonra.",
+            "The target is corrupted: Vaal Orb goes last, after everything else.",
+        ));
+    }
+    if item.quality.is_some_and(|q| q > 0) {
+        notes.push(t(
+            lang,
+            "Quality'yi craft'tan önce ekle (Catalysing omen'i kullanacaksan quality o adımda tüketilir).",
+            "Add quality before crafting (a Catalysing omen consumes it).",
+        ));
+    }
+    notes.push(t(
+        lang,
+        "Şanslar oyun ağırlıklarıyla hesaplanır ve hedefi kendi tier'ı veya daha iyisi sayar. Beklenen maliyet kaçanları düzeltmeyi yaklaşık içerir; base fiyatı hariç.",
+        "Chances use the game's spawn weights and count a target at its own tier or better. Expected cost roughly includes fixing misses; the base price is not included.",
+    ));
+
+    let total = (!plan.steps.is_empty()).then_some(plan.total);
+    Some(Recipe {
+        base: base_name.to_string(),
+        class: plan.class.clone(),
+        min_ilvl,
+        ilvl,
+        targets,
+        steps: plan.steps,
+        total_ex: total,
+        partial: plan.partial,
+        notes,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::craft::{Knowledge, Lang};
+    use crate::moddb::ModDb;
+    use crate::parser::parse;
+    use crate::prices::PriceDb;
+
+    fn prices() -> PriceDb {
+        let mut p = PriceDb { league: "T".into(), divine_in_ex: 180.0, ..Default::default() };
+        for (n, v) in [
+            ("Orb of Transmutation", 0.1),
+            ("Greater Orb of Transmutation", 1.0),
+            ("Perfect Orb of Transmutation", 20.0),
+            ("Orb of Augmentation", 0.1),
+            ("Greater Orb of Augmentation", 1.0),
+            ("Perfect Orb of Augmentation", 25.0),
+            ("Regal Orb", 0.5),
+            ("Greater Regal Orb", 3.0),
+            ("Perfect Regal Orb", 40.0),
+            ("Exalted Orb", 1.0),
+            ("Greater Exalted Orb", 15.0),
+            ("Perfect Exalted Orb", 177.0),
+            ("Omen of Sinistral Exaltation", 6.0),
+            ("Omen of Dextral Exaltation", 11.0),
+            ("Omen of Greater Exaltation", 9.0),
+            ("Orb of Annulment", 34.0),
+            ("Omen of Sinistral Annulment", 20.0),
+            ("Omen of Dextral Annulment", 20.0),
+            ("Greater Essence of the Body", 3.0),
+            ("Greater Essence of Haste", 3.0),
+            ("Greater Essence of Opulence", 4.0),
+            ("Preserved Rib", 12.0),
+            ("Ancient Rib", 183.0),
+            ("Omen of Light", 250.0),
+            ("Omen of Abyssal Echoes", 60.0),
+        ] {
+            p.insert(n, "Currency", v);
+        }
+        p
+    }
+
+    #[test]
+    fn boots_recipe_orders_magic_rare_exalts() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        // the boots TheMidTierGamer crafted in "3 EASY Profit Crafts" (1.0)
+        let it = parse("Item Class: Boots\nRarity: Rare\nBramble League\nSandsworn Sandals\n--------\nItem Level: 82\n--------\n35% increased Movement Speed\n+55 to maximum Energy Shield\n88% increased Energy Shield\n+41% to Fire Resistance\n+39% to Cold Resistance\n18% increased Rarity of Items found\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert_eq!(r.steps[0].title, "Base");
+        assert!(r.targets.iter().all(|x| x.kind != "unknown"), "{:?}", r.targets.iter().map(|x| &x.text).collect::<Vec<_>>());
+        let titles: Vec<&str> = r.steps.iter().map(|s| s.title.as_str()).collect();
+        // magic stage, then the guaranteed rarity essence makes it rare, then the side slams
+        let pos = |needle: &str| titles.iter().position(|t| t.contains(needle)).unwrap_or_else(|| panic!("{needle} in {titles:?}"));
+        assert!(pos("Transmutation") < pos("Augmentation"));
+        assert!(pos("Augmentation") < pos("Essence of Opulence"));
+        assert!(pos("Essence of Opulence") < pos("Sinistral Exaltation"));
+        // the last mod goes to a desecration: a miss costs only Annul + Omen of Light
+        assert!(titles.last().unwrap().contains("Rib"), "{titles:?}");
+        // every target lands in exactly one step
+        let added: usize = r.steps.iter().filter(|s| s.p.is_some()).count();
+        assert_eq!(added, 6, "{titles:?}");
+        assert!(r.total_ex.is_some_and(|t| t > 0.0));
+    }
+
+    #[test]
+    fn ocr_lines_become_item_text() {
+        let db = ModDb::load_default().unwrap();
+        // what Windows OCR read from a real tooltip (small caps, "%" read as "96", "+" as "•")
+        let raw = "BRAMBLE LEAGUE\nSANDSWORN SANDALS\nBoots\nQUALITY: +20%\nENERGY SHIHO: 329\nREQUIRES: Levu 75, 101\n1896 INCREASED ARMOUR, EVASION AND ENERGY SHIELD\n35% INCREASED MOVEMENT SPEED\n•55 TO MAXIMUM ENERGY SHIELD\n88% INCREASED ENERGY SHIELD\n+41% TO FIRE RESISTANCE\n+39% TO COLD RESISTANCE\n18% INCREASED RARITY OF ITEMS FOUND\n@ Equip\nCompare\n";
+        let text = item_text_from_ocr(raw, &db).expect("base");
+        assert!(text.contains("Sandsworn Sandals\n"));
+        assert!(text.contains("\n+55 to maximum Energy Shield\n"), "{text}");
+        assert!(text.contains("\n35% increased Movement Speed\n"));
+        assert!(!text.to_lowercase().contains("armour, evasion"), "implicit/rune line dropped: {text}");
+        let item = parse(&text).unwrap();
+        assert_eq!(item.explicit_mods().count(), 6, "{text}");
+    }
+}

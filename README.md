@@ -23,6 +23,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Mod table** | Each mod's tier (T2/8), where its roll sits in the range, and whether it fits your goal. Works with a plain `Ctrl+C` copy. |
 | **Next steps** | Ranked by cost and odds: omen exalts, Abyss bones (desecrate), perfect essences, Whittling (it works out which mod goes), side-omen annuls, Reforging, Fracturing. Each step shows live prices and the expected cost per hit. |
 | **Craft routes** | Cheap-to-expensive routes per slot from community guides, each with its source, and the step your item is on. |
+| **Target → route** | Paste a screenshot (or the text) of an item you want: it lists the base and item level to buy, then which orbs, omens, essences and bones to use in order, with each step's chance and the expected cost. The screenshot is read by Windows' own OCR, on your computer. |
 | **Craft planner** | Pick a slot, goal, base and item level: see which mods can roll and up to which tier. |
 | **Unique prices** | poe.ninja's price for the unique you copied, matched by base (e.g. Runemastered) and corruption, with its listing count. |
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |
@@ -41,6 +42,7 @@ Updates are one click: the app checks GitHub Releases, tells you when a new vers
 - It follows [GGG's third-party tool policy](https://www.pathofexile.com/developer/docs#policy): it never reads game memory or game files and never sends keys or mouse input to the game. One shortcut press reads the clipboard once; that's all.
 - It goes online only for prices from [poe.ninja](https://poe.ninja/poe2) and update checks on GitHub Releases, plus the optional AI assistant, which talks to Anthropic only with your own key and only when you ask. No telemetry, no account.
 - It never calls the trade API; trade searches open in your own browser.
+- Screenshots for *Target → route* are read by Windows' built-in OCR on your computer; the image is not uploaded.
 
 > This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 

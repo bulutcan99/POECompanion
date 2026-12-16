@@ -979,6 +979,26 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 plan.add(&g.side, Some(&g.family));
                 wants.retain(|w| w.text != g.text);
             }
+        } else if !desecrated.is_empty() || perfect_ess.is_some() || blood.is_some() {
+            // the magic stage brought every slam target, but a bone, an essence that removes a mod or a Bloodvial
+            // needs a rare: a plain Regal adds one mod, on the side that has more room left
+            let need = |side: &str| desecrated.iter().filter(|d| d.0.affix == side).count() as u32;
+            let room = |side: &str| plan.cap(side).saturating_sub(plan.used(side) + need(side));
+            let side = if room("prefix") >= room("suffix") { "prefix" } else { "suffix" };
+            plan.push(
+                "Regal Orb".into(),
+                t(
+                    lang,
+                    "Item'ı rare yapar ve rastgele bir mod ekler (kemik ve sonraki adımlar rare item ister).",
+                    "Makes the item rare and adds a random mod (bones and the steps after need a rare item).",
+                ),
+                vec!["Regal Orb".into()],
+                vec![],
+                Some(1.0),
+                cx.prices.ex("Regal Orb"),
+                None,
+            );
+            plan.add(side, None);
         }
     }
 
@@ -1246,9 +1266,11 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         let bone = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
         let side = d.affix.as_str();
         let mut uses = vec![bone.clone()];
-        if plan.used(other(side)) < plan.cap(other(side)) {
-            uses.push(side_omen("Necromancy", side));
-        }
+        // open slots on the other side: the bone needs the side's Necromancy omen on every try, or the other side
+        // is filled first with Exalts and that side's Exaltation omen, once (SaVeQ's 1.0 belts)
+        let fill_n = plan.cap(other(side)).saturating_sub(plan.used(other(side)));
+        let filler = vec!["Exalted Orb".to_string(), side_omen("Exaltation", other(side))];
+        let necro = side_omen("Necromancy", side);
         let lich = d.lich.as_deref().filter(|_| b == "Jawbone" || b == "Collarbone");
         if let Some(l) = lich {
             if let Some((_, _, omen)) = crate::desecrated::LICHES.iter().find(|x| x.0 == l) {
@@ -1262,11 +1284,48 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
         with_echo.push("Omen of Abyssal Echoes".into());
         let p_echo = 1.0 - (1.0 - p) * (1.0 - p);
         let e = |u: &[String], p: f64| plan.price(u).map(|c| (c + (1.0 - p) * fix.unwrap_or(0.0)) / p);
-        let (uses, p) = match (e(&uses, p), e(&with_echo, p_echo)) {
-            (Some(a), Some(b)) if b < a => (with_echo, p_echo),
-            _ => (uses, p),
+        let best = |u: Vec<String>, w: Vec<String>| match (e(&u, p), e(&w, p_echo)) {
+            (Some(a), Some(b)) if b < a => (w, p_echo),
+            _ => (u, p),
         };
+        let with_omen = |u: &[String]| {
+            let mut u = u.to_vec();
+            u.insert(1, necro.clone());
+            u
+        };
+        let (mut uses, mut p) = best(uses.clone(), with_echo.clone());
+        let fill_cost = plan.price(&filler).map(|c| c * fill_n as f64);
+        let mut do_fill = false;
+        if fill_n > 0 {
+            let (nu, np) = best(with_omen(&uses), with_omen(&with_echo));
+            // the omen on every expected try against the fillers once (other prices, like a Lich omen, cancel out)
+            let omen_cost = cx.prices.ex(&necro).map(|c| c / np);
+            if fill_cost.zip(omen_cost).is_some_and(|(f, o)| f < o) {
+                do_fill = true;
+            } else {
+                (uses, p) = (nu, np);
+            }
+        }
         let ex = e(&uses, p);
+        if do_fill {
+            let o = other(side);
+            plan.push(
+                filler.join(" + "),
+                t(
+                    lang,
+                    &format!("{fill_n}× Exalt ile {o} tarafını doldur (herhangi bir mod): kemik sonra yalnızca {side} tarafına gider, her denemede Necromancy omen'i gerekmez."),
+                    &format!("Fill the {o} side with {fill_n} Exalt(s) (any mod): the bone then can only go to the {side} side, with no Necromancy omen on each try."),
+                ),
+                filler.clone(),
+                Vec::new(),
+                None,
+                fill_cost,
+                None,
+            );
+            for _ in 0..fill_n {
+                plan.add(o, None);
+            }
+        }
         plan.push(
             uses.join(" + "),
             t(
@@ -1617,6 +1676,31 @@ mod tests {
         let it = parse("Item Class: Amulets\nRarity: Rare\nX\nAbsent Amulet\n--------\nItem Level: 82\n--------\n+129 to maximum Life\n+40 to maximum Energy Shield\n+160 to maximum Mana\n").unwrap();
         let r = recipe(&it, &cx).expect("recipe");
         assert!(r.notes.iter().any(|n| n.contains("No room")), "{:?}", r.notes);
+    }
+
+    #[test]
+    fn filler_exalts_beat_a_costly_necromancy_omen() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let mut p = prices();
+        let it = parse("Item Class: Belts\nRarity: Rare\nX\nFine Belt\n--------\nItem Level: 82\n--------\n+120 to maximum Life\n+15% to Cold and Chaos Resistances (desecrated)\n").unwrap();
+        // a cheap Necromancy omen: the bone takes it on each try
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(
+            r.steps.iter().any(|s| s.uses.iter().any(|u| u == "Omen of Dextral Necromancy")),
+            "{:?}",
+            r.steps.iter().map(|s| &s.title).collect::<Vec<_>>()
+        );
+        // a costly one: fill the prefixes first (SaVeQ's 1.0 belts)
+        p.insert("Omen of Dextral Necromancy", "Currency", 400.0);
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let r = recipe(&it, &cx).expect("recipe");
+        let titles: Vec<&String> = r.steps.iter().map(|s| &s.title).collect();
+        assert!(r.steps.iter().all(|s| !s.uses.iter().any(|u| u == "Omen of Dextral Necromancy")), "{titles:?}");
+        let fill = r.steps.iter().position(|s| s.title == "Exalted Orb + Omen of Sinistral Exaltation" && s.adds.is_empty());
+        let bone = r.steps.iter().position(|s| s.uses.iter().any(|u| u.ends_with("Collarbone")));
+        assert!(fill.is_some() && fill < bone, "{titles:?}");
     }
 
     #[test]

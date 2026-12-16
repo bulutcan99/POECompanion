@@ -38,7 +38,7 @@ The pool follows the game's rules as Craft of Exile models them, and `tools/coe-
 - **One desecrated mod per item:** more come only from Omen of Putrefaction (which corrupts the item) or Kulemak's Grip.
 - **Upgrading Forgemark** (Crimson Copper, Leather, Silver; item level 35 or lower): the marked mod goes up one tier at the Reforging Bench. Plain Forgemarks work up to item level 64; Greater and Perfect ones roll mod level 35+ and 50+ (in-game tooltips).
 - **Omen of Putrefaction:** bone + omen on a rare whose mods are all weak: every mod becomes one of up to 6 hidden mods (one of 3 options each) and the item is corrupted, so quality and sockets go first.
-- **Patched out** (1.0 hotfix, Dec 15, 2026): a Forgemark or Bloodmark on the worst mod of a 4-mod rare used to keep the Fracturing Orb off it (1 in 3 instead of 1 in 4), and marks could be used to fracture several mods. The advisor doesn't suggest it.
+- **Reported fixed** (players report it stopped working around the Dec 15, 2026 hotfix; the patch notes don't list it): a Forgemark or Bloodmark on the worst mod of a 4-mod rare used to keep the Fracturing Orb off it (1 in 3 instead of 1 in 4), and marks could be used to fracture several mods. The advisor doesn't suggest it.
 - **No longer obtainable** (0.3.0 patch notes): Omen of Greater Annulment, Sinistral/Dextral Alchemy and Sinistral/Dextral Coronation. The advisor doesn't suggest them.
 - **Omen of Greater Exaltation:** two mods from one orb. The step shows the exact chance that at least one is a target (the first takes its family and slot before the second), for the Exalted, Greater and Perfect Exalted Orb, with or without a side omen, and picks the cheapest per success.
 

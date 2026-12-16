@@ -599,7 +599,7 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
 
     // slots kept for the mods that come later (desecrated, Perfect Essence, Bloodforged)
     let mut reserved: HashMap<&str, u32> = HashMap::new();
-    for (d, _) in &desecrated {
+    for (d, _) in desecrated.iter().take(1) {
         *reserved.entry(if d.affix == "prefix" { "prefix" } else { "suffix" }).or_default() += 1;
     }
     if let Some((_, side, _)) = &perfect_ess {
@@ -1089,8 +1089,16 @@ pub fn recipe(item: &ParsedItem, cx: &Ctx) -> Option<Recipe> {
         }
     }
 
-    // 7. Desecration last: bone (+ side and Lich omens), pick the target among 3 options
-    for (d, text) in &desecrated {
+    // 7. Desecration last: bone (+ side and Lich omens), pick the target among 3 options. An item holds one revealed
+    // desecrated mod; more come only from Omen of Putrefaction (up to 6, the item corrupted) or Kulemak's Grip
+    if desecrated.len() > 1 {
+        notes.push(t(
+            lang,
+            &format!("Bu item'da {} desecrated mod var; normal yoldan bir item'a yalnızca bir tane eklenir. Fazlası Omen of Putrefaction'dan gelir: tüm modları en fazla 6 gizli modla değiştirir ve item'ı corrupt eder (önce quality ve socket). Rota yalnızca ilkini kurar.", desecrated.len()),
+            &format!("This item has {} desecrated mods; the normal way adds only one per item. More come from Omen of Putrefaction: it replaces every mod with up to 6 hidden ones and corrupts the item (quality and sockets first). The route builds the first one only.", desecrated.len()),
+        ));
+    }
+    for (d, text) in desecrated.iter().take(1) {
         let Some(b) = bone_for(&class, cx.k) else { continue };
         let bone = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
         let side = d.affix.as_str();

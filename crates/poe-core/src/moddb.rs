@@ -66,7 +66,9 @@ impl Base {
     /// Most mods a rare of this base can have on one side.
     pub fn side_cap(&self, side: &str) -> u32 {
         let d = if side == "prefix" { self.prefixes } else { self.suffixes };
-        (3 + d).max(0) as u32
+        // jewels hold two prefixes and two suffixes
+        let n = if self.class == "Jewel" { 2 } else { 3 };
+        (n + d).max(0) as u32
     }
 }
 

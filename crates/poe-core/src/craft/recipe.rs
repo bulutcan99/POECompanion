@@ -1669,6 +1669,7 @@ mod tests {
         let db = ModDb::load_default().unwrap();
         assert_eq!(db.base_by_name("Absent Amulet").map(|b| (b.side_cap("prefix"), b.side_cap("suffix"))), Some((2, 2)));
         assert_eq!(db.base_by_name("Penumbra Ring").map(|b| (b.side_cap("prefix"), b.side_cap("suffix"))), Some((5, 1)));
+        assert_eq!(db.base_by_name("Ruby").map(|b| b.side_cap("prefix")), Some(2));
         let k = Knowledge::load().unwrap();
         let p = prices();
         let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };

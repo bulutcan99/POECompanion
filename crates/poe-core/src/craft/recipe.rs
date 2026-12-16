@@ -148,6 +148,40 @@ fn mid_value(text: &str) -> String {
     out
 }
 
+/// Whether every value of `text` lies within the ranges of `ranges` ("Adds 16–24 to 28–42 Physical Damage"), the same
+/// line shape: an essence whose own roll can give the target's values, though its middle maps to a lower normal tier.
+fn within_range(ranges: &str, text: &str) -> bool {
+    let cs: Vec<char> = ranges.chars().collect();
+    let mut wrapped = String::new();
+    let mut i = 0;
+    while i < cs.len() {
+        if cs[i].is_ascii_digit() {
+            let s = i;
+            while i < cs.len() && (cs[i].is_ascii_digit() || cs[i] == '.') {
+                i += 1;
+            }
+            let a: String = cs[s..i].iter().collect();
+            if i + 1 < cs.len() && (cs[i] == '–' || cs[i] == '-') && cs[i + 1].is_ascii_digit() {
+                let t = i + 1;
+                i = t;
+                while i < cs.len() && (cs[i].is_ascii_digit() || cs[i] == '.') {
+                    i += 1;
+                }
+                let b: String = cs[t..i].iter().collect();
+                wrapped.push_str(&format!("({a}-{b})"));
+            } else {
+                wrapped.push_str(&a);
+            }
+        } else {
+            wrapped.push(cs[i]);
+            i += 1;
+        }
+    }
+    let (sa, ra) = shape(&wrapped);
+    let (sb, rb) = shape(text.lines().next().unwrap_or(""));
+    sa.eq_ignore_ascii_case(&sb) && ra.len() == rb.len() && ra.iter().zip(&rb).all(|(r, v)| v[0] >= r[0] && v[0] <= r[1])
+}
+
 fn same_shape(a: &str, b: &str) -> bool {
     let first = |s: &str| s.split(" / ").next().unwrap_or("").lines().next().unwrap_or("").trim().to_string();
     shape(&first(a)).0.eq_ignore_ascii_case(&shape(&first(b)).0)
@@ -750,7 +784,9 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                     let Some(g) = &s.greater else { continue };
                     let im = ItemMod { text: mid_value(g), source: ModSource::Explicit, affix: None, tier: None, name: None };
                     let Some(info) = cx.db.identify(base, Some(ilvl), &im) else { continue };
-                    if info.tier_ilvl < w.level {
+                    // the essence's own range can also cover the target (Sheepishly's 1.0 bow: Greater Essence of
+                    // Abrasion rolled the "Adds 24 to 33" a normal T3 also gives)
+                    if info.tier_ilvl < w.level && !within_range(g, &w.text) {
                         continue;
                     }
                     // the hardest target to slam is the best use of the essence
@@ -1154,7 +1190,14 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                 };
                 let fix = cx.prices.ex("Orb of Annulment").and_then(|a| cx.prices.ex("Omen of Light").map(|l| a + l));
                 let plain = if ilvl <= 64 { format!("Gnawed {b}") } else { format!("Preserved {b}") };
-                let mut best: Option<(Vec<String>, f64, Option<f64>)> = None;
+                // the other side open: the Necromancy omen on every try, or filler Exalts there once when nothing
+                // else is meant to go there (Sheepishly's 1.0 bow: suffixes first, then the bone needs no omen)
+                let o = other(side);
+                let fill_n = plan.cap(o).saturating_sub(plan.used(o));
+                let can_fill = other_open && !wants.iter().any(|w| w.side == o) && reserved.get(o).copied().unwrap_or(0) == 0;
+                let filler = vec!["Exalted Orb".to_string(), side_omen("Exaltation", o)];
+                let fill_cost = plan.price(&filler).map(|c| c * fill_n as f64);
+                let mut best: Option<(Vec<String>, f64, Option<f64>, bool)> = None;
                 for (bone, lvl) in [(plain, 0), (format!("Ancient {b}"), 40)] {
                     let w = plan.weights(side, lvl, &wants);
                     // nothing to hit (targets that don't roll on this base): no desecration step at a 0% chance
@@ -1162,35 +1205,62 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
                         continue;
                     }
                     let p0 = w.hit / w.total;
-                    for echo in [false, true] {
+                    for (echo, fill) in [(false, false), (true, false), (false, true), (true, true)] {
+                        if fill && !can_fill {
+                            continue;
+                        }
                         let p = 1.0 - miss(p0).powi(if echo { 2 } else { 1 });
                         let mut uses = vec![bone.clone()];
-                        if other_open {
+                        if other_open && !fill {
                             uses.push(side_omen("Necromancy", side));
                         }
                         if echo {
                             uses.push("Omen of Abyssal Echoes".into());
                         }
-                        let e = plan.price(&uses).map(|c| (c + (1.0 - p) * fix.unwrap_or(0.0)) / p);
+                        let mut e = plan.price(&uses).map(|c| (c + (1.0 - p) * fix.unwrap_or(0.0)) / p);
+                        if fill {
+                            e = e.zip(fill_cost).map(|(a, b)| a + b);
+                        }
                         let better = match &best {
                             None => true,
-                            Some((_, bp, be)) => match (e, be) {
+                            Some((_, bp, be, _)) => match (e, be) {
                                 (Some(x), Some(y)) => x < *y,
                                 _ => p > *bp,
                             },
                         };
                         if better {
-                            best = Some((uses, p, e));
+                            best = Some((uses, p, e, fill));
                         }
                     }
                 }
                 let exalt_e = single.and_then(|x| x.2);
-                if let Some((uses, p, e)) = best {
+                if let Some((uses, p, e, fill)) = best {
                     let take = match (e, exalt_e) {
                         (Some(d), Some(x)) => d < x,
                         _ => single.is_none_or(|x| p > x.1),
                     };
                     if take {
+                        let e = if fill {
+                            plan.push(
+                                filler.join(" + "),
+                                t(
+                                    lang,
+                                    &format!("{fill_n}× Exalt ile {o} tarafını doldur (herhangi bir mod): kemik sonra yalnızca {side} tarafına gider, her denemede Necromancy omen'i gerekmez."),
+                                    &format!("Fill the {o} side with {fill_n} Exalt(s) (any mod): the bone then can only go to the {side} side, with no Necromancy omen on each try."),
+                                ),
+                                filler.clone(),
+                                Vec::new(),
+                                None,
+                                fill_cost,
+                                None,
+                            );
+                            for _ in 0..fill_n {
+                                plan.add(o, None);
+                            }
+                            e.zip(fill_cost).map(|(a, b)| a - b)
+                        } else {
+                            e
+                        };
                         let text = wants.iter().filter(|w| w.side == side).map(|w| w.text.clone()).collect::<Vec<_>>().join(" / ");
                         plan.push(
                             uses.join(" + "),
@@ -1588,6 +1658,9 @@ mod tests {
             ("Preserved Jawbone", 10.0),
             ("Omen of Sinistral Necromancy", 5.0),
             ("Omen of Dextral Necromancy", 5.0),
+            ("Ancient Jawbone", 120.0),
+            ("Preserved Collarbone", 20.0),
+            ("Greater Essence of Abrasion", 2.0),
         ] {
             p.insert(n, "Currency", v);
         }
@@ -1678,6 +1751,20 @@ mod tests {
         let r = recipe(&it, &cx).expect("recipe");
         assert_eq!(r.targets.len(), 1, "{:?}", r.targets);
         assert_eq!(r.targets[0].via.as_deref(), Some("Transcendent Alloy"));
+    }
+
+    #[test]
+    fn an_essence_range_can_cover_a_higher_tier_target() {
+        assert!(within_range("Adds 16–24 to 28–42 Physical Damage", "Adds 24 to 33 Physical Damage"));
+        assert!(!within_range("Adds 16–24 to 28–42 Physical Damage", "Adds 25 to 33 Physical Damage"));
+        assert!(!within_range("+100–119 maximum Life", "+120 to maximum Life"));
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let it = parse("Item Class: Bows\nRarity: Rare\nX\nWarmonger Bow\n--------\nItem Level: 82\n--------\n138% increased Physical Damage\nAdds 24 to 33 Physical Damage\n19% increased Attack Speed\n").unwrap();
+        let r = recipe(&it, &cx).expect("recipe");
+        assert!(r.targets.iter().any(|t| t.via.as_deref() == Some("Greater Essence of Abrasion")), "{:?}", r.targets);
     }
 
     #[test]

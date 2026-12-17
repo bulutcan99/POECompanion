@@ -115,6 +115,42 @@ impl LocalTools for Local<'_> {
     fn guide_search(&self, query: &str) -> Value {
         Value::Array(self.st.guides.search(query, 6))
     }
+
+    fn craft_recipe(&self, item_text: &str) -> Value {
+        let text = if item_text.trim().is_empty() {
+            match self.st.last_text.read().unwrap().clone() {
+                Some(t) => t,
+                None => return json!({ "error": "no copied item; pass item_text" }),
+            }
+        } else {
+            item_text.to_string()
+        };
+        match crate::recipe_for(&text, &[], self.st) {
+            Ok(r) => slim_recipe(serde_json::to_value(&r).unwrap_or(Value::Null), self.st.prices.read().unwrap().divine_in_ex),
+            Err(e) => json!({ "error": e }),
+        }
+    }
+}
+
+/// The route without what the model doesn't need, with the total also in div.
+fn slim_recipe(mut v: Value, div: f64) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        if let Some(t) = o.get("total_ex").and_then(Value::as_f64) {
+            o.insert("total_ex".into(), json!((t * 10.0).round() / 10.0));
+            if div > 0.0 {
+                o.insert("total_div".into(), json!(((t / div) * 100.0).round() / 100.0));
+            }
+        }
+        if let Some(s) = o.get_mut("shopping").and_then(Value::as_array_mut) {
+            s.truncate(15);
+        }
+        if let Some(ts) = o.get_mut("targets").and_then(Value::as_array_mut) {
+            for t in ts.iter_mut().filter_map(Value::as_object_mut) {
+                t.retain(|k, _| matches!(k.as_str(), "text" | "kind" | "affix" | "tier" | "tiers" | "level" | "via"));
+            }
+        }
+    }
+    v
 }
 
 #[tauri::command]
@@ -144,5 +180,28 @@ pub async fn assistant_ask(question: String, app: AppHandle) -> Result<Answer, S
             applog::warn(&format!("assistant: {msg}"));
             Err(msg)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::slim_recipe;
+    use serde_json::json;
+
+    #[test]
+    fn slim_recipe_rounds_and_trims() {
+        let v = json!({
+            "base": "Secured Leather Bracers",
+            "total_ex": 8699.3218,
+            "shopping": (0..20).map(|i| json!({"item": i})).collect::<Vec<_>>(),
+            "targets": [{"text": "+2 to Level of all Projectile Skills", "kind": "normal", "family": "Marksman:x", "tier": 1, "tiers": 2}],
+            "steps": [{"title": "Base"}]
+        });
+        let s = slim_recipe(v, 180.0);
+        assert_eq!(s["total_ex"], 8699.3);
+        assert_eq!(s["total_div"], 48.33);
+        assert_eq!(s["shopping"].as_array().unwrap().len(), 15);
+        assert!(s["targets"][0].get("family").is_none() && s["targets"][0]["tier"] == 1);
+        assert_eq!(s["steps"][0]["title"], "Base");
     }
 }

@@ -16,6 +16,8 @@ pub struct Settings {
     pub league_mechanics: bool,
     pub hotkey_item: String,
     pub hotkey_mechanics: String,
+    /// Opens the AI assistant with the item copied in game.
+    pub hotkey_assistant: String,
     pub always_on_top: bool,
     pub onboarded: bool,
     /// The version whose "What's new" card was shown; empty on a fresh install.
@@ -38,6 +40,7 @@ impl Default for Settings {
             league_mechanics: true,
             hotkey_item: "Ctrl+Shift+D".into(),
             hotkey_mechanics: "Ctrl+Shift+A".into(),
+            hotkey_assistant: "Ctrl+Shift+X".into(),
             always_on_top: true,
             onboarded: false,
             last_seen_version: String::new(),

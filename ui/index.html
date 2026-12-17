@@ -109,6 +109,7 @@
       <div id="ai-chat" hidden>
         <div id="ai-log" aria-live="polite"></div>
         <div id="ai-chips" class="chips"></div>
+        <p class="muted small" data-i18n-html="aiHotkeyHint">Oyunda: item'ın üstünde <kbd>Ctrl+C</kbd>, sonra <kbd class="hk-ai">Ctrl+Shift+X</kbd>: asistan o item'la açılır.</p>
         <div class="card ai-input">
           <textarea id="ai-q" rows="3" data-i18n-ph="aiAskPh" placeholder="Sor: bu item'la ne yapmalıyım? 50 ex ile nasıl para kasarım?"></textarea>
           <div class="row-actions">
@@ -159,6 +160,9 @@
           </label>
           <label><span data-i18n="setHkMech">Mekanik sekmesi kısayolu</span>
             <input id="s-hk-mech" class="hotkey" readonly data-i18n-title="hkHint" title="Tıkla ve yeni tuş kombinasyonuna bas" />
+          </label>
+          <label><span data-i18n="setHkAi">AI asistan kısayolu</span>
+            <input id="s-hk-ai" class="hotkey" readonly data-i18n-title="hkHint" title="Tıkla ve yeni tuş kombinasyonuna bas" />
           </label>
         </div>
         <label class="check"><input id="s-league-mech" type="checkbox" /> <span data-i18n="setLeagueMech">Lig mekaniklerini öner (Reforging, Bloodvial)</span></label>

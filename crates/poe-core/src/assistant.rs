@@ -1,8 +1,8 @@
 //! The optional AI assistant: a Claude agent that answers a player's questions.
 //!
 //! It runs only with the user's own Anthropic API key and only when they ask something. It can search the web
-//! (a curated list of PoE sites, server-side tool) and call three local tools that read the app's own data:
-//! live prices, the last analysed item and the built-in guides. Rust has no official Anthropic SDK, so this
+//! (a curated list of PoE sites, server-side tool) and call four local tools that read the app's own data:
+//! live prices, the last analysed item, the craft route engine and the built-in guides. Rust has no official Anthropic SDK, so this
 //! speaks the Messages API over HTTP.
 
 use serde::Serialize;
@@ -40,6 +40,9 @@ How to answer:
 and prefer sources about PoE2 1.0; say when a source is older or unsure. Never present a guess as fact.
 - For prices use the price_lookup tool (live poe.ninja prices the app already has) before searching.
 - When the question is about the user's item, call current_item first.
+- For how-do-I-craft questions, call craft_recipe and build the answer on its steps, odds and costs instead of \
+guessing or copying a web guide. Its numbers come from the game data; quote them. Say the total is an average (luck moves it \
+both ways) and, when a trade link is given, remind the user that buying the finished item may be cheaper.
 - The app has built-in guides (farming, endgame, leveling, loot); call guide_search to use them and say so.
 - Stay within GGG's rules: never suggest bots, macros that automate gameplay, memory reading or real-money trading.";
 
@@ -63,6 +66,8 @@ pub trait LocalTools: Sync {
     fn price_lookup(&self, names: &[String]) -> Value;
     fn current_item(&self) -> Value;
     fn guide_search(&self, query: &str) -> Value;
+    /// The app's craft route for an item text ("" = the last copied item).
+    fn craft_recipe(&self, item_text: &str) -> Value;
 }
 
 fn tools() -> Value {
@@ -89,6 +94,17 @@ fn tools() -> Value {
             "description": "The item the user last copied into the app, with the app's analysis: base, item level, mods with tier and roll, the sell/craft verdict, the next craft steps with odds and cost. Returns null when there is none.",
             "strict": true,
             "input_schema": { "type": "object", "properties": {}, "required": [], "additionalProperties": false }
+        },
+        {
+            "name": "craft_recipe",
+            "description": "The app's own craft route for a finished (target) item: every step in order (base, essences, omens, bones, exalts…) with the chance of each step, expected tries, expected cost in ex, what to do on a miss, the shopping list, the total average cost and a trade search link for buying the finished item instead. Odds come from the game's mod weights and match Craft of Exile. Pass item_text \"\" for the item the user last copied. Otherwise pass an item in the game's copy format, for example:\nItem Class: Gloves\nRarity: Rare\nDoom Grasp\nSecured Leather Bracers\n--------\nItem Level: 82\n--------\n+2 to Level of all Projectile Skills\n+(30-35)% to Fire Resistance\nUse real base names and real mod texts; ranges or exact values both work. Returns an error text when the base or mods are not recognised.",
+            "strict": true,
+            "input_schema": {
+                "type": "object",
+                "properties": { "item_text": { "type": "string" } },
+                "required": ["item_text"],
+                "additionalProperties": false
+            }
         },
         {
             "name": "guide_search",
@@ -182,6 +198,7 @@ fn run_tool(name: &str, input: &Value, local: &dyn LocalTools) -> Value {
         }
         "current_item" => local.current_item(),
         "guide_search" => local.guide_search(input["query"].as_str().unwrap_or("")),
+        "craft_recipe" => local.craft_recipe(input["item_text"].as_str().unwrap_or("")),
         other => json!({ "error": format!("unknown tool {other}") }),
     }
 }
@@ -289,6 +306,9 @@ mod tests {
         fn guide_search(&self, q: &str) -> Value {
             json!({ "q": q })
         }
+        fn craft_recipe(&self, t: &str) -> Value {
+            json!({ "t": t })
+        }
     }
 
     #[test]
@@ -299,7 +319,7 @@ mod tests {
         let b = request_body(&m);
         assert_eq!(b["model"], MODEL);
         let names: Vec<&str> = b["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
-        assert_eq!(names, ["web_search", "price_lookup", "current_item", "guide_search"]);
+        assert_eq!(names, ["web_search", "price_lookup", "current_item", "craft_recipe", "guide_search"]);
         assert!(b.get("thinking").is_none() && b.get("temperature").is_none());
     }
 
@@ -307,6 +327,7 @@ mod tests {
     fn tools_dispatch() {
         assert_eq!(run_tool("price_lookup", &json!({"names":["a","b"]}), &Fake)["n"], 2);
         assert_eq!(run_tool("guide_search", &json!({"query":"breach"}), &Fake)["q"], "breach");
+        assert_eq!(run_tool("craft_recipe", &json!({"item_text":""}), &Fake)["t"], "");
         assert!(run_tool("nope", &json!({}), &Fake)["error"].is_string());
     }
 

@@ -34,7 +34,8 @@ struct AppState {
     guides: guide::Guides,
     settings: RwLock<Settings>,
     /// Registered shortcuts: (item, mechanics)
-    hotkeys: RwLock<Option<(Shortcut, Shortcut)>>,
+    /// Item, mechanics and assistant shortcuts.
+    hotkeys: RwLock<Option<[Shortcut; 3]>>,
     /// Last analysed item text, so a new target can re-run the analysis.
     last_text: RwLock<Option<String>>,
 }
@@ -136,11 +137,16 @@ fn plan_base(base: String, ilvl: u32, archetype: Option<String>, state: State<'_
 /// Route from a white base to the target item in `text` (Ctrl+C text, or text rebuilt from a screenshot).
 #[tauri::command]
 fn recipe_text(text: String, optional: Option<Vec<String>>, state: State<'_, AppState>) -> Result<RecipeOut, String> {
-    let item = parser::parse(&text)?;
+    recipe_for(&text, &optional.unwrap_or_default(), &state)
+}
+
+/// The craft route for an item text (also the assistant's craft_recipe tool).
+fn recipe_for(text: &str, optional: &[String], state: &AppState) -> Result<RecipeOut, String> {
+    let item = parser::parse(text)?;
     let db = state.prices.read().map_err(|e| e.to_string())?;
     let st = state.settings.read().unwrap().clone();
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
-    let recipe = craft::recipe::recipe_with(&item, &cx, &optional.unwrap_or_default())
+    let recipe = craft::recipe::recipe_with(&item, &cx, optional)
         .ok_or_else(|| "Base tanınmadı ya da bu item craft edilemez / unknown base or not a craftable item".to_string())?;
     // the finished item on trade: buying it is often cheaper than crafting it
     let lines: Vec<&str> = recipe
@@ -252,14 +258,10 @@ fn get_settings(state: State<'_, AppState>) -> Settings {
 #[tauri::command]
 async fn save_settings(new: Settings, app: AppHandle) -> Result<Settings, String> {
     // Validate the shortcuts first; on an error nothing changes.
-    let item = settings::parse_hotkey(&new.hotkey_item)?;
-    let mech = settings::parse_hotkey(&new.hotkey_mechanics)?;
-    if item == mech {
-        return Err("İki kısayol aynı olamaz.".into());
-    }
+    let keys = parse_hotkeys(&new)?;
     let state = app.state::<AppState>();
     let old = state.settings.read().unwrap().clone();
-    register_hotkeys(&app, item, mech)?;
+    register_hotkeys(&app, keys)?;
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.set_always_on_top(new.always_on_top);
     }
@@ -435,31 +437,55 @@ fn on_item_hotkey(app: &AppHandle) {
     show_main(app);
 }
 
-fn register_hotkeys(app: &AppHandle, item: Shortcut, mech: Shortcut) -> Result<(), String> {
+/// Assistant shortcut: reads the clipboard ONCE; an item copied in game becomes the assistant's current item.
+fn on_assistant_hotkey(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let base = read_clipboard().ok().and_then(|t| {
+        let item = parser::parse(&t).ok()?;
+        *state.last_text.write().unwrap() = Some(t);
+        Some(item.base_type.clone())
+    });
+    let _ = app.emit("assistant-open", base);
+    show_main(app);
+}
+
+/// The three shortcuts of the settings, all different.
+fn parse_hotkeys(s: &Settings) -> Result<[Shortcut; 3], String> {
+    let keys = [
+        settings::parse_hotkey(&s.hotkey_item)?,
+        settings::parse_hotkey(&s.hotkey_mechanics)?,
+        settings::parse_hotkey(&s.hotkey_assistant)?,
+    ];
+    if keys[0] == keys[1] || keys[0] == keys[2] || keys[1] == keys[2] {
+        return Err("Kısayollar birbirinden farklı olmalı / shortcuts must differ.".into());
+    }
+    Ok(keys)
+}
+
+fn register_hotkeys(app: &AppHandle, keys: [Shortcut; 3]) -> Result<(), String> {
     let gs = app.global_shortcut();
     let state = app.state::<AppState>();
     let prev = *state.hotkeys.read().unwrap();
-    if let Some((a, b)) = prev {
-        let _ = gs.unregister(a);
-        let _ = gs.unregister(b);
+    for k in prev.into_iter().flatten() {
+        let _ = gs.unregister(k);
     }
     let mut errors = Vec::new();
-    for k in [item, mech] {
+    for k in keys {
         if let Err(e) = gs.register(k) {
             errors.push(format!("{k}: {e}"));
         }
     }
     if !errors.is_empty() {
         // put the old shortcuts back
-        let _ = gs.unregister(item);
-        let _ = gs.unregister(mech);
-        if let Some((a, b)) = prev {
-            let _ = gs.register(a);
-            let _ = gs.register(b);
+        for k in keys {
+            let _ = gs.unregister(k);
+        }
+        for k in prev.into_iter().flatten() {
+            let _ = gs.register(k);
         }
         return Err(format!("Kısayol kaydedilemedi (başka bir uygulama kullanıyor olabilir): {}", errors.join("; ")));
     }
-    *state.hotkeys.write().unwrap() = Some((item, mech));
+    *state.hotkeys.write().unwrap() = Some(keys);
     Ok(())
 }
 
@@ -478,12 +504,14 @@ fn main() {
                         return;
                     }
                     let keys = *app.state::<AppState>().hotkeys.read().unwrap();
-                    let Some((item, mech)) = keys else { return };
+                    let Some([item, mech, ai]) = keys else { return };
                     if shortcut == &item {
                         on_item_hotkey(app);
                     } else if shortcut == &mech {
                         let _ = app.emit("open-tab", "mechanics");
                         show_main(app);
+                    } else if shortcut == &ai {
+                        on_assistant_hotkey(app);
                     }
                 })
                 .build(),
@@ -511,7 +539,7 @@ fn main() {
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.set_always_on_top(settings.always_on_top);
             }
-            let (hk_item, hk_mech) = (settings.hotkey_item.clone(), settings.hotkey_mechanics.clone());
+            let hk_settings = settings.clone();
             let warnings: Vec<String> = [w1, w2, w3].into_iter().flatten().collect();
             for w in &warnings {
                 applog::warn(w);
@@ -542,14 +570,10 @@ fn main() {
 
             // Fall back to the defaults when the saved shortcuts can't be registered.
             let handle = app.handle().clone();
-            let parsed = settings::parse_hotkey(&hk_item).and_then(|a| settings::parse_hotkey(&hk_mech).map(|b| (a, b)));
-            if let Err(e) = parsed.and_then(|(a, b)| register_hotkeys(&handle, a, b)) {
+            if let Err(e) = parse_hotkeys(&hk_settings).and_then(|k| register_hotkeys(&handle, k)) {
                 applog::warn(&format!("shortcut error: {e}"));
-                let d = Settings::default();
-                if let (Ok(a), Ok(b)) = (settings::parse_hotkey(&d.hotkey_item), settings::parse_hotkey(&d.hotkey_mechanics)) {
-                    if let Err(e2) = register_hotkeys(&handle, a, b) {
-                        applog::error(&format!("default shortcuts failed too: {e2}"));
-                    }
+                if let Err(e2) = parse_hotkeys(&Settings::default()).and_then(|k| register_hotkeys(&handle, k)) {
+                    applog::error(&format!("default shortcuts failed too: {e2}"));
                 }
             }
 

@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **AI assistant uses the craft engine:** asked how to craft an item, it now calls the app's own route (the same steps, odds and average cost as the Craft tab, checked against Craft of Exile) instead of guessing from web guides, and reminds you when buying the finished item may be cheaper.
+- **In-game assistant hotkey** (Ctrl+Shift+X, changeable in Settings): Ctrl+C over an item in game, press it, and the assistant opens with that item and a ready question (sell or craft, steps and cost). The clipboard is read once per press; nothing is sent until you press Enter.
+
 ## 0.5.3 (2026-12-17)
 
 - **Target item → craft route** (Craft tab): paste a screenshot of an item you want, pick an image, or enter its text. The app reads it with Windows' built-in OCR (on your computer, nothing uploaded) and lists the route from a white base: the base and item level to buy, Transmute/Augment, essence or Regal, side-omen Exalts (Greater Exaltation where cheaper) and a final desecration, with each step's chance, tries and expected cost.

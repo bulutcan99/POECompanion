@@ -589,7 +589,7 @@ function comboFromEvent(e) {
   parts.push(key);
   return parts.join("+");
 }
-for (const id of ["#s-hk-item", "#s-hk-mech"]) {
+for (const id of ["#s-hk-item", "#s-hk-mech", "#s-hk-ai"]) {
   const el = $(id);
   el.addEventListener("focus", () => {
     capturing = el;
@@ -621,6 +621,7 @@ async function loadSettingsForm() {
   $("#s-lang").value = s.lang;
   $("#s-hk-item").value = s.hotkey_item;
   $("#s-hk-mech").value = s.hotkey_mechanics;
+  $("#s-hk-ai").value = s.hotkey_assistant;
   $("#s-league-mech").checked = s.league_mechanics;
   $("#s-top").checked = s.always_on_top;
   $("#s-msg").textContent = "";
@@ -647,6 +648,7 @@ $("#s-save").addEventListener("click", async () => {
     league: $("#s-league").value,
     hotkey_item: $("#s-hk-item").value,
     hotkey_mechanics: $("#s-hk-mech").value,
+    hotkey_assistant: $("#s-hk-ai").value,
     league_mechanics: $("#s-league-mech").checked,
     always_on_top: $("#s-top").checked,
   };
@@ -667,6 +669,7 @@ function applySettings() {
   LANG = settings.lang === "en" ? "en" : "tr";
   applyI18n();
   document.querySelectorAll(".hk-item").forEach((el) => (el.textContent = settings.hotkey_item));
+  document.querySelectorAll(".hk-ai").forEach((el) => (el.textContent = settings.hotkey_assistant));
   if (lastStatus) renderStatus(lastStatus);
   if ($("#upd-btn")) renderUpdate(updStatus);
   if (document.querySelector("#tab-guide.active")) loadGuide();
@@ -1027,6 +1030,17 @@ listen("analysis", (e) => {
   else renderAnalysis(e.payload.analysis);
 });
 listen("open-tab", (e) => openTab(e.payload));
+// the assistant shortcut: payload is the copied item's base, or null when the clipboard held no item
+listen("assistant-open", async (e) => {
+  openTab("assistant");
+  await loadAssistant();
+  const q = $("#ai-q");
+  if (e.payload && !aiBusy) {
+    q.value = T("aiItemAsk")(e.payload);
+    q.select();
+  }
+  q.focus();
+});
 listen("update-status", (e) => renderUpdate(e.payload));
 listen("prices-updated", (e) => {
   renderStatus(e.payload);

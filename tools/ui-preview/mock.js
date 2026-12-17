@@ -1,7 +1,7 @@
 ﻿// Tarayici onizlemesi icin sahte Tauri backend'i. Veriler fixture.js'den (gercek motorun ciktisi).
 (() => {
   const F = window.FIXTURE;
-  let settings = { lang: "tr", league: "", league_mechanics: true, hotkey_item: "Ctrl+Shift+D", hotkey_mechanics: "Ctrl+Shift+A", always_on_top: true, onboarded: false };
+  let settings = { lang: "tr", league: "", league_mechanics: true, hotkey_item: "Ctrl+Shift+D", hotkey_mechanics: "Ctrl+Shift+A", hotkey_assistant: "Ctrl+Shift+X", always_on_top: true, onboarded: false };
   const listeners = {};
   let aiKey = location.search.includes("ai") ? "sk-ant-mock-1234" : "";
   const lang = () => (settings.lang === "en" ? "en" : "tr");
@@ -45,6 +45,7 @@
 1. Atlas ağacında Breach dalını al
 2. Splinter topla`, sources: [{ title: "poe2wiki: Breach", url: "https://www.poe2wiki.net/wiki/Breach" }], used: ["guide_search", "web: breach farm poe2 1.0"], refused: false }), 600)),
   };
+  window.__emit = (name, payload) => (listeners[name] || []).forEach((cb) => cb({ payload }));
   window.__MOCK__ = {
     core: { invoke: async (cmd, args) => (handlers[cmd] ? handlers[cmd](args || {}) : Promise.reject(`mock: ${cmd}`)) },
     event: { listen: async (name, cb) => ((listeners[name] ||= []).push(cb), () => {}) },

@@ -8,13 +8,14 @@
 ## In game
 - Play in **Windowed Fullscreen** or **Windowed** so the overlay can sit on top. The game client must be in **English**: item text is read in English.
 - Hover an item and press `Ctrl+C`. `Ctrl+Alt+C` (advanced copy) also copies which mods are prefixes and suffixes, so results are more exact.
-- Press `Ctrl+Shift+D`: the window comes up with the analysis. `Ctrl+Shift+A` opens the Mechanics tab. `Esc` hides the window.
+- Press `Ctrl+Shift+D`: the window comes up with the analysis. `Ctrl+Shift+A` opens the Mechanics tab. `Ctrl+Shift+X` opens the AI assistant with the copied item and a question ready (with your own API key). `Esc` hides the window.
+- A copied **Waystone** gets a map check instead: which modifiers are deadly for you and whether to run it.
 - No game open? Paste the item text into the box on the Item tab and press **Analyse**.
 
 ## The tabs
 | Tab | What it does |
 |---|---|
-| **Item** | The verdict, mod table, next steps, missing mods and craft routes for the last copied item. Change the **Goal** to re-run it for another build. **Search similar on trade** opens the trade site. |
+| **Item** | The verdict, mod table, next steps, missing mods and craft routes for the last copied item. Change the **Goal** to re-run it for another build. **Search similar on trade** opens the trade site. For a Waystone: each modifier's danger, AVOID / CAREFUL / RUN IT and a stash search string. |
 | **Craft** | Planner: pick a slot, goal, base and item level to see what can roll and the routes to make it. |
 | **Mechanics** | Reward tiers of league mechanics with their current value. |
 | **Profits** | Currency conversions sorted by profit at current prices. |

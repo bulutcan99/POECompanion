@@ -26,7 +26,8 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
 - **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
 - **Rehber:** deneyimli oyuncuların bildikleri, dört bölümde: para kazanma, işaretleyerek ilerlediğin endgame yol haritası, leveling ve yeni başlayana uygun buildler, loot (neyi toplamalı, rare'i ne değerli yapar). PoE2 1.0 için, kaynaklı.
-- **AI asistan** (isteğe bağlı): bir PoE koçuna her şeyi sor; PoE sitelerinde arar, canlı fiyatlara ve son item'ına bakar, kaynak gösterir. Kendi Anthropic API anahtarınla çalışır.
+- **Waystone kontrolü:** bir Waystone kopyala: her mod ölümcül / zor / can sıkıcı / sorun yok diye nedeniyle işaretlenir, map AÇMA / DİKKAT / AÇ kararı alır (işaretlersen ES build'ine ya da capli olmayan resist'lere göre). Ölümcül modsuz Waystone'ları stash'te vurgulayan arama metni de verir.
+- **AI asistan** (isteğe bağlı): bir PoE koçuna her şeyi sor; PoE sitelerinde arar, canlı fiyatlara ve son item'ına bakar, craft rotasını uygulamanın kendi motoruyla çıkarır, build'ini yazarsan ona göre cevap verir ve kaynak gösterir. Oyunda: item'ın üstünde `Ctrl+C`, sonra `Ctrl+Shift+X`. Kendi Anthropic API anahtarınla çalışır.
 
 ## Kurulum
 1. [Releases](https://github.com/bulutcan99/POECompanion/releases) sayfasından `PoECompanion-Setup-<sürüm>.exe` dosyasını indir.

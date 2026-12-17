@@ -33,7 +33,10 @@ Every update is signed with the project's key. The app checks the signature agai
 ## The AI assistant (optional)
 The Assistant tab does nothing until you add your own Anthropic API key. Then, **only when you ask a question**, the app sends to Anthropic:
 - your question and the earlier questions and answers of the same chat (up to the last 8 questions; **New chat** clears it);
-- when the model asks for it: live prices of named items from the app's poe.ninja cache, the text and analysis of the item you last copied, and matching entries of the built-in guides.
+- the build note you wrote on the Assistant tab, if any (it stays in `settings.json` on your computer otherwise);
+- when the model asks for it: live prices of named items from the app's poe.ninja cache, the text and analysis of the item you last copied, the app's craft route for an item, and matching entries of the built-in guides.
+
+The assistant shortcut (`Ctrl+Shift+X` by default) reads the clipboard once, like the item shortcut, and opens the Assistant tab with a question ready. Nothing is sent until you press **Ask**.
 
 The model may search the web, limited to poe2wiki.net, poe2db.tw, poe.ninja, pathofexile.com, maxroll.gg, mobalytics.gg, poe-vault.com, reddit.com and youtube.com. The request goes from the app straight to `api.anthropic.com` with your key; it isn't sent anywhere else. Anthropic's own [privacy policy](https://www.anthropic.com/legal/privacy) applies to it, and the usage is billed to your Anthropic account.
 

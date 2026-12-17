@@ -28,7 +28,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Unique prices** | poe.ninja's price for the unique you copied, matched by base (e.g. Runemastered) and corruption, with its listing count. |
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |
 | **Mechanics and profits** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
-| **Guide** | What experienced players know, in four parts: making currency, an endgame roadmap you tick off, leveling and beginner builds, and loot (what to pick up, what makes a rare valuable). Sourced, for PoE2 1.0. |
+| **Guide** | What experienced players know, in four parts: making currency, an endgame roadmap you tick off, leveling and beginner builds, and loot (what to pick up, what makes a rare valuable). Sourced, for PoE2 1.0. Leveling also builds a vendor search text: tick movement speed, resistances or +skill levels and paste it into the vendor window. |
 | **Waystone check** | Copy a Waystone: each modifier is marked deadly / hard / annoying / fine with the reason, the map gets AVOID / CAREFUL / RUN IT (fitted to an ES build or uncapped resistances if you tick them), plus a stash search that highlights Waystones without deadly modifiers. |
 | **AI assistant** (optional) | Ask a PoE coach anything; it searches PoE sites, checks live prices and your last item, builds craft routes with the app's own engine, knows your build if you describe it, and cites sources. In game: `Ctrl+C` over an item, then `Ctrl+Shift+X`. Runs on your own Anthropic API key. |
 

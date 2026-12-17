@@ -25,7 +25,7 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Unique fiyatı:** kopyaladığın unique'in poe.ninja fiyatı; base (ör. Runemastered) ve corruption'a göre eşleşir, ilan sayısıyla birlikte.
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
 - **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
-- **Rehber:** deneyimli oyuncuların bildikleri, dört bölümde: para kazanma, işaretleyerek ilerlediğin endgame yol haritası, leveling ve yeni başlayana uygun buildler, loot (neyi toplamalı, rare'i ne değerli yapar). PoE2 1.0 için, kaynaklı.
+- **Rehber:** deneyimli oyuncuların bildikleri, dört bölümde: para kazanma, işaretleyerek ilerlediğin endgame yol haritası, leveling ve yeni başlayana uygun buildler, loot (neyi toplamalı, rare'i ne değerli yapar). PoE2 1.0 için, kaynaklı. Leveling bölümü vendor arama metni de üretir: hareket hızı, resist ya da +skill seviyesi işaretle, metni vendor penceresine yapıştır.
 - **Waystone kontrolü:** bir Waystone kopyala: her mod ölümcül / zor / can sıkıcı / sorun yok diye nedeniyle işaretlenir, map AÇMA / DİKKAT / AÇ kararı alır (işaretlersen ES build'ine ya da capli olmayan resist'lere göre). Ölümcül modsuz Waystone'ları stash'te vurgulayan arama metni de verir.
 - **AI asistan** (isteğe bağlı): bir PoE koçuna her şeyi sor; PoE sitelerinde arar, canlı fiyatlara ve son item'ına bakar, craft rotasını uygulamanın kendi motoruyla çıkarır, build'ini yazarsan ona göre cevap verir ve kaynak gösterir. Oyunda: item'ın üstünde `Ctrl+C`, sonra `Ctrl+Shift+X`. Kendi Anthropic API anahtarınla çalışır.
 

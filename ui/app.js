@@ -243,7 +243,8 @@ function renderAnalysis(a) {
   const chipHtml = chips.map((x) => `<span class="chip">${x}</span>`).join("") + (it.corrupted ? `<span class="chip bad">${T("corrupted")}</span>` : "");
 
   const implicits = it.mods.filter((m) => ["Implicit", "Rune", "Enchant"].includes(m.source));
-  const listMods = c ? implicits : it.mods;
+  const w = a.waystone;
+  const listMods = w ? [] : c ? implicits : it.mods;
   let html = `<div class="card">
     <div class="row"><div><div class="item-name ${it.rarity}">${esc(it.name)}</div>
     ${it.base_type !== it.name ? `<div class="sub">${esc(it.base_type)}</div>` : ""}
@@ -255,7 +256,9 @@ function renderAnalysis(a) {
 
   html += a.warnings.map((w) => `<div class="notice">${esc(w)}</div>`).join("");
 
-  if (c) html += renderCraft(c, it);
+  // a Waystone gets its own check instead of the gear verdict and craft steps
+  if (w) html += renderWaystone(w);
+  else if (c) html += renderCraft(c, it);
 
   if (a.price || a.mechanic) {
     const m = a.mechanic;
@@ -271,7 +274,7 @@ function renderAnalysis(a) {
 
   if (a.recipes.length) html += `<div class="card"><h2>${T("conversions")}</h2>${renderRecipes(a.recipes)}</div>`;
 
-  if (a.suggestions.length) {
+  if (a.suggestions.length && !w) {
     html += `<div class="card"><h2>${T("oldSuggestions")}</h2>${a.suggestions
       .map(
         (g) => `<div class="step">
@@ -290,6 +293,29 @@ function renderAnalysis(a) {
   $("#back").addEventListener("click", resetItem);
   $("#arch-select")?.addEventListener("change", (e) => reanalyze(e.target.value));
   $("#trade-btn")?.addEventListener("click", () => invoke("open_link", { url: lastAnalysis.trade_url }).catch(showToast));
+  $("#ws-copy")?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(w.search);
+      showToast(T("wsCopied"));
+    } catch (e) {
+      showToast(String(e));
+    }
+  });
+}
+
+/** A Waystone's modifiers with their danger, the run/avoid verdict and the stash search string. */
+function renderWaystone(w) {
+  const order = { deadly: 0, hard: 1, unknown: 2, annoying: 3, ok: 4 };
+  const mods = [...w.mods].sort((x, y) => order[x.danger] - order[y.danger]);
+  return `<div class="card ws ${w.verdict}">
+    <div class="verdict-title"><span class="ws-verdict ${w.verdict}">${esc(T("wsVerdict")[w.verdict])}</span>${w.tier ? `<span class="chip">Tier ${w.tier}</span>` : ""}</div>
+    <p>${esc(w.reason)}</p>
+    ${mods.length ? `<ul class="mods ws-mods">${mods
+      .map((m) => `<li><span class="ws-d ${m.danger}">${esc(T("wsDanger")[m.danger])}</span><span>${esc(m.text)}${m.why ? `<span class="meta">${esc(m.why)}</span>` : ""}</span></li>`)
+      .join("")}</ul>` : `<p class="muted">${esc(T("wsNoMods"))}</p>`}
+    ${w.props.length ? `<div class="meta">${w.props.map(esc).join(" · ")}</div>` : ""}
+    <div class="ws-search"><span class="muted small">${esc(T("wsSearch"))}</span> <code>${esc(w.search)}</code> <button id="ws-copy" class="ghost">${esc(T("copy"))}</button></div>
+  </div>`;
 }
 
 async function reanalyze(archetype) {

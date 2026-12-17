@@ -92,6 +92,8 @@ pub struct Analysis {
     pub craft: Option<crate::craft::CraftReport>,
     /// Tarayicida acilacak trade arama linki.
     pub trade_url: Option<String>,
+    /// Waystone check, for a copied Waystone.
+    pub waystone: Option<crate::waystone::WaystoneCheck>,
 }
 
 /// Craft motoru ve trade linki icin istege bagli baglam.
@@ -650,7 +652,7 @@ pub fn analyze(item: ParsedItem, db: &PriceDb, recipes: &[Recipe], mechanics: &[
 
     let trade_url =
         ex.trade.and_then(|(ts, league)| if item.is_gear() { crate::trade::search_url(&item, craft.as_ref(), league, ts) } else { None });
-    Analysis { item, price, mechanic, summary, suggestions, recipes, warnings, craft, trade_url }
+    Analysis { item, price, mechanic, summary, suggestions, recipes, warnings, craft, trade_url, waystone: None }
 }
 
 #[cfg(test)]

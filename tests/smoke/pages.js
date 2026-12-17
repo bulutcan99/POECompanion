@@ -38,6 +38,13 @@
     return until(() => !document.querySelector("#item-result").hidden && document.querySelector("#item-result").textContent.length > 100);
   });
 
+  await step("waystone check", async () => {
+    document.querySelector("#paste").value =
+      "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\nArea has patches of Chilled Ground\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
+    document.querySelector("#analyze-paste").click();
+    return until(() => document.querySelector(".ws-verdict.avoid") && document.querySelectorAll(".ws-mods li").length === 2);
+  });
+
   await step("craft planner", async () => {
     tab("craft");
     return until(() => document.querySelector("#c-class").options.length > 5 && document.querySelector("#craft-result").textContent.length > 100);

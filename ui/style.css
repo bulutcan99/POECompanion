@@ -300,3 +300,17 @@ label.wide input { width: 100%; }
 .rc-buy input, .rc-buy select { width: auto; display: inline-block; }
 .rc-buy input { width: 9rem; }
 .rc-buy #rc-buy-out .lead { margin: 0.5rem 0 0.25rem; }
+
+/* Waystone check */
+.ws-verdict { font-weight: 700; padding: 0 var(--s-2); border-radius: var(--r-pill); }
+.ws-verdict.avoid { background: var(--bad-fill); color: var(--bad); }
+.ws-verdict.careful { background: var(--warn-fill); color: var(--warn); }
+.ws-verdict.run { background: var(--good-fill); color: var(--good); }
+.ws-mods li { align-items: flex-start; }
+.ws-mods .meta { display: block; }
+.ws-d { flex: none; min-width: 6.5rem; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+.ws-d.deadly { color: var(--bad); font-weight: 700; }
+.ws-d.hard { color: var(--warn); font-weight: 600; }
+.ws-d.ok { color: var(--good); }
+.ws-search { margin-top: var(--s-3); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+.ws-search code { user-select: all; }

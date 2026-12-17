@@ -1,6 +1,8 @@
 ﻿// Tarayici onizlemesi icin sahte Tauri backend'i. Veriler fixture.js'den (gercek motorun ciktisi).
 (() => {
   const F = window.FIXTURE;
+  // waystone::check output for a Tier 15 Waystone (Extra Fire, -max res, Chilled Ground, Poison)
+  const WAYSTONE = {"tier":15,"props":["Revives Available: 2","Waystone Drop Chance: +85%","Monster Pack Size: +19%","Item Rarity: +31%"],"mods":[{"text":"Monsters deal 22% of Damage as Extra Fire","danger":"hard","why":"Ekstra fire hasarı; fire resist'in %75 değilse tehlikeli."},{"text":"-9% maximum Player Resistances","danger":"deadly","why":"Max resist'ini düşürür: %75'e capli olsan bile daha çok elemental hasar yersin."},{"text":"Area has patches of Chilled Ground","danger":"annoying","why":"Yerdeki buz alanları seni yavaşlatır."},{"text":"Monsters have 34% chance to Poison on Hit","danger":"hard","why":"Poison Energy Shield'i bypass eder; ES build'leri için tehlikeli."}],"verdict":"avoid","reason":"1 ölümcül mod var: build'in bunu kaldırdığından emin değilsen açma, başka Waystone kullan.","search":"\"!um pl|ry rate of l|l hit c|no dam\""};
   let settings = { lang: "tr", league: "", league_mechanics: true, hotkey_item: "Ctrl+Shift+D", hotkey_mechanics: "Ctrl+Shift+A", hotkey_assistant: "Ctrl+Shift+X", always_on_top: true, onboarded: false };
   const listeners = {};
   let aiKey = location.search.includes("ai") ? "sk-ant-mock-1234" : "";
@@ -18,7 +20,10 @@
     whats_new: () => (location.search.includes("whatsnew") ? "- **Updates in the app:** one click downloads, checks and installs.\n- **Bug reports:** `Copy diagnostics` and **Report a bug**." : null),
     diagnostics: () => "PoE Companion 0.5.2 (preview)",
     open_log_dir: () => {},
-    analyze_text: () => F[`analysis_${lang()}`],
+    analyze_text: ({ text }) =>
+      /Item Class: Waystones/.test(text || "")
+        ? { ...F[`analysis_${lang()}`], item: { item_class: "Waystones", rarity: "Rare", name: "Graven Intent", base_type: "Waystone (Tier 15)", item_level: 81, mods: [], corrupted: false }, craft: null, suggestions: [], recipes: [], price: null, mechanic: null, trade_url: null, waystone: WAYSTONE }
+        : F[`analysis_${lang()}`],
     reanalyze: () => F[`analysis_${lang()}`],
     craft_classes: () => F.classes,
     plan_base: () => F[`plan_${lang()}`],

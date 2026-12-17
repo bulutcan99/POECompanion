@@ -1,0 +1,239 @@
+//! Waystone check: a copied Waystone's modifiers, each with how dangerous it is, a run/avoid verdict, and a
+//! stash search string that highlights the Waystones without the deadly ones.
+//!
+//! Modifier families and their texts come from poe2db's 1.0 Waystone and Desecrated Waystone modifier lists
+//! (`data/waystone_mods.json`); the danger levels follow the endgame guide's "map mods to avoid".
+
+use crate::craft::{Lang, L};
+use serde::{Deserialize, Serialize};
+use std::sync::OnceLock;
+
+const DATA: &str = include_str!("../../../data/waystone_mods.json");
+
+#[derive(Deserialize)]
+struct File {
+    families: Vec<Family>,
+}
+
+#[derive(Deserialize)]
+struct Family {
+    id: String,
+    contains: Vec<String>,
+    /// A short, lowercase piece of the modifier text that no other Waystone modifier has (for stash search).
+    search: String,
+    danger: String,
+    why: L,
+}
+
+fn families() -> &'static [Family] {
+    static F: OnceLock<Vec<Family>> = OnceLock::new();
+    F.get_or_init(|| serde_json::from_str::<File>(DATA).expect("waystone_mods.json").families)
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaystoneMod {
+    pub text: String,
+    /// "deadly" | "hard" | "annoying" | "ok" | "unknown"
+    pub danger: String,
+    pub why: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct WaystoneCheck {
+    pub tier: Option<u32>,
+    /// The Waystone's own property lines: revives, drop chance, pack size, rarity...
+    pub props: Vec<String>,
+    pub mods: Vec<WaystoneMod>,
+    /// "avoid" | "careful" | "run"
+    pub verdict: &'static str,
+    pub reason: String,
+    /// For the stash or vendor search box: highlights Waystones without any deadly modifier.
+    pub search: String,
+}
+
+/// Lines of a modifier that only state its reward (every Waystone modifier carries some).
+fn is_reward_line(l: &str) -> bool {
+    const R: &[&str] = &[
+        "Waystones found in Area",
+        "Rarity of Items found in this Area",
+        "Pack size",
+        "Magic and Rare Monsters",
+        "more chance of Monster Modifiers",
+        "more Effectiveness",
+        "increased Rare Monsters",
+        "number of Rare Monsters",
+        "Experience gain",
+    ];
+    R.iter().any(|r| l.contains(r))
+}
+
+fn family_of(l: &str) -> Option<&'static Family> {
+    families().iter().find(|f| f.contains.iter().any(|c| l.contains(c.as_str())))
+}
+
+/// Drops "(augmented)", "(enchant)" and similar tags at the end of a line.
+fn clean(l: &str) -> &str {
+    let l = l.trim();
+    match l.rfind(" (") {
+        Some(i) if l.ends_with(')') && l[i + 2..l.len() - 1].chars().all(|c| c.is_ascii_alphabetic()) => &l[..i],
+        _ => l,
+    }
+}
+
+/// The stash search string that highlights Waystones with none of the deadly modifiers.
+pub fn safe_search() -> String {
+    let parts: Vec<&str> = families().iter().filter(|f| f.danger == "deadly" && !f.search.is_empty()).map(|f| f.search.as_str()).collect();
+    format!("\"!{}\"", parts.join("|"))
+}
+
+pub fn check(raw: &str, lang: Lang) -> Option<WaystoneCheck> {
+    let tr = lang == Lang::Tr;
+    let text = raw.replace('\r', "");
+    let first = text.lines().next()?.trim();
+    if !(first.starts_with("Item Class:") && first.contains("Waystone")) {
+        return None;
+    }
+    let blocks: Vec<Vec<&str>> = text.split("--------").map(|b| b.lines().map(str::trim).filter(|l| !l.is_empty()).collect()).collect();
+    let mut tier = None;
+    let mut props = Vec::new();
+    let mut mods: Vec<WaystoneMod> = Vec::new();
+    let mut seen: Vec<&str> = Vec::new();
+    let mut past_ilvl = false;
+    for (bi, b) in blocks.iter().enumerate() {
+        if bi == 0 {
+            if let Some(t) = b.iter().find_map(|l| l.strip_prefix("Waystone (Tier ").and_then(|r| r.trim_end_matches(')').parse().ok())) {
+                tier = Some(t);
+            }
+            continue;
+        }
+        if b.iter().any(|l| l.starts_with("Item Level:")) {
+            past_ilvl = true;
+            continue;
+        }
+        if b.iter().any(|l| l.starts_with("Waystone Tier:")) {
+            for l in b {
+                match l.strip_prefix("Waystone Tier:") {
+                    Some(t) => tier = tier.or_else(|| t.trim().parse().ok()),
+                    None => props.push(clean(l).to_string()),
+                }
+            }
+            continue;
+        }
+        if !past_ilvl {
+            continue;
+        }
+        for l in b {
+            if l.starts_with('{')
+                || l.starts_with("Can be used in")
+                || l.starts_with("Waystones can only")
+                || matches!(*l, "Corrupted" | "Unidentified" | "Mirrored")
+            {
+                continue;
+            }
+            let l = clean(l);
+            match family_of(l) {
+                Some(f) => {
+                    if !seen.contains(&f.id.as_str()) {
+                        seen.push(&f.id);
+                        mods.push(WaystoneMod { text: l.to_string(), danger: f.danger.clone(), why: f.why.get(lang) });
+                    }
+                }
+                None if is_reward_line(l) => {}
+                None => mods.push(WaystoneMod { text: l.to_string(), danger: "unknown".into(), why: String::new() }),
+            }
+        }
+    }
+    let count = |d: &str| mods.iter().filter(|m| m.danger == d).count();
+    let (deadly, hard) = (count("deadly"), count("hard"));
+    let (verdict, reason) = if deadly > 0 {
+        (
+            "avoid",
+            if tr {
+                format!("{deadly} ölümcül mod var: build'in bunu kaldırdığından emin değilsen açma, başka Waystone kullan.")
+            } else {
+                format!("{deadly} deadly modifier(s): unless you know your build handles it, use another Waystone.")
+            },
+        )
+    } else if hard >= 2 {
+        (
+            "careful",
+            if tr {
+                format!("{hard} zor mod var: resist'lerin capli ve savunman sağlamsa aç, değilse dikkatli ol.")
+            } else {
+                format!("{hard} hard modifiers: run it if your resistances are capped and your defences are solid.")
+            },
+        )
+    } else {
+        ("run", if tr { "Tehlikeli mod yok: rahatça açabilirsin.".into() } else { "No dangerous modifiers: safe to run.".into() })
+    };
+    Some(WaystoneCheck { tier, props, mods, verdict, reason, search: safe_search() })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Deserialize)]
+    struct Fixture {
+        mods: Vec<Vec<String>>,
+    }
+
+    fn fixture() -> Vec<Vec<String>> {
+        serde_json::from_str::<Fixture>(include_str!("../tests/data/waystone_mods_poe2db.json")).unwrap().mods
+    }
+
+    #[test]
+    fn every_poe2db_modifier_has_exactly_one_family() {
+        for m in fixture() {
+            let ids: Vec<&str> = families()
+                .iter()
+                .filter(|f| m.iter().any(|l| f.contains.iter().any(|c| l.contains(c.as_str()))))
+                .map(|f| f.id.as_str())
+                .collect();
+            assert_eq!(ids.len(), 1, "{:?} -> {ids:?}", m[0]);
+        }
+    }
+
+    #[test]
+    fn search_pieces_match_only_their_own_family() {
+        let lines: Vec<String> = fixture().into_iter().flatten().collect();
+        for f in families().iter().filter(|f| !f.search.is_empty()) {
+            let hits: Vec<&String> = lines.iter().filter(|l| l.to_lowercase().contains(&f.search)).collect();
+            assert!(!hits.is_empty(), "{} matches nothing", f.id);
+            for h in hits {
+                assert!(f.contains.iter().any(|c| h.contains(c.as_str())), "{}: '{}' also matches {h}", f.id, f.search);
+            }
+        }
+        assert!(safe_search().len() <= 250);
+    }
+
+    #[test]
+    fn checks_a_copied_waystone() {
+        let raw = "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nRevives Available: 2 (augmented)\nWaystone Drop Chance: +85% (augmented)\nMonster Pack Size: +19% (augmented)\n--------\nItem Level: 81\n--------\n{ Prefix Modifier \"Searing\" (Tier: 1) }\nMonsters deal 22% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area\n{ Suffix Modifier \"of Exposure\" (Tier: 1) }\n-9% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area\n{ Suffix Modifier \"of Frost\" }\nArea has patches of Chilled Ground\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
+        let c = check(raw, Lang::En).unwrap();
+        assert_eq!(c.tier, Some(15));
+        assert_eq!(c.props, ["Revives Available: 2", "Waystone Drop Chance: +85%", "Monster Pack Size: +19%"]);
+        let d: Vec<&str> = c.mods.iter().map(|m| m.danger.as_str()).collect();
+        assert_eq!(d, ["hard", "deadly", "annoying"]);
+        assert_eq!(c.verdict, "avoid");
+        assert!(c.search.starts_with("\"!") && c.search.contains("um pl"));
+        // a plain copy (no braces) and an unknown line
+        let plain = "Item Class: Waystones\nRarity: Magic\nWaystone (Tier 3)\n--------\nWaystone Tier: 3\n--------\nItem Level: 70\n--------\nMonsters are Evasive\nSome new 1.1 modifier\n--------\nCan be used in a Map Device.";
+        let c = check(plain, Lang::Tr).unwrap();
+        assert_eq!(c.verdict, "run");
+        assert_eq!(c.mods.len(), 2);
+        assert_eq!(c.mods[1].danger, "unknown");
+        assert!(check("Item Class: Rings\nRarity: Rare\nX\nRuby Ring", Lang::En).is_none());
+    }
+}
+
+#[cfg(test)]
+mod parse_tests {
+    #[test]
+    fn parser_accepts_a_waystone() {
+        let raw = "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nRevives Available: 2 (augmented)\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
+        let it = crate::parser::parse(raw).unwrap();
+        assert_eq!(it.item_class, "Waystones");
+        assert!(super::check(raw, crate::craft::Lang::En).is_some());
+    }
+}

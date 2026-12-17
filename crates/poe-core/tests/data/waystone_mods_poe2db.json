@@ -1,0 +1,242 @@
+{
+ "source": "poe2db.tw/us/Waystones, Waystones Mods and Desecrated Waystone Mods (PoE2 1.0), one roll per family",
+ "mods": [
+  [
+   "Rare Monsters have 1 additional Modifiers",
+   "10% increased Waystones found in Area",
+   "25% increased Rare Monsters"
+  ],
+  [
+   "Monsters deal (5—9)% of Damage as Extra Fire",
+   "Monsters have 16% more Effectiveness",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters deal (5—9)% of Damage as Extra Cold",
+   "14% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters deal (5—9)% of Damage as Extra Lightning",
+   "8% more Pack size",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "(5—9)% increased Monster Damage",
+   "25% more Magic and Rare Monsters",
+   "Rare Monsters have 25% more chance of Monster Modifiers",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (10—15)% increased Attack, Cast and Movement Speed",
+   "9% more Pack size",
+   "25% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (80—120)% increased Critical Hit Chance",
+   "Monsters have +(11—15)% Critical Damage Bonus",
+   "9% more Pack size",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "(10—14)% more Monster Life",
+   "23% more Magic and Rare Monsters",
+   "Rare Monsters have 23% more chance of Monster Modifiers",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "+(20—24)% Monster Elemental Resistances",
+   "14% more Rarity of Items found in this Area",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Monsters are Armoured",
+   "18% more Magic and Rare Monsters",
+   "Rare Monsters have 18% more chance of Monster Modifiers",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters are Evasive",
+   "6% more Pack size",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters gain (12—25)% of maximum Life as Extra maximum Energy Shield",
+   "13% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (13—19)% chance to Poison on Hit",
+   "7% more Pack size",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (5—10)% chance to inflict Bleeding on Hit",
+   "Monsters have 13% more Effectiveness",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (30—39)% increased Ailment Threshold",
+   "Monsters have (30—39)% increased Stun Threshold",
+   "Monsters have 13% more Effectiveness",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Monsters Break Armour equal to (15—20)% of Physical Damage dealt",
+   "19% more Magic and Rare Monsters",
+   "Rare Monsters have 19% more chance of Monster Modifiers",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (10—20)% increased Accuracy Rating",
+   "7% more Pack size",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Monsters deal (5—9)% of Damage as Extra Chaos",
+   "15% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters have (50—60)% increased Stun Buildup",
+   "Monsters have 13% more Effectiveness",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monster have (60—79)% increased Elemental Ailment Application",
+   "11% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters fire 2 additional Projectiles",
+   "9% more Pack size",
+   "25% more Waystones found in Area"
+  ],
+  [
+   "Monsters have 50% increased Area of Effect",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "Players are periodically Cursed with Enfeeble",
+   "Monsters have 16% more Effectiveness",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "Players are periodically Cursed with Temporal Chains",
+   "8% more Pack size",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "Players are periodically Cursed with Elemental Weakness",
+   "13% more Rarity of Items found in this Area",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "Area has patches of Ignited Ground",
+   "Monsters have 15% more Effectiveness",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Area has patches of Chilled Ground",
+   "12% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Area has patches of Shocked Ground",
+   "7% more Pack size",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monster Damage Penetrates (6—8)% Elemental Resistances",
+   "16% more Rarity of Items found in this Area",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "(-4—-3)% maximum Player Resistances",
+   "10% more Pack size",
+   "25% more Waystones found in Area"
+  ],
+  [
+   "Players gain (24—20)% reduced Flask Charges",
+   "7% more Pack size",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Players have (29—20)% less Recovery Rate of Life and Energy Shield",
+   "15% more Rarity of Items found in this Area",
+   "20% more Waystones found in Area"
+  ],
+  [
+   "Players have (20—15)% less Cooldown Recovery Rate",
+   "12% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area"
+  ],
+  [
+   "Monsters take (15—19)% reduced Extra Damage from Critical Hits",
+   "18% more Magic and Rare Monsters",
+   "Rare Monsters have 18% more chance of Monster Modifiers",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "(30—20)% less effect of Curses on Monsters",
+   "10% more Rarity of Items found in this Area",
+   "10% more Waystones found in Area"
+  ],
+  [
+   "Abyssal Monsters grant (50—100)% increased Experience"
+  ],
+  [
+   "Area contains (2—3) additional Abysses"
+  ],
+  [
+   "Abysses spawn (50—100)% increased Monsters"
+  ],
+  [
+   "3 additional Rare Monsters are spawned from Abysses",
+   "Area is overrun by the Abyssal",
+   "Area contains (14—18) additional Abysses"
+  ],
+  [
+   "Abysses lead to an Abyssal Boss"
+  ],
+  [
+   "Area contains 1 additional Incubator Queens"
+  ],
+  [
+   "Abyss Pits have (50—80)% chance to spawn all Monsters as at least Magic",
+   "Abyss Cracks have (40—60)% chance to spawn all Monsters as at least Magic"
+  ],
+  [
+   "Abysses lead to an Abyssal Depths"
+  ],
+  [
+   "Abyssal Monsters have increased Difficulty and Reward for each closed Pit"
+  ],
+  [
+   "Abyss Pits in Area always have Rewards"
+  ],
+  [
+   "Natural Rare Monsters in Area have 1 extra Abyssal Modifiers"
+  ],
+  [
+   "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence",
+   "Players steal the Eaten Souls of Slain Rare Monsters in Area"
+  ],
+  [
+   "Players and their Minions deal no damage for 3 out of every 10 seconds"
+  ],
+  [
+   "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently"
+  ],
+  [
+   "Monsters inflict 1 Grasping Vines on Hit"
+  ],
+  [
+   "Players are Marked for Death for 10 seconds",
+   "after killing a Rare or Unique monster"
+  ],
+  [
+   "Area has patches of Mana Siphoning Ground"
+  ]
+ ]
+}

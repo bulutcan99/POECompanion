@@ -1,0 +1,500 @@
+{
+ "source": "poe2db.tw Waystones Mods (107) and Desecrated Waystone Mods (19), PoE2 1.0; danger levels follow the app's endgame guide (map_mods_to_avoid) and its sources",
+ "families": [
+  {
+   "id": "max_res",
+   "contains": [
+    "maximum Player Resistances"
+   ],
+   "search": "um pl",
+   "danger": "deadly",
+   "why": {
+    "tr": "Max resist'ini düşürür: %75'e capli olsan bile daha çok elemental hasar yersin.",
+    "en": "Lowers your max resistances: you take more elemental damage even when capped."
+   }
+  },
+  {
+   "id": "less_recovery",
+   "contains": [
+    "less Recovery Rate of Life"
+   ],
+   "search": "ry rate of l",
+   "danger": "deadly",
+   "why": {
+    "tr": "Life/ES recovery'ni (leech, regen, flask) ciddi kısar.",
+    "en": "Heavily cuts Life/ES recovery (leech, regen, flasks)."
+   }
+  },
+  {
+   "id": "crit",
+   "contains": [
+    "increased Critical Hit Chance",
+    "Critical Damage Bonus"
+   ],
+   "search": "l hit c",
+   "danger": "deadly",
+   "why": {
+    "tr": "Kritik vuruşlar one-shot riski getirir; az Life/ES'li build'leri öldürür.",
+    "en": "Critical hits bring one-shot risk; kills builds with little Life/ES."
+   }
+  },
+  {
+   "id": "no_damage",
+   "contains": [
+    "deal no damage for"
+   ],
+   "search": "no dam",
+   "danger": "deadly",
+   "why": {
+    "tr": "Her 10 saniyenin 3'ünde hiç hasar veremezsin; boss'larda ve tehlikeli paketlerde ölümcül.",
+    "en": "You deal no damage 3 seconds out of every 10; deadly against bosses and dangerous packs."
+   }
+  },
+  {
+   "id": "extra_fire",
+   "contains": [
+    "Damage as Extra Fire"
+   ],
+   "search": "a fi",
+   "danger": "hard",
+   "why": {
+    "tr": "Ekstra fire hasarı; fire resist'in %75 değilse tehlikeli.",
+    "en": "Extra fire damage; dangerous unless your fire resistance is 75%."
+   }
+  },
+  {
+   "id": "extra_cold",
+   "contains": [
+    "Damage as Extra Cold"
+   ],
+   "search": "ra cold",
+   "danger": "hard",
+   "why": {
+    "tr": "Ekstra cold hasarı; cold resist'in %75 değilse tehlikeli.",
+    "en": "Extra cold damage; dangerous unless your cold resistance is 75%."
+   }
+  },
+  {
+   "id": "extra_lightning",
+   "contains": [
+    "Damage as Extra Lightning"
+   ],
+   "search": "a li",
+   "danger": "hard",
+   "why": {
+    "tr": "Ekstra lightning hasarı; lightning resist'in %75 değilse tehlikeli.",
+    "en": "Extra lightning damage; dangerous unless your lightning resistance is 75%."
+   }
+  },
+  {
+   "id": "extra_chaos",
+   "contains": [
+    "Damage as Extra Chaos"
+   ],
+   "search": "a ch",
+   "danger": "hard",
+   "why": {
+    "tr": "Ekstra chaos hasarı; chaos Energy Shield'e karşı iki kat vurur.",
+    "en": "Extra chaos damage; chaos hits Energy Shield twice as hard."
+   }
+  },
+  {
+   "id": "penetration",
+   "contains": [
+    "Penetrates"
+   ],
+   "search": "netr",
+   "danger": "hard",
+   "why": {
+    "tr": "Resist'ini fiilen düşürür, elemental vuruşlar daha sert iner.",
+    "en": "Effectively lowers your resists, so elemental hits land harder."
+   }
+  },
+  {
+   "id": "monster_damage",
+   "contains": [
+    "increased Monster Damage"
+   ],
+   "search": "d monster d",
+   "danger": "hard",
+   "why": {
+    "tr": "Canavarların tüm hasarı artar.",
+    "en": "All monster damage is higher."
+   }
+  },
+  {
+   "id": "monster_speed",
+   "contains": [
+    "increased Attack, Cast and Movement Speed"
+   ],
+   "search": "k, c",
+   "danger": "hard",
+   "why": {
+    "tr": "Düşmanlar daha hızlı; yavaş melee build'leri zorlar.",
+    "en": "Faster enemies; hurts slow melee builds."
+   }
+  },
+  {
+   "id": "projectiles",
+   "contains": [
+    "additional Projectiles"
+   ],
+   "search": "l proj",
+   "danger": "hard",
+   "why": {
+    "tr": "Canavarlar 2-3 ek projectile atar; uzaktan gelen hasar katlanır.",
+    "en": "Monsters fire 2-3 extra projectiles; ranged damage multiplies."
+   }
+  },
+  {
+   "id": "flask_charges",
+   "contains": [
+    "reduced Flask Charges"
+   ],
+   "search": "sk ch",
+   "danger": "hard",
+   "why": {
+    "tr": "Flask'larına güvenen build'ler kriz anında boş kalır.",
+    "en": "Flask-reliant builds run dry in emergencies."
+   }
+  },
+  {
+   "id": "poison",
+   "contains": [
+    "chance to Poison on Hit"
+   ],
+   "search": "poi",
+   "danger": "hard",
+   "why": {
+    "tr": "Poison Energy Shield'i bypass eder; ES build'leri için tehlikeli.",
+    "en": "Poison bypasses Energy Shield; dangerous for ES builds."
+   }
+  },
+  {
+   "id": "bleed",
+   "contains": [
+    "inflict Bleeding on Hit"
+   ],
+   "search": "blee",
+   "danger": "hard",
+   "why": {
+    "tr": "Bleed Energy Shield'i bypass eder; ES build'leri için tehlikeli.",
+    "en": "Bleeding bypasses Energy Shield; dangerous for ES builds."
+   }
+  },
+  {
+   "id": "ignited_ground",
+   "contains": [
+    "Ignited Ground"
+   ],
+   "search": "ted g",
+   "danger": "hard",
+   "why": {
+    "tr": "Yerde yanan alanlar; sürekli fire hasarı alırsın.",
+    "en": "Burning patches on the ground; constant fire damage."
+   }
+  },
+  {
+   "id": "curse_ele_weakness",
+   "contains": [
+    "Cursed with Elemental Weakness"
+   ],
+   "search": "l weak",
+   "danger": "hard",
+   "why": {
+    "tr": "Elemental resist'ini düzenli olarak düşüren curse.",
+    "en": "A curse that keeps lowering your elemental resistances."
+   }
+  },
+  {
+   "id": "marked_for_death",
+   "contains": [
+    "Marked for Death"
+   ],
+   "search": "marked",
+   "danger": "hard",
+   "why": {
+    "tr": "Rare/Unique öldürünce 10 saniye Marked for Death olursun: çok daha fazla hasar alırsın.",
+    "en": "After killing a Rare or Unique you are Marked for Death for 10 seconds: you take far more damage."
+   }
+  },
+  {
+   "id": "cooldown",
+   "contains": [
+    "less Cooldown Recovery Rate"
+   ],
+   "search": "own rec",
+   "danger": "annoying",
+   "why": {
+    "tr": "Cooldown'lu skill'lere (mobility, buff) dayanan build'leri yavaşlatır.",
+    "en": "Slows builds relying on cooldown skills (mobility, buffs)."
+   }
+  },
+  {
+   "id": "monster_life",
+   "contains": [
+    "more Monster Life"
+   ],
+   "search": "r life",
+   "danger": "annoying",
+   "why": {
+    "tr": "Tehlikeli değil ama map uzar; düşük DPS'te can sıkıcı.",
+    "en": "Not dangerous, but maps take longer; annoying with low DPS."
+   }
+  },
+  {
+   "id": "monster_res",
+   "contains": [
+    "Monster Elemental Resistances"
+   ],
+   "search": "r ele",
+   "danger": "annoying",
+   "why": {
+    "tr": "Elemental hasarın düşer; elemental build'lerde map uzar.",
+    "en": "Your elemental damage drops; maps take longer for elemental builds."
+   }
+  },
+  {
+   "id": "armoured",
+   "contains": [
+    "Monsters are Armoured"
+   ],
+   "search": "armoured",
+   "danger": "annoying",
+   "why": {
+    "tr": "Fiziksel hasar build'lerinde map uzar.",
+    "en": "Maps take longer for physical damage builds."
+   }
+  },
+  {
+   "id": "evasive",
+   "contains": [
+    "Monsters are Evasive"
+   ],
+   "search": "evasive",
+   "danger": "annoying",
+   "why": {
+    "tr": "Accuracy'si düşük attack build'leri daha çok ıskalar.",
+    "en": "Attack builds with low accuracy miss more."
+   }
+  },
+  {
+   "id": "monster_es",
+   "contains": [
+    "as Extra maximum Energy Shield"
+   ],
+   "search": "a max",
+   "danger": "annoying",
+   "why": {
+    "tr": "Canavarlara ekstra Energy Shield; map biraz uzar.",
+    "en": "Monsters get extra Energy Shield; maps take a little longer."
+   }
+  },
+  {
+   "id": "ailment_threshold",
+   "contains": [
+    "increased Ailment Threshold"
+   ],
+   "search": "nt thr",
+   "danger": "annoying",
+   "why": {
+    "tr": "Stun ve ailment'lara dayanan build'lerde etki azalır.",
+    "en": "Weaker for builds relying on stuns and ailments."
+   }
+  },
+  {
+   "id": "less_curse",
+   "contains": [
+    "less effect of Curses on Monsters"
+   ],
+   "search": "s on m",
+   "danger": "annoying",
+   "why": {
+    "tr": "Curse build'lerinin etkisini azaltır.",
+    "en": "Weakens curse builds."
+   }
+  },
+  {
+   "id": "crit_taken",
+   "contains": [
+    "reduced Extra Damage from Critical Hits"
+   ],
+   "search": "from c",
+   "danger": "annoying",
+   "why": {
+    "tr": "Kritik build'lerin hasarı düşer.",
+    "en": "Crit builds deal less damage."
+   }
+  },
+  {
+   "id": "curse_enfeeble",
+   "contains": [
+    "Cursed with Enfeeble"
+   ],
+   "search": "enfee",
+   "danger": "annoying",
+   "why": {
+    "tr": "Verdiğin hasarı düşüren curse.",
+    "en": "A curse that lowers your damage."
+   }
+  },
+  {
+   "id": "curse_temporal",
+   "contains": [
+    "Cursed with Temporal Chains"
+   ],
+   "search": "tempo",
+   "danger": "annoying",
+   "why": {
+    "tr": "Seni yavaşlatan curse.",
+    "en": "A curse that slows you."
+   }
+  },
+  {
+   "id": "chilled_ground",
+   "contains": [
+    "Chilled Ground"
+   ],
+   "search": "lled g",
+   "danger": "annoying",
+   "why": {
+    "tr": "Yerdeki buz alanları seni yavaşlatır.",
+    "en": "Icy patches slow you."
+   }
+  },
+  {
+   "id": "shocked_ground",
+   "contains": [
+    "Shocked Ground"
+   ],
+   "search": "ked g",
+   "danger": "annoying",
+   "why": {
+    "tr": "Yerdeki shock alanları aldığın hasarı artırır.",
+    "en": "Shocked patches make you take more damage."
+   }
+  },
+  {
+   "id": "break_armour",
+   "contains": [
+    "Break Armour"
+   ],
+   "search": "break",
+   "danger": "annoying",
+   "why": {
+    "tr": "Armour'una güvenen build'ler için zayıflatıcı.",
+    "en": "Weakens builds that rely on Armour."
+   }
+  },
+  {
+   "id": "stun_buildup",
+   "contains": [
+    "increased Stun Buildup"
+   ],
+   "search": "n bui",
+   "danger": "annoying",
+   "why": {
+    "tr": "Daha sık stun yersin.",
+    "en": "You get stunned more often."
+   }
+  },
+  {
+   "id": "ailment_application",
+   "contains": [
+    "Elemental Ailment Application"
+   ],
+   "search": "appli",
+   "danger": "annoying",
+   "why": {
+    "tr": "Freeze/shock/ignite sana daha kolay işler.",
+    "en": "Freeze, shock and ignite land on you more easily."
+   }
+  },
+  {
+   "id": "aoe",
+   "contains": [
+    "increased Area of Effect"
+   ],
+   "search": "a of e",
+   "danger": "annoying",
+   "why": {
+    "tr": "Canavar skill'lerinin alanı büyür; kaçmak zorlaşır.",
+    "en": "Monster skills cover more area; harder to dodge."
+   }
+  },
+  {
+   "id": "accuracy",
+   "contains": [
+    "increased Accuracy Rating"
+   ],
+   "search": "accu",
+   "danger": "ok",
+   "why": {
+    "tr": "Evasion build'leri için biraz kötü, genelde sorun değil.",
+    "en": "Slightly bad for evasion builds, usually fine."
+   }
+  },
+  {
+   "id": "rare_mods",
+   "contains": [
+    "additional Modifiers"
+   ],
+   "search": "",
+   "danger": "ok",
+   "why": {
+    "tr": "Rare'ler biraz daha zor ama ödülü artırır.",
+    "en": "Rares are a bit harder, with better rewards."
+   }
+  },
+  {
+   "id": "skill_speed",
+   "contains": [
+    "less Movement and Skill Speed for each time"
+   ],
+   "search": "each time",
+   "danger": "hard",
+   "why": {
+    "tr": "Skill kullandıkça yavaşlarsın; hızlı skill spam'leyen build'lere ağır gelir.",
+    "en": "You slow down as you use skills; heavy for builds that spam skills."
+   }
+  },
+  {
+   "id": "grasping_vines",
+   "contains": [
+    "Grasping Vines"
+   ],
+   "search": "vines",
+   "danger": "annoying",
+   "why": {
+    "tr": "Vuruşlar seni yavaşlatan vine'lar bırakır.",
+    "en": "Hits leave vines that slow you."
+   }
+  },
+  {
+   "id": "mana_ground",
+   "contains": [
+    "Mana Siphoning Ground"
+   ],
+   "search": "siph",
+   "danger": "annoying",
+   "why": {
+    "tr": "Yerdeki alanlar manayı emer ve hasar verir.",
+    "en": "Ground patches drain mana and deal damage."
+   }
+  },
+  {
+   "id": "abyss",
+   "contains": [
+    "Abyss",
+    "Incubator Queens",
+    "Eat the Souls"
+   ],
+   "search": "",
+   "danger": "ok",
+   "why": {
+    "tr": "Abyss içeriği ekler (desecrated mod): ödül artar.",
+    "en": "Adds Abyss content (desecrated modifier): more rewards."
+   }
+  }
+ ]
+}

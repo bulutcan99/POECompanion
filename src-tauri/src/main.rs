@@ -54,7 +54,9 @@ fn analyze_str(text: &str, archetype: Option<&str>, state: &AppState) -> Result<
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
     let league = if db.league.is_empty() { "Standard".to_string() } else { db.league.clone() };
     let ex = advisor::Extras { craft: Some(&cx), archetype, trade: Some((&state.trade, league.as_str())) };
-    Ok(advisor::analyze(item, &db, &data::all_recipes(&state.recipes, &state.families, &db), &state.mechanics, &ex))
+    let mut a = advisor::analyze(item, &db, &data::all_recipes(&state.recipes, &state.families, &db), &state.mechanics, &ex);
+    a.waystone = poe_core::waystone::check(text, st.lang);
+    Ok(a)
 }
 
 fn read_clipboard() -> Result<String, String> {

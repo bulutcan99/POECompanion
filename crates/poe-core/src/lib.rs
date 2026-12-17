@@ -13,3 +13,4 @@ pub mod moddb;
 pub mod parser;
 pub mod prices;
 pub mod trade;
+pub mod waystone;

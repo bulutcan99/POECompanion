@@ -4,6 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
+- **Waystone check:** copy a Waystone and press the item hotkey: each modifier is marked deadly / hard / annoying / fine with the reason (maximum resistances, less recovery, crit…), and the Waystone gets AVOID / CAREFUL / RUN IT. A stash search string that highlights Waystones without deadly modifiers comes with it. Modifier texts are from poe2db's 1.0 Waystone and Desecrated Waystone lists; danger levels follow the endgame guide.
 - **AI assistant uses the craft engine:** asked how to craft an item, it now calls the app's own route (the same steps, odds and average cost as the Craft tab, checked against Craft of Exile) instead of guessing from web guides, and reminds you when buying the finished item may be cheaper.
 - **In-game assistant hotkey** (Ctrl+Shift+X, changeable in Settings): Ctrl+C over an item in game, press it, and the assistant opens with that item and a ready question (sell or craft, steps and cost). The clipboard is read once per press; nothing is sent until you press Enter.
 

@@ -38,7 +38,7 @@ pub struct ModDef {
     pub ranges: Vec<[f64; 2]>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[allow(dead_code)]
 pub struct Group {
     pub class: String,
@@ -46,7 +46,7 @@ pub struct Group {
     pub mods: HashMap<String, BTreeMap<String, Vec<String>>>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[allow(dead_code)]
 pub struct Base {
     pub class: String,
@@ -185,6 +185,45 @@ pub struct ModDb {
     modgroups: HashMap<usize, HashMap<String, Vec<String>>>,
     /// group index -> family -> families its mods block by tag (one element's damage line blocks the others)
     blocks: HashMap<usize, HashMap<String, Vec<String>>>,
+    /// Rune-warping runes (data/runewarp.json).
+    runes: Vec<RuneDef>,
+    /// (group the rune goes on, the group with its mods added, rune index)
+    rune_groups: Vec<(usize, usize, usize)>,
+    /// (base name, rune name) -> the base with the rune socketed
+    rune_bases: HashMap<(String, String), Base>,
+}
+
+/// Mods a rune-warping rune lets an item roll once socketed (data/runewarp.json, from Craft of Exile).
+const DEFAULT_RUNES: &str = include_str!("../../../data/runewarp.json");
+
+#[derive(Debug, Deserialize)]
+struct RawRunes {
+    runes: Vec<RuneDef>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RuneDef {
+    pub name: String,
+    /// "Marksman", "Decay"... (the item then says "Can roll Marksman modifiers")
+    pub influence: String,
+    pub classes: Vec<String>,
+    mods: BTreeMap<String, RuneMod>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct RuneMod {
+    family: String,
+    /// the game's mod family, shared with the item's own mods of that kind
+    group: String,
+    affix: String,
+    ilvl: u32,
+    text: String,
+    #[serde(default)]
+    ranges: Vec<[f64; 2]>,
+    weight: u32,
+    /// only these classes, or only bases of these defence types ("str", "dex_int"...)
+    #[serde(default)]
+    only: Vec<String>,
 }
 
 /// Bir satirin "kalibi": sayilar `#` olur, araliklar degerleriyle birlikte doner.
@@ -262,7 +301,117 @@ impl ModDb {
     pub fn load_default() -> Result<Self, String> {
         let mut db = Self::from_json(DEFAULT_DB)?;
         db.set_weights(DEFAULT_WEIGHTS)?;
+        db.add_runes(DEFAULT_RUNES)?;
         Ok(db)
+    }
+
+    /// Adds the rune-warping runes: for each group a rune goes on, a copy with the rune's mods in its pool, and the
+    /// bases of that group with the rune socketed (`rune_base`).
+    pub fn add_runes(&mut self, s: &str) -> Result<(), String> {
+        let raw: RawRunes = serde_json::from_str(s).map_err(|e| format!("runewarp.json: {e}"))?;
+        for r in raw.runes {
+            let ri = self.runes.len();
+            for (id, m) in &r.mods {
+                let def = ModDef {
+                    name: r.name.clone(),
+                    affix: m.affix.clone(),
+                    ilvl: m.ilvl,
+                    text: m.text.clone(),
+                    family: m.family.clone(),
+                    ranges: m.ranges.clone(),
+                };
+                self.add_shapes(id, &def.text);
+                self.mods.insert(id.clone(), def);
+            }
+            for gi in 0..self.groups.len() {
+                if !r.classes.contains(&self.groups[gi].class) {
+                    continue;
+                }
+                // a base's defence type ("str", "dex_int"; "" for none or all three)
+                let attr = self
+                    .bases
+                    .values()
+                    .find(|b| b.group == gi)
+                    .and_then(|b| b.tags.iter().find_map(|t| t.strip_suffix("_armour").filter(|a| *a != "body" && !a.is_empty())))
+                    .filter(|a| *a != "str_dex_int")
+                    .unwrap_or("")
+                    .to_string();
+                let class = self.groups[gi].class.clone();
+                let mut g = self.groups[gi].clone();
+                for (id, m) in &r.mods {
+                    let by_class = m.only.iter().any(|o| o.starts_with(|c: char| c.is_uppercase()));
+                    let ok = m.only.is_empty() || m.only.contains(&class) || (!by_class && (attr.is_empty() || m.only.contains(&attr)));
+                    if !ok {
+                        continue;
+                    }
+                    let list = g.mods.entry(m.affix.clone()).or_default().entry(m.family.clone()).or_default();
+                    list.push(id.clone());
+                    list.sort_by_key(|x| (self.mods[x].ilvl, x.clone()));
+                }
+                let vi = self.groups.len();
+                self.groups.push(g);
+                self.rune_groups.push((gi, vi, ri));
+                let names: Vec<String> = self.bases.iter().filter(|(_, b)| b.group == gi).map(|(n, _)| n.clone()).collect();
+                for n in names {
+                    let mut b = self.bases[&n].clone();
+                    b.group = vi;
+                    self.rune_bases.insert((n, r.name.clone()), b);
+                }
+            }
+            self.runes.push(r);
+        }
+        self.fill_rune_weights();
+        Ok(())
+    }
+
+    /// Weights, shared mod groups and blocks of the rune groups: their own group's, plus the rune's mods.
+    fn fill_rune_weights(&mut self) {
+        for &(src, vi, ri) in &self.rune_groups {
+            let r = &self.runes[ri];
+            let mut w = self.weights.get(&src).cloned().unwrap_or_default();
+            let mut mg = self.modgroups.get(&src).cloned().unwrap_or_default();
+            let in_pool: HashSet<&String> = self.groups[vi].mods.values().flat_map(|f| f.values().flatten()).collect();
+            for (id, m) in &r.mods {
+                if !in_pool.contains(id) {
+                    continue;
+                }
+                // a group without weights stays without: its families count one each
+                if !w.is_empty() {
+                    w.insert(id.clone(), m.weight);
+                }
+                mg.insert(m.family.clone(), vec![m.group.clone()]);
+            }
+            self.weights.insert(vi, w);
+            self.modgroups.insert(vi, mg);
+            if let Some(b) = self.blocks.get(&src).cloned() {
+                self.blocks.insert(vi, b);
+            }
+        }
+    }
+
+    /// The runes that can go on this base, by name.
+    pub fn runes_for(&self, base_name: &str) -> Vec<&RuneDef> {
+        self.runes.iter().filter(|r| self.rune_bases.contains_key(&(base_name.to_string(), r.name.clone()))).collect()
+    }
+
+    /// The base with this rune socketed: its mod pool has the rune's mods.
+    pub fn rune_base(&self, base_name: &str, rune: &str) -> Option<&Base> {
+        self.rune_bases.get(&(base_name.to_string(), rune.to_string()))
+    }
+
+    /// Is this mod one a rune brings (not in any base's own pool)?
+    pub fn is_rune_mod(&self, id: &str) -> bool {
+        self.runes.iter().any(|r| r.mods.contains_key(id))
+    }
+
+    fn add_shapes(&mut self, id: &str, text: &str) {
+        let parts: Vec<&str> = text.split(" / ").collect();
+        self.shapes.entry(shape(text).0).or_default().push((id.to_string(), usize::MAX));
+        if parts.len() > 1 {
+            for (pi, p) in parts.iter().enumerate() {
+                self.shapes.entry(shape(p).0).or_default().push((id.to_string(), pi));
+            }
+        }
     }
 
     /// Loads spawn weights (data/weights.json format).
@@ -277,6 +426,7 @@ impl ModDb {
             self.modgroups.insert(k, g.modgroups);
             self.blocks.insert(k, g.blocks);
         }
+        self.fill_rune_weights();
         Ok(())
     }
 
@@ -310,6 +460,9 @@ impl ModDb {
             weights: HashMap::new(),
             modgroups: HashMap::new(),
             blocks: HashMap::new(),
+            runes: Vec::new(),
+            rune_groups: Vec::new(),
+            rune_bases: HashMap::new(),
         })
     }
 

@@ -1,0 +1,1984 @@
+{
+ "source": "Craft of Exile beta, PoE2 1.0.0.5.2 data (class mod pools, influences 1002-1007)",
+ "runes": [
+  {
+   "name": "Kolr's Hunt",
+   "influence": "Marksman",
+   "classes": [
+    "Gloves"
+   ],
+   "mods": {
+    "MarksmanInfluenceProjectileDamage1": {
+     "family": "Marksman:MarksmanInfluenceProjectileDamage",
+     "group": "ProjectileDamage",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(11-20)% increased Projectile Damage",
+     "ranges": [
+      [
+       11,
+       20
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceProjectileDamage2": {
+     "family": "Marksman:MarksmanInfluenceProjectileDamage",
+     "group": "ProjectileDamage",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(21-30)% increased Projectile Damage",
+     "ranges": [
+      [
+       21,
+       30
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceProjectileDamage3": {
+     "family": "Marksman:MarksmanInfluenceProjectileDamage",
+     "group": "ProjectileDamage",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(31-40)% increased Projectile Damage",
+     "ranges": [
+      [
+       31,
+       40
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceMarkEffect1": {
+     "family": "Marksman:MarksmanInfluenceMarkEffect",
+     "group": "CurseEffectiveness",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(15-24)% increased Effect of your Mark Skills",
+     "ranges": [
+      [
+       15,
+       24
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceMarkEffect2": {
+     "family": "Marksman:MarksmanInfluenceMarkEffect",
+     "group": "CurseEffectiveness",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(25-39)% increased Effect of your Mark Skills",
+     "ranges": [
+      [
+       25,
+       39
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceProjectileSpeed1": {
+     "family": "Marksman:MarksmanInfluenceProjectileSpeed",
+     "group": "ProjectileSpeed",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(11-20)% increased Projectile Speed",
+     "ranges": [
+      [
+       11,
+       20
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceProjectileSpeed2": {
+     "family": "Marksman:MarksmanInfluenceProjectileSpeed",
+     "group": "ProjectileSpeed",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(21-30)% increased Projectile Speed",
+     "ranges": [
+      [
+       21,
+       30
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceProjectileSpeed3": {
+     "family": "Marksman:MarksmanInfluenceProjectileSpeed",
+     "group": "ProjectileSpeed",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(31-40)% increased Projectile Speed",
+     "ranges": [
+      [
+       31,
+       40
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceCriticalHitChance1": {
+     "family": "Marksman:MarksmanInfluenceCriticalHitChance",
+     "group": "CriticalStrikeChanceIncrease",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(16-21)% increased Critical Hit Chance",
+     "ranges": [
+      [
+       16,
+       21
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceCriticalHitChance2": {
+     "family": "Marksman:MarksmanInfluenceCriticalHitChance",
+     "group": "CriticalStrikeChanceIncrease",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(22-27)% increased Critical Hit Chance",
+     "ranges": [
+      [
+       22,
+       27
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceCriticalHitChance3": {
+     "family": "Marksman:MarksmanInfluenceCriticalHitChance",
+     "group": "CriticalStrikeChanceIncrease",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(28-34)% increased Critical Hit Chance",
+     "ranges": [
+      [
+       28,
+       34
+      ]
+     ],
+     "weight": 500
+    },
+    "MarksmanInfluenceChanceToPierce1": {
+     "family": "Marksman:MarksmanInfluenceChanceToPierce",
+     "group": "ChanceToPierce",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "+(25-50)% Surpassing chance to Pierce a target",
+     "ranges": [
+      [
+       25,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceChanceToPierce2": {
+     "family": "Marksman:MarksmanInfluenceChanceToPierce",
+     "group": "ChanceToPierce",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "+(51-100)% Surpassing chance to Pierce a target",
+     "ranges": [
+      [
+       51,
+       100
+      ]
+     ],
+     "weight": 500
+    },
+    "MarksmanInfluenceSurpassingChanceAdditionalProjectiles1": {
+     "family": "Marksman:MarksmanInfluenceSurpassingChanceAdditionalProjectiles",
+     "group": "AdditionalProjectileChance",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "+(23-36)% Surpassing chance to fire an additional Projectile",
+     "ranges": [
+      [
+       23,
+       36
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceSurpassingChanceAdditionalProjectiles2": {
+     "family": "Marksman:MarksmanInfluenceSurpassingChanceAdditionalProjectiles",
+     "group": "AdditionalProjectileChance",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "+(37-50)% Surpassing chance to fire an additional Projectile",
+     "ranges": [
+      [
+       37,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceSurpassingChanceAdditionalProjectiles3": {
+     "family": "Marksman:MarksmanInfluenceSurpassingChanceAdditionalProjectiles",
+     "group": "AdditionalProjectileChance",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "+(51-66)% Surpassing chance to fire an additional Projectile",
+     "ranges": [
+      [
+       51,
+       66
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceChainToChainOffTerrain1": {
+     "family": "Marksman:MarksmanInfluenceChainToChainOffTerrain",
+     "group": "ChainFromTerrain",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Projectiles have (10-19)% chance to Chain an additional time from terrain",
+     "ranges": [
+      [
+       10,
+       19
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceChainToChainOffTerrain2": {
+     "family": "Marksman:MarksmanInfluenceChainToChainOffTerrain",
+     "group": "ChainFromTerrain",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Projectiles have (20-32)% chance to Chain an additional time from terrain",
+     "ranges": [
+      [
+       20,
+       32
+      ]
+     ],
+     "weight": 500
+    },
+    "MarksmanInfluenceChanceForAdditionalProjectileWhenForking1": {
+     "family": "Marksman:MarksmanInfluenceChanceForAdditionalProjectileWhenForking",
+     "group": "ForkingProjectiles",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Projectiles have (25-50)% chance for an additional Projectile when Forking",
+     "ranges": [
+      [
+       25,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceChanceForAdditionalProjectileWhenForking2": {
+     "family": "Marksman:MarksmanInfluenceChanceForAdditionalProjectileWhenForking",
+     "group": "ForkingProjectiles",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Projectiles have (51-100)% chance for an additional Projectile when Forking",
+     "ranges": [
+      [
+       51,
+       100
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceIncreasedMarkDuration1": {
+     "family": "Marksman:MarksmanInfluenceIncreasedMarkDuration",
+     "group": "MarkDuration",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Mark Skills have (50-74)% increased Skill Effect Duration",
+     "ranges": [
+      [
+       50,
+       74
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceIncreasedMarkDuration2": {
+     "family": "Marksman:MarksmanInfluenceIncreasedMarkDuration",
+     "group": "MarkDuration",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Mark Skills have (75-100)% increased Skill Effect Duration",
+     "ranges": [
+      [
+       75,
+       100
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceMarkSkillUseSpeed1": {
+     "family": "Marksman:MarksmanInfluenceMarkSkillUseSpeed",
+     "group": "MarkUseSpeed",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Mark Skills have (13-23)% increased Use Speed",
+     "ranges": [
+      [
+       13,
+       23
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceMarkSkillUseSpeed2": {
+     "family": "Marksman:MarksmanInfluenceMarkSkillUseSpeed",
+     "group": "MarkUseSpeed",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Mark Skills have (24-39)% increased Use Speed",
+     "ranges": [
+      [
+       24,
+       39
+      ]
+     ],
+     "weight": 1000
+    },
+    "MarksmanInfluenceMarkSkillLevels1": {
+     "family": "Marksman:MarksmanInfluenceMarkSkillLevels",
+     "group": "IncreaseSocketedGemLevel",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "+(1-2) to Level of all Mark Skills",
+     "ranges": [
+      [
+       1,
+       2
+      ]
+     ],
+     "weight": 500
+    },
+    "MarksmanInfluenceMarkSkillLevels2": {
+     "family": "Marksman:MarksmanInfluenceMarkSkillLevels",
+     "group": "IncreaseSocketedGemLevel",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "+(3-4) to Level of all Mark Skills",
+     "ranges": [
+      [
+       3,
+       4
+      ]
+     ],
+     "weight": 500
+    },
+    "MarksmanInfluenceProjectileSkills1": {
+     "family": "Marksman:MarksmanInfluenceProjectileSkills",
+     "group": "IncreaseSocketedGemLevel",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "+1 to Level of all Projectile Skills",
+     "ranges": [
+      [
+       1,
+       1
+      ]
+     ],
+     "weight": 500
+    },
+    "MarksmanInfluenceProjectileSkills2": {
+     "family": "Marksman:MarksmanInfluenceProjectileSkills",
+     "group": "IncreaseSocketedGemLevel",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "+2 to Level of all Projectile Skills",
+     "ranges": [
+      [
+       2,
+       2
+      ]
+     ],
+     "weight": 500
+    }
+   }
+  },
+  {
+   "name": "Katla's Gloom",
+   "influence": "Decay",
+   "classes": [
+    "Gloves"
+   ],
+   "mods": {
+    "DecayInfluenceIgniteMagnitude1": {
+     "family": "Decay:DecayInfluenceIgniteMagnitude",
+     "group": "IgniteEffect",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-34)% increased Ignite Magnitude",
+     "ranges": [
+      [
+       20,
+       34
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceIgniteMagnitude2": {
+     "family": "Decay:DecayInfluenceIgniteMagnitude",
+     "group": "IgniteEffect",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(35-50)% increased Ignite Magnitude",
+     "ranges": [
+      [
+       35,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceBleedMagnitude1": {
+     "family": "Decay:DecayInfluenceBleedMagnitude",
+     "group": "BleedingDamage",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-29)% increased Magnitude of Bleeding you inflict",
+     "ranges": [
+      [
+       20,
+       29
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceBleedMagnitude2": {
+     "family": "Decay:DecayInfluenceBleedMagnitude",
+     "group": "BleedingDamage",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(30-42)% increased Magnitude of Bleeding you inflict",
+     "ranges": [
+      [
+       30,
+       42
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluencePoisonMagnitude1": {
+     "family": "Decay:DecayInfluencePoisonMagnitude",
+     "group": "PoisonEffect",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-29)% increased Magnitude of Poison you inflict",
+     "ranges": [
+      [
+       20,
+       29
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluencePoisonMagnitude2": {
+     "family": "Decay:DecayInfluencePoisonMagnitude",
+     "group": "PoisonEffect",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(30-42)% increased Magnitude of Poison you inflict",
+     "ranges": [
+      [
+       30,
+       42
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceAilmentMagnitude1": {
+     "family": "Decay:DecayInfluenceAilmentMagnitude",
+     "group": "AilmentEffect",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-25)% increased Magnitude of Ailments you inflict",
+     "ranges": [
+      [
+       20,
+       25
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceAilmentMagnitude2": {
+     "family": "Decay:DecayInfluenceAilmentMagnitude",
+     "group": "AilmentEffect",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(26-32)% increased Magnitude of Ailments you inflict",
+     "ranges": [
+      [
+       26,
+       32
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceFasterDamagingAilments1": {
+     "family": "Decay:DecayInfluenceFasterDamagingAilments",
+     "group": "FasterAilmentDamage",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "Damaging Ailments deal damage (8-13)% faster",
+     "ranges": [
+      [
+       8,
+       13
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceFasterDamagingAilments2": {
+     "family": "Decay:DecayInfluenceFasterDamagingAilments",
+     "group": "FasterAilmentDamage",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "Damaging Ailments deal damage (14-20)% faster",
+     "ranges": [
+      [
+       14,
+       20
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceAilmentDuration1": {
+     "family": "Decay:DecayInfluenceAilmentDuration",
+     "group": "DamagingAilmentDuration",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(10-19)% increased Duration of Damaging Ailments on Enemies",
+     "ranges": [
+      [
+       10,
+       19
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceAilmentDuration2": {
+     "family": "Decay:DecayInfluenceAilmentDuration",
+     "group": "DamagingAilmentDuration",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(20-30)% increased Duration of Damaging Ailments on Enemies",
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceFasterLeech1": {
+     "family": "Decay:DecayInfluenceFasterLeech",
+     "group": "LifeLeech",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Leech (8-12)% of Physical Attack Damage as Life / Leech Life (15-25)% faster",
+     "ranges": [
+      [
+       8,
+       12
+      ],
+      [
+       15,
+       25
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceSlowerLeech1": {
+     "family": "Decay:DecayInfluenceSlowerLeech",
+     "group": "LifeLeech",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Leech (8-12)% of Physical Attack Damage as Life / Leech Life (15-25)% slower",
+     "ranges": [
+      [
+       8,
+       12
+      ],
+      [
+       15,
+       25
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceLeechAmount1": {
+     "family": "Decay:DecayInfluenceLeechAmount",
+     "group": "LifeLeechAmount",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(30-40)% increased amount of Life Leeched",
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceWitherMagnitude1": {
+     "family": "Decay:DecayInfluenceWitherMagnitude",
+     "group": "WitheredEffect",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(15-24)% increased Withered Magnitude",
+     "ranges": [
+      [
+       15,
+       24
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceWitherMagnitude2": {
+     "family": "Decay:DecayInfluenceWitherMagnitude",
+     "group": "WitheredEffect",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(25-35)% increased Withered Magnitude",
+     "ranges": [
+      [
+       25,
+       35
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceCurseMagnitude1": {
+     "family": "Decay:DecayInfluenceCurseMagnitude",
+     "group": "CurseEffectiveness",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(15-21)% increased Curse Magnitudes",
+     "ranges": [
+      [
+       15,
+       21
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceCurseMagnitude2": {
+     "family": "Decay:DecayInfluenceCurseMagnitude",
+     "group": "CurseEffectiveness",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(22-29)% increased Curse Magnitudes",
+     "ranges": [
+      [
+       22,
+       29
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceExposureEffect1": {
+     "family": "Decay:DecayInfluenceExposureEffect",
+     "group": "ExposureEffect",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(20-34)% increased Exposure Effect",
+     "ranges": [
+      [
+       20,
+       34
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceExposureEffect2": {
+     "family": "Decay:DecayInfluenceExposureEffect",
+     "group": "ExposureEffect",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(35-50)% increased Exposure Effect",
+     "ranges": [
+      [
+       35,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "DecayInfluenceIncreasedCurseDuration1": {
+     "family": "Decay:DecayInfluenceIncreasedCurseDuration",
+     "group": "BaseCurseDuration",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(50-99)% increased Curse Duration",
+     "ranges": [
+      [
+       50,
+       99
+      ]
+     ],
+     "weight": 500
+    },
+    "DecayInfluenceFasterCurseActivation1": {
+     "family": "Decay:DecayInfluenceFasterCurseActivation",
+     "group": "CurseDelay",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(20-30)% faster Curse Activation",
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "weight": 500
+    }
+   }
+  },
+  {
+   "name": "Uhtred's Sidereus",
+   "influence": "Time",
+   "classes": [
+    "Boots"
+   ],
+   "mods": {
+    "TimeInfluenceIncreasedDuration1": {
+     "family": "Time:TimeInfluenceIncreasedDuration",
+     "group": "SkillEffectDuration",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(15-19)% increased Skill Effect Duration",
+     "ranges": [
+      [
+       15,
+       19
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceIncreasedDuration2": {
+     "family": "Time:TimeInfluenceIncreasedDuration",
+     "group": "SkillEffectDuration",
+     "affix": "suffix",
+     "ilvl": 55,
+     "text": "(20-29)% increased Skill Effect Duration",
+     "ranges": [
+      [
+       20,
+       29
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceIncreasedDuration3": {
+     "family": "Time:TimeInfluenceIncreasedDuration",
+     "group": "SkillEffectDuration",
+     "affix": "suffix",
+     "ilvl": 78,
+     "text": "(30-40)% increased Skill Effect Duration",
+     "ranges": [
+      [
+       30,
+       40
+      ]
+     ],
+     "weight": 500
+    },
+    "TimeInfluenceCooldownRecovery1": {
+     "family": "Time:TimeInfluenceCooldownRecovery",
+     "group": "CooldownRecovery",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(12-17)% increased Cooldown Recovery Rate",
+     "ranges": [
+      [
+       12,
+       17
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceCooldownRecovery2": {
+     "family": "Time:TimeInfluenceCooldownRecovery",
+     "group": "CooldownRecovery",
+     "affix": "suffix",
+     "ilvl": 55,
+     "text": "(18-23)% increased Cooldown Recovery Rate",
+     "ranges": [
+      [
+       18,
+       23
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceCooldownRecovery3": {
+     "family": "Time:TimeInfluenceCooldownRecovery",
+     "group": "CooldownRecovery",
+     "affix": "suffix",
+     "ilvl": 78,
+     "text": "(24-30)% increased Cooldown Recovery Rate",
+     "ranges": [
+      [
+       24,
+       30
+      ]
+     ],
+     "weight": 500
+    },
+    "TimeInfluenceMovementSpeed1": {
+     "family": "Time:TimeInfluenceMovementSpeed",
+     "group": "MovementVelocity",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(24-26)% increased Movement Speed / (10-15)% reduced Slowing Potency of Debuffs on You",
+     "ranges": [
+      [
+       24,
+       26
+      ],
+      [
+       10,
+       15
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceMovementSpeed2": {
+     "family": "Time:TimeInfluenceMovementSpeed",
+     "group": "MovementVelocity",
+     "affix": "prefix",
+     "ilvl": 70,
+     "text": "(27-29)% increased Movement Speed / (16-20)% reduced Slowing Potency of Debuffs on You",
+     "ranges": [
+      [
+       27,
+       29
+      ],
+      [
+       16,
+       20
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceMovementSpeed3": {
+     "family": "Time:TimeInfluenceMovementSpeed",
+     "group": "MovementVelocity",
+     "affix": "prefix",
+     "ilvl": 78,
+     "text": "(30-32)% increased Movement Speed / (21-25)% reduced Slowing Potency of Debuffs on You",
+     "ranges": [
+      [
+       30,
+       32
+      ],
+      [
+       21,
+       25
+      ]
+     ],
+     "weight": 500
+    },
+    "TimeInfluenceSprintSpeed1": {
+     "family": "Time:TimeInfluenceSprintSpeed",
+     "group": "MovementVelocityWhileSprinting",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(10-14)% increased Movement Speed while Sprinting",
+     "ranges": [
+      [
+       10,
+       14
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceSprintSpeed2": {
+     "family": "Time:TimeInfluenceSprintSpeed",
+     "group": "MovementVelocityWhileSprinting",
+     "affix": "prefix",
+     "ilvl": 78,
+     "text": "(17-23)% increased Movement Speed while Sprinting",
+     "ranges": [
+      [
+       17,
+       23
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceDodgeRoll1": {
+     "family": "Time:TimeInfluenceDodgeRoll",
+     "group": "DodgeRoll",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "+(0.3-0.4) metres to Dodge Roll distance",
+     "ranges": [
+      [
+       0.3,
+       0.4
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceDodgeRoll2": {
+     "family": "Time:TimeInfluenceDodgeRoll",
+     "group": "DodgeRoll",
+     "affix": "prefix",
+     "ilvl": 78,
+     "text": "+(0.4-0.5) metres to Dodge Roll distance",
+     "ranges": [
+      [
+       0.4,
+       0.5
+      ]
+     ],
+     "weight": 500
+    },
+    "TimeInfluenceCharges1": {
+     "family": "Time:TimeInfluenceCharges",
+     "group": "ChargeChanceToNotConsume",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Skills have (7-10)% chance to not remove Charges but still count as consuming them",
+     "ranges": [
+      [
+       7,
+       10
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceCharges2": {
+     "family": "Time:TimeInfluenceCharges",
+     "group": "ChargeChanceToNotConsume",
+     "affix": "suffix",
+     "ilvl": 78,
+     "text": "Skills have (11-15)% chance to not remove Charges but still count as consuming them",
+     "ranges": [
+      [
+       11,
+       15
+      ]
+     ],
+     "weight": 500
+    },
+    "TimeInfluenceDebuffExpiry1": {
+     "family": "Time:TimeInfluenceDebuffExpiry",
+     "group": "DebuffTime",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Debuffs on you expire (50-69)% faster",
+     "ranges": [
+      [
+       50,
+       69
+      ]
+     ],
+     "weight": 1000
+    },
+    "TimeInfluenceDebuffExpiry2": {
+     "family": "Time:TimeInfluenceDebuffExpiry",
+     "group": "DebuffTime",
+     "affix": "suffix",
+     "ilvl": 78,
+     "text": "Debuffs on you expire (70-89)% faster",
+     "ranges": [
+      [
+       70,
+       89
+      ]
+     ],
+     "weight": 500
+    }
+   }
+  },
+  {
+   "name": "Vorana's Carnage",
+   "influence": "Berserker",
+   "classes": [
+    "Helmets"
+   ],
+   "mods": {
+    "BerserkInfluenceMaximumRage1": {
+     "family": "Berserker:BerserkInfluenceMaximumRage",
+     "group": "MaximumRage",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "+(4-7) to Maximum Rage",
+     "ranges": [
+      [
+       4,
+       7
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceMaximumRage2": {
+     "family": "Berserker:BerserkInfluenceMaximumRage",
+     "group": "MaximumRage",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "+(8-12) to Maximum Rage",
+     "ranges": [
+      [
+       8,
+       12
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceDamageWithWarcries1": {
+     "family": "Berserker:BerserkInfluenceDamageWithWarcries",
+     "group": "WarcryDamage",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-34)% increased Damage with Warcries",
+     "ranges": [
+      [
+       20,
+       34
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceDamageWithWarcries2": {
+     "family": "Berserker:BerserkInfluenceDamageWithWarcries",
+     "group": "WarcryDamage",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(35-49)% increased Damage with Warcries",
+     "ranges": [
+      [
+       35,
+       49
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceDamageWithWarcries3": {
+     "family": "Berserker:BerserkInfluenceDamageWithWarcries",
+     "group": "WarcryDamage",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(50-75)% increased Damage with Warcries",
+     "ranges": [
+      [
+       50,
+       75
+      ]
+     ],
+     "weight": 500
+    },
+    "BerserkInfluencePowerWithWarcries1": {
+     "family": "Berserker:BerserkInfluencePowerWithWarcries",
+     "group": "WarcryPower",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-34)% increased total Power counted by Warcries",
+     "ranges": [
+      [
+       20,
+       34
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluencePowerWithWarcries2": {
+     "family": "Berserker:BerserkInfluencePowerWithWarcries",
+     "group": "WarcryPower",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(35-55)% increased total Power counted by Warcries",
+     "ranges": [
+      [
+       35,
+       55
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceArmourBreakMagnitude1": {
+     "family": "Berserker:BerserkInfluenceArmourBreakMagnitude",
+     "group": "ArmourBreakEffect",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(15-24)% increased effect of Fully Broken Armour",
+     "ranges": [
+      [
+       15,
+       24
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceArmourBreakMagnitude2": {
+     "family": "Berserker:BerserkInfluenceArmourBreakMagnitude",
+     "group": "ArmourBreakEffect",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(25-39)% increased effect of Fully Broken Armour",
+     "ranges": [
+      [
+       25,
+       39
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceArmourBreakMagnitude3": {
+     "family": "Berserker:BerserkInfluenceArmourBreakMagnitude",
+     "group": "ArmourBreakEffect",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(40-60)% increased effect of Fully Broken Armour",
+     "ranges": [
+      [
+       40,
+       60
+      ]
+     ],
+     "weight": 500
+    },
+    "BerserkInfluenceGloryGeneration1": {
+     "family": "Berserker:BerserkInfluenceGloryGeneration",
+     "group": "GloryGeneration",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-49)% increased Glory generation",
+     "ranges": [
+      [
+       20,
+       49
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceGloryGeneration2": {
+     "family": "Berserker:BerserkInfluenceGloryGeneration",
+     "group": "GloryGeneration",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(50-85)% increased Glory generation",
+     "ranges": [
+      [
+       50,
+       85
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceRageCostEfficiency1": {
+     "family": "Berserker:BerserkInfluenceRageCostEfficiency",
+     "group": "RageCost",
+     "affix": "prefix",
+     "ilvl": 45,
+     "text": "(20-34)% increased Rage Cost Efficiency",
+     "ranges": [
+      [
+       20,
+       34
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceRageCostEfficiency2": {
+     "family": "Berserker:BerserkInfluenceRageCostEfficiency",
+     "group": "RageCost",
+     "affix": "prefix",
+     "ilvl": 75,
+     "text": "(35-60)% increased Rage Cost Efficiency",
+     "ranges": [
+      [
+       35,
+       60
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceRageLossDelay1": {
+     "family": "Berserker:BerserkInfluenceRageLossDelay",
+     "group": "RageLossDelay",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Inherent Rage loss starts 1 second later",
+     "ranges": [
+      [
+       1,
+       1
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceRageLossDelay2": {
+     "family": "Berserker:BerserkInfluenceRageLossDelay",
+     "group": "RageLossDelay",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Inherent Rage loss starts (3-5) seconds later",
+     "ranges": [
+      [
+       3,
+       5
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceRageWhenHit1": {
+     "family": "Berserker:BerserkInfluenceRageWhenHit",
+     "group": "GainRage",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Gain (4-5) Rage when Hit by an Enemy",
+     "ranges": [
+      [
+       4,
+       5
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceRageWhenHit2": {
+     "family": "Berserker:BerserkInfluenceRageWhenHit",
+     "group": "GainRage",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Gain (6-10) Rage when Hit by an Enemy",
+     "ranges": [
+      [
+       6,
+       10
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcrySpeed1": {
+     "family": "Berserker:BerserkInfluenceWarcrySpeed",
+     "group": "WarcrySpeed",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(23-36)% increased Warcry Speed",
+     "ranges": [
+      [
+       23,
+       36
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcrySpeed2": {
+     "family": "Berserker:BerserkInfluenceWarcrySpeed",
+     "group": "WarcrySpeed",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(37-50)% increased Warcry Speed",
+     "ranges": [
+      [
+       37,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcryCooldown1": {
+     "family": "Berserker:BerserkInfluenceWarcryCooldown",
+     "group": "WarcryCooldownSpeed",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(23-36)% increased Warcry Cooldown Recovery Rate",
+     "ranges": [
+      [
+       23,
+       36
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcryCooldown2": {
+     "family": "Berserker:BerserkInfluenceWarcryCooldown",
+     "group": "WarcryCooldownSpeed",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(37-50)% increased Warcry Cooldown Recovery Rate",
+     "ranges": [
+      [
+       37,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcryArea1": {
+     "family": "Berserker:BerserkInfluenceWarcryArea",
+     "group": "AreaOfEffect",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Warcry Skills have (15-29)% increased Area of Effect",
+     "ranges": [
+      [
+       15,
+       29
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcryArea2": {
+     "family": "Berserker:BerserkInfluenceWarcryArea",
+     "group": "AreaOfEffect",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Warcry Skills have (30-50)% increased Area of Effect",
+     "ranges": [
+      [
+       30,
+       50
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcryLifeRecovery1": {
+     "family": "Berserker:BerserkInfluenceWarcryLifeRecovery",
+     "group": "WarcryLifeRecovery",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "Recover (2-3)% of maximum Life when you use a Warcry",
+     "ranges": [
+      [
+       2,
+       3
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceWarcryLifeRecovery2": {
+     "family": "Berserker:BerserkInfluenceWarcryLifeRecovery",
+     "group": "WarcryLifeRecovery",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "Recover (4-5)% of maximum Life when you use a Warcry",
+     "ranges": [
+      [
+       4,
+       5
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceArmourBreakDuration1": {
+     "family": "Berserker:BerserkInfluenceArmourBreakDuration",
+     "group": "ArmourBreakDuration",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(50-99)% increased Armour Break Duration",
+     "ranges": [
+      [
+       50,
+       99
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceArmourBreakDuration2": {
+     "family": "Berserker:BerserkInfluenceArmourBreakDuration",
+     "group": "ArmourBreakDuration",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(100-150)% increased Armour Break Duration",
+     "ranges": [
+      [
+       100,
+       150
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceAdditionalCombo1": {
+     "family": "Berserker:BerserkInfluenceAdditionalCombo",
+     "group": "AdditionalComboChance",
+     "affix": "suffix",
+     "ilvl": 45,
+     "text": "(20-39)% chance to build an additional Combo on Hit",
+     "ranges": [
+      [
+       20,
+       39
+      ]
+     ],
+     "weight": 1000
+    },
+    "BerserkInfluenceAdditionalCombo2": {
+     "family": "Berserker:BerserkInfluenceAdditionalCombo",
+     "group": "AdditionalComboChance",
+     "affix": "suffix",
+     "ilvl": 75,
+     "text": "(40-60)% chance to build an additional Combo on Hit",
+     "ranges": [
+      [
+       40,
+       60
+      ]
+     ],
+     "weight": 1000
+    }
+   }
+  },
+  {
+   "name": "Medved's Tending",
+   "influence": "Soul",
+   "classes": [
+    "Body Armours"
+   ],
+   "mods": {
+    "SoulInfluenceIncreasedLifePercent": {
+     "family": "Soul:SoulInfluenceIncreasedLifePercent",
+     "group": "MaximumLifeIncreasePercent",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(1-15)% increased maximum Life",
+     "ranges": [
+      [
+       1,
+       15
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceIncreasedManaPercent": {
+     "family": "Soul:SoulInfluenceIncreasedManaPercent",
+     "group": "MaximumManaIncreasePercent",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(1-15)% increased maximum Mana",
+     "ranges": [
+      [
+       1,
+       15
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceIncreasedSpiritPercent": {
+     "family": "Soul:SoulInfluenceIncreasedSpiritPercent",
+     "group": "MaximumSpiritIncreasePercent",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(1-15)% increased Spirit",
+     "ranges": [
+      [
+       1,
+       15
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceIncreasedLifeAndMana": {
+     "family": "Soul:SoulInfluenceIncreasedLifeAndMana",
+     "group": "IncreasedLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "+(19-189) to maximum Life / +(19-189) to maximum Mana",
+     "ranges": [
+      [
+       19,
+       189
+      ],
+      [
+       19,
+       189
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceSpiritDefencesHybridArmour": {
+     "family": "Soul:SoulInfluenceSpiritDefencesHybridArmour",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Armour / +(1-24) to Spirit",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       1,
+       24
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "str"
+     ]
+    },
+    "SoulInfluenceManaDefencesHybridArmour": {
+     "family": "Soul:SoulInfluenceManaDefencesHybridArmour",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Armour / +(7-57) to maximum Mana",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       7,
+       57
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "str"
+     ]
+    },
+    "SoulInfluenceSpiritDefencesHybridEvasion": {
+     "family": "Soul:SoulInfluenceSpiritDefencesHybridEvasion",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Evasion Rating / +(1-24) to Spirit",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       1,
+       24
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "dex"
+     ]
+    },
+    "SoulInfluenceManaDefencesHybridEvasion": {
+     "family": "Soul:SoulInfluenceManaDefencesHybridEvasion",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Evasion Rating / +(7-57) to maximum Mana",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       7,
+       57
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "dex"
+     ]
+    },
+    "SoulInfluenceSpiritDefencesHybridEnergyShield": {
+     "family": "Soul:SoulInfluenceSpiritDefencesHybridEnergyShield",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Energy Shield / +(1-24) to Spirit",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       1,
+       24
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "int"
+     ]
+    },
+    "SoulInfluenceManaDefencesHybridEnergyShield": {
+     "family": "Soul:SoulInfluenceManaDefencesHybridEnergyShield",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Energy Shield / +(7-57) to maximum Mana",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       7,
+       57
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "int"
+     ]
+    },
+    "SoulInfluenceSpiritDefencesHybridArmourEvasion": {
+     "family": "Soul:SoulInfluenceSpiritDefencesHybridArmourEvasion",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Armour and Evasion / +(1-24) to Spirit",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       1,
+       24
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "str_dex"
+     ]
+    },
+    "SoulInfluenceManaDefencesHybridArmourEvasion": {
+     "family": "Soul:SoulInfluenceManaDefencesHybridArmourEvasion",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Armour and Evasion / +(7-57) to maximum Mana",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       7,
+       57
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "str_dex"
+     ]
+    },
+    "SoulInfluenceSpiritDefencesHybridArmourEnergyShield": {
+     "family": "Soul:SoulInfluenceSpiritDefencesHybridArmourEnergyShield",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Armour and Energy Shield / +(1-24) to Spirit",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       1,
+       24
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "str_int"
+     ]
+    },
+    "SoulInfluenceManaDefencesHybridArmourEnergyShield": {
+     "family": "Soul:SoulInfluenceManaDefencesHybridArmourEnergyShield",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Armour and Energy Shield / +(7-57) to maximum Mana",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       7,
+       57
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "str_int"
+     ]
+    },
+    "SoulInfluenceSpiritDefencesHybridEvasionEnergyShield": {
+     "family": "Soul:SoulInfluenceSpiritDefencesHybridEvasionEnergyShield",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Evasion and Energy Shield / +(1-24) to Spirit",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       1,
+       24
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "dex_int"
+     ]
+    },
+    "SoulInfluenceManaDefencesHybridEvasionEnergyShield": {
+     "family": "Soul:SoulInfluenceManaDefencesHybridEvasionEnergyShield",
+     "group": "BaseLocalDefencesAndLife",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(6-52)% increased Evasion and Energy Shield / +(7-57) to maximum Mana",
+     "ranges": [
+      [
+       6,
+       52
+      ],
+      [
+       7,
+       57
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "dex_int"
+     ]
+    },
+    "SoulInfluenceReducedAilmentDurationAgainstYou": {
+     "family": "Soul:SoulInfluenceReducedAilmentDurationAgainstYou",
+     "group": "ReducedAilmentDuration",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(5-50)% reduced duration of Ailments on you",
+     "ranges": [
+      [
+       5,
+       50
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceReducedCriticalDamageAgainstYou": {
+     "family": "Soul:SoulInfluenceReducedCriticalDamageAgainstYou",
+     "group": "ReducedCriticalStrikeDamageTaken",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "Hits against you have (10-99)% reduced Critical Damage Bonus",
+     "ranges": [
+      [
+       10,
+       99
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceFireAndChaosResistance": {
+     "family": "Soul:SoulInfluenceFireAndChaosResistance",
+     "group": "FireAndChaosDamageResistance",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "+(3-31)% to Fire and Chaos Resistances",
+     "ranges": [
+      [
+       3,
+       31
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceColdAndChaosResistance": {
+     "family": "Soul:SoulInfluenceColdAndChaosResistance",
+     "group": "ColdAndChaosDamageResistance",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "+(3-31)% to Cold and Chaos Resistances",
+     "ranges": [
+      [
+       3,
+       31
+      ]
+     ],
+     "weight": 500
+    },
+    "SoulInfluenceLightningAndChaosResistance": {
+     "family": "Soul:SoulInfluenceLightningAndChaosResistance",
+     "group": "LightningAndChaosDamageResistance",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "+(3-31)% to Lightning and Chaos Resistances",
+     "ranges": [
+      [
+       3,
+       31
+      ]
+     ],
+     "weight": 500
+    }
+   }
+  },
+  {
+   "name": "Thrud's Might",
+   "influence": "Destruction",
+   "classes": [
+    "Spears",
+    "Flails",
+    "Wands",
+    "Daggers",
+    "Claws",
+    "One Hand Axes",
+    "One Hand Swords",
+    "One Hand Maces",
+    "Sceptres",
+    "Bows",
+    "Crossbows",
+    "Staves",
+    "Quarterstaves",
+    "Talismans",
+    "Two Hand Axes",
+    "Two Hand Swords",
+    "Two Hand Maces",
+    "Traps",
+    "Trarthan Cannon"
+   ],
+   "mods": {
+    "DestructionInfluencePhysicalModifierEffect": {
+     "family": "Destruction:DestructionInfluencePhysicalModifierEffect",
+     "group": "PhysicalModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(10-15)% increased Explicit Physical Modifier magnitudes",
+     "ranges": [
+      [
+       10,
+       15
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceFireModifierEffect": {
+     "family": "Destruction:DestructionInfluenceFireModifierEffect",
+     "group": "ElementalModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(15-20)% increased Explicit Fire Modifier magnitudes",
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceColdModifierEffect": {
+     "family": "Destruction:DestructionInfluenceColdModifierEffect",
+     "group": "ElementalModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(15-20)% increased Explicit Cold Modifier magnitudes",
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceLightningModifierEffect": {
+     "family": "Destruction:DestructionInfluenceLightningModifierEffect",
+     "group": "ElementalModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(15-20)% increased Explicit Lightning Modifier magnitudes",
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceElementalModifierEffect": {
+     "family": "Destruction:DestructionInfluenceElementalModifierEffect",
+     "group": "ElementalModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(15-20)% increased Explicit Elemental Damage Modifier magnitudes",
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "weight": 250
+    },
+    "DestructionInfluenceChaosModifierEffect": {
+     "family": "Destruction:DestructionInfluenceChaosModifierEffect",
+     "group": "ChaosModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(15-20)% increased Explicit Chaos Modifier magnitudes",
+     "ranges": [
+      [
+       15,
+       20
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceSpeedModifierEffect": {
+     "family": "Destruction:DestructionInfluenceSpeedModifierEffect",
+     "group": "SpeedModifierEffect",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(25-30)% increased Explicit Speed Modifier magnitudes",
+     "ranges": [
+      [
+       25,
+       30
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceCriticalModifierEffect": {
+     "family": "Destruction:DestructionInfluenceCriticalModifierEffect",
+     "group": "CriticalModifierEffect",
+     "affix": "prefix",
+     "ilvl": 65,
+     "text": "(20-30)% increased Explicit Critical Modifier magnitudes",
+     "ranges": [
+      [
+       20,
+       30
+      ]
+     ],
+     "weight": 500
+    },
+    "DestructionInfluenceManaModifierEffect": {
+     "family": "Destruction:DestructionInfluenceManaModifierEffect",
+     "group": "ManaModifierEffect",
+     "affix": "suffix",
+     "ilvl": 65,
+     "text": "(25-30)% increased Explicit Mana Modifier magnitudes",
+     "ranges": [
+      [
+       25,
+       30
+      ]
+     ],
+     "weight": 500,
+     "only": [
+      "Wands",
+      "Sceptres",
+      "Bows",
+      "Staves",
+      "Traps"
+     ]
+    }
+   }
+  }
+ ]
+}

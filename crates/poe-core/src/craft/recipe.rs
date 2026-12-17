@@ -777,6 +777,27 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
     }
 }
 
+/// The rune-warping rune this item needs: one socketed on it ("Can roll Marksman modifiers"), or one whose mods the
+/// item has and its own pool lacks. With the base that has the rune's mods in its pool.
+pub(crate) fn rune_for<'a>(
+    db: &'a crate::moddb::ModDb,
+    base_name: &str,
+    base: &Base,
+    item: &ParsedItem,
+    ilvl: u32,
+) -> Option<(&'a crate::moddb::RuneDef, &'a Base)> {
+    db.runes_for(base_name).into_iter().find_map(|r| {
+        let rb = db.rune_base(base_name, &r.name)?;
+        let socketed = item.mods.iter().any(|m| {
+            m.source == ModSource::Rune && (m.text.contains(&r.name) || m.text.contains(&format!("Can roll {} modifiers", r.influence)))
+        });
+        let needs = item
+            .explicit_mods()
+            .any(|m| db.identify(base, Some(ilvl), m).is_none() && db.identify(rb, Some(ilvl), m).is_some_and(|i| db.is_rune_mod(&i.id)));
+        (socketed || needs).then_some((r, rb))
+    })
+}
+
 fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Option<Recipe> {
     let lang = cx.lang;
     let (base_name, base) = cx.db.find_base(item)?;
@@ -787,6 +808,10 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
     let mut notes: Vec<String> = Vec::new();
     let mut targets: Vec<TargetMod> = Vec::new();
     let probe_ilvl = item.item_level.unwrap_or(82).max(1);
+    // a rune-warping rune (Kolr's Hunt on gloves...) socketed first lets the item roll its mods (Flower's 1.0 gloves)
+    let rune = rune_for(cx.db, base_name, base, item, probe_ilvl);
+    let base = rune.map(|(_, b)| b).unwrap_or(base);
+    let rune = rune.map(|(r, _)| r);
 
     // 1. Read the target mods
     let mut wants: Vec<Want> = Vec::new();
@@ -1207,6 +1232,26 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
         )
     };
     plan.push(t(lang, "Base", "Base"), base_detail, vec![], vec![], None, None, None);
+    if let Some(r) = rune {
+        let adds: Vec<String> = targets
+            .iter()
+            .filter(|x| x.family.as_deref().is_some_and(|f| f.starts_with(&format!("{}:", r.influence))))
+            .map(|x| x.text.clone())
+            .collect();
+        plan.push(
+            r.name.clone(),
+            t(
+                lang,
+                &format!("{}'u base'in soketine tak, sonra craft'a başla: item artık {} modlarını da çıkarabilir. Rune geri çıkmaz ve soketi kalıcı olarak tutar.", r.name, r.influence),
+                &format!("Socket {} into the base before crafting: the item can then roll {} modifiers too. The rune can't be taken out and keeps the socket.", r.name, r.influence),
+            ),
+            vec![r.name.clone()],
+            adds,
+            None,
+            None,
+            None,
+        );
+    }
     for (info, _) in &fractured {
         plan.add(&info.affix, Some(&info.family));
     }
@@ -2493,6 +2538,23 @@ mod tests {
         let s = r.steps.iter().find(|s| s.title.contains("Bloodvial")).expect("bloodvial step");
         assert!(s.title.starts_with("Bloodvial of Sevira"), "{}", s.title);
         assert!(s.p.is_some_and(|p| p > 0.0), "{:?}", s.p);
+    }
+
+    #[test]
+    fn projectile_gloves_socket_kolrs_hunt_first() {
+        // +2 Projectile Skills on gloves is a Marksman mod: Kolr's Hunt must go in before crafting (Flower, 1.0)
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let it = parse("Item Class: Gloves\nRarity: Rare\nGrim Grip\nOrnate Gauntlets\n--------\nItem Level: 82\n--------\nAdds 9 to 16 Physical Damage to Attacks\n+2 to Level of all Projectile Skills\n18% increased Attack Speed\n").unwrap();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let r = recipe(&it, &cx).unwrap();
+        assert_eq!(r.steps[1].title, "Kolr's Hunt", "{:?}", r.steps.iter().map(|s| &s.title).collect::<Vec<_>>());
+        assert!(r.targets.iter().all(|t| t.kind != "unknown"), "{:?}", r.targets);
+        // a plain gloves craft needs no rune
+        let it = parse("Item Class: Gloves\nRarity: Rare\nGrim Grip\nOrnate Gauntlets\n--------\nItem Level: 82\n--------\nAdds 9 to 16 Physical Damage to Attacks\n18% increased Attack Speed\n").unwrap();
+        let r = recipe(&it, &cx).unwrap();
+        assert!(r.steps.iter().all(|s| s.title != "Kolr's Hunt"));
     }
 
     /// Prints the route for an item text file: RECIPE_ITEM=path cargo test -p poe-core print_recipe -- --ignored --nocapture

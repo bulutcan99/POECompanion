@@ -133,9 +133,10 @@
       { "match": "Simulacrum Splinter", "tier": "Splinter", "rank": 1, "note": "300 adet → Simulacrum. 1.0'dan beri Delirium karşılaşması bitmeden de düşer." },
       { "match": "Simulacrum", "tier": "Simulacrum", "rank": 2, "note": "En az %100 Delirious bir endgame haritasına uygulanır ve haritaya Simulacrum ekler." }
   ] },
-  { "id": "runes", "name": "Rune", "summary": "Soket rune'ları. Aynı tipten 3 rune Forgemaster's Bench'te bir üst tier'a birleşir (Lesser → normal → Greater); Perfect rune bench'te yapılamaz. 1.0'da Vision Rune artık düşmüyor, Aldur's Legacy rune'ları socket-bound oldu.", "ninja_types": ["Runes"], "verified": true, "source": "https://poe2db.tw/us/Version_1.0.0", "rules": [
+  { "id": "runes", "name": "Rune", "summary": "Soket rune'ları. Aynı tipten 3 rune Forgemaster's Bench'te bir üst tier'a birleşir (Lesser → normal → Greater); Perfect rune bench'te yapılamaz; item'a takılı bir Greater rune'a Masterwork Rune uygulanırsa Perfect'e yükselir (takılı olmayan rune'a ve Ezomyte Megaliths rune'larına uygulanmaz). Perfect rune almaktan genelde ucuz. 1.0'da Vision Rune artık düşmüyor, Aldur's Legacy rune'ları socket-bound oldu.", "ninja_types": ["Runes"], "verified": true, "source": "https://poe2db.tw/us/Version_1.0.0", "rules": [
       { "match": "* Vision Rune", "tier": "Legacy (Vision)", "rank": 2, "note": "1.0'da artık düşmüyor; piyasada sadece eski stok var." },
       { "match": "Vision Rune", "tier": "Legacy (Vision)", "rank": 2, "note": "1.0'da artık düşmüyor; piyasada sadece eski stok var." },
+      { "match": "Masterwork Rune", "tier": "Upgrade", "rank": 4, "note": "Takılı Greater rune'u Perfect'e yükseltir (poe2wiki)." },
       { "match": "Lesser *", "tier": "Lesser", "rank": 1 },
       { "match": "Greater *", "tier": "Greater", "rank": 3 },
       { "match": "Perfect *", "tier": "Perfect", "rank": 4 }

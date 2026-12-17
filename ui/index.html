@@ -108,6 +108,10 @@
       </div>
       <div id="ai-chat" hidden>
         <div id="ai-log" aria-live="polite"></div>
+        <details class="ai-build"><summary data-i18n="aiBuild">Build'in (asistan bunu bilir)</summary>
+          <textarea id="ai-build" rows="2" maxlength="400" data-i18n-ph="aiBuildPh" placeholder="ör. Gas Arrow Infiltrator, 2k life + 2k ES, T15 map, bütçe 20 div"></textarea>
+          <div class="row-actions"><button id="ai-build-save" class="ghost" data-i18n="save">Kaydet</button><span id="ai-build-msg" class="muted small" role="status"></span></div>
+        </details>
         <div id="ai-chips" class="chips"></div>
         <p class="muted small" data-i18n-html="aiHotkeyHint">Oyunda: item'ın üstünde <kbd>Ctrl+C</kbd>, sonra <kbd class="hk-ai">Ctrl+Shift+X</kbd>: asistan o item'la açılır.</p>
         <div class="card ai-input">

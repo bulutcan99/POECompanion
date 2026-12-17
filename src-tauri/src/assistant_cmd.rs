@@ -156,7 +156,10 @@ fn slim_recipe(mut v: Value, div: f64) -> Value {
 #[tauri::command]
 pub async fn assistant_ask(question: String, app: AppHandle) -> Result<Answer, String> {
     let st = app.state::<AppState>();
-    let tr = st.settings.read().unwrap().lang == Lang::Tr;
+    let (tr, build) = {
+        let s = st.settings.read().unwrap();
+        (s.lang == Lang::Tr, s.assistant_build.clone())
+    };
     let key = read_key().unwrap_or_default();
     let q = question.trim();
     if q.is_empty() {
@@ -166,7 +169,7 @@ pub async fn assistant_ask(question: String, app: AppHandle) -> Result<Answer, S
     let mut history = asst.history.lock().await;
     assistant::trim_history(&mut history, KEEP_QUESTIONS);
     let before = history.len();
-    history.push(assistant::user_message(q, tr));
+    history.push(assistant::user_message(q, tr, &build));
     let local = Local { st: &st };
     let app2 = app.clone();
     let progress = move |step: &str| {

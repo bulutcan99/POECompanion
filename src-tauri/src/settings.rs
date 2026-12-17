@@ -23,6 +23,8 @@ pub struct Settings {
     pub waystone_es: bool,
     /// Waystone check: resistances not capped (extra elemental damage counts as deadly).
     pub waystone_uncapped: bool,
+    /// The player's build in their words, sent with each assistant question.
+    pub assistant_build: String,
     pub onboarded: bool,
     /// The version whose "What's new" card was shown; empty on a fresh install.
     pub last_seen_version: String,
@@ -48,6 +50,7 @@ impl Default for Settings {
             always_on_top: true,
             waystone_es: false,
             waystone_uncapped: false,
+            assistant_build: String::new(),
             onboarded: false,
             last_seen_version: String::new(),
         }

@@ -929,6 +929,8 @@ async function loadAssistant() {
   $("#ai-meta").textContent = s.has_key ? T("aiMeta")(s.model, s.hint) : "";
   $("#ai-chips").innerHTML = T("aiChips").map((c) => `<button class="chip-btn">${esc(c)}</button>`).join("");
   if (s.has_key && !$("#ai-log").children.length) addBubble("ai", `<p>${esc(T("aiHello"))}</p>`);
+  $("#ai-build").value = settings.assistant_build || "";
+  $(".ai-build").open = !settings.assistant_build;
 }
 
 function addBubble(who, html) {
@@ -968,6 +970,14 @@ async function askAi(q) {
 }
 
 $("#ai-send").addEventListener("click", () => askAi($("#ai-q").value));
+$("#ai-build-save").addEventListener("click", async () => {
+  try {
+    settings = await invoke("set_assistant_build", { build: $("#ai-build").value });
+    $("#ai-build-msg").textContent = T("saved");
+  } catch (e) {
+    $("#ai-build-msg").textContent = String(e);
+  }
+});
 $("#ai-q").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) (e.preventDefault(), askAi($("#ai-q").value));
 });

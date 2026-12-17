@@ -10,6 +10,7 @@
   const handlers = {
     get_settings: () => settings,
     save_settings: ({ new: n }) => (settings = n),
+    set_assistant_build: ({ build }) => (settings = { ...settings, assistant_build: build }),
     set_waystone_profile: ({ es, uncapped }) => (settings = { ...settings, waystone_es: es, waystone_uncapped: uncapped }),
     price_status: () => F.status,
     refresh_prices: () => F.status,

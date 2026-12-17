@@ -315,3 +315,5 @@ label.wide input { width: 100%; }
 .ws-search { margin-top: var(--s-3); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
 .ws-search code { user-select: all; }
 .ws-profile { display: flex; flex-direction: column; gap: var(--s-1); margin-bottom: var(--s-2); }
+.ai-build { margin: var(--s-2) 0; }
+.ai-build textarea { width: 100%; margin-top: var(--s-1); }

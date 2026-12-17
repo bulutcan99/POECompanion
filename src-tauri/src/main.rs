@@ -298,6 +298,17 @@ fn set_waystone_profile(es: bool, uncapped: bool, state: State<'_, AppState>) ->
     Ok(s.clone())
 }
 
+/// The build the assistant should know, saved without touching the shortcuts.
+#[tauri::command]
+fn set_assistant_build(build: String, state: State<'_, AppState>) -> Result<Settings, String> {
+    let mut s = state.settings.write().unwrap();
+    s.assistant_build = build.trim().chars().take(400).collect();
+    if let Some(d) = &state.data_dir {
+        settings::save(d, &s)?;
+    }
+    Ok(s.clone())
+}
+
 /// The "What's new" card: returns this version's changelog section once after an install or update.
 #[tauri::command]
 fn whats_new(state: State<'_, AppState>) -> Option<String> {
@@ -612,6 +623,7 @@ fn main() {
             analyze_clipboard,
             recipe_text,
             set_waystone_profile,
+            set_assistant_build,
             ocr_image,
             ocr_clipboard,
             reanalyze,

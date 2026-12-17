@@ -43,6 +43,7 @@ and prefer sources about PoE2 1.0; say when a source is older or unsure. Never p
 - For how-do-I-craft questions, call craft_recipe and build the answer on its steps, odds and costs instead of \
 guessing or copying a web guide. Its numbers come from the game data; quote them. Say the total is an average (luck moves it \
 both ways) and, when a trade link is given, remind the user that buying the finished item may be cheaper.
+- When the player's build is given, fit the advice to it (defences, damage type, budget); don't ask for it again.
 - The app has built-in guides (farming, endgame, leveling, loot); call guide_search to use them and say so.
 - Stay within GGG's rules: never suggest bots, macros that automate gameplay, memory reading or real-money trading.";
 
@@ -134,9 +135,14 @@ pub fn request_body(messages: &[Value]) -> Value {
     })
 }
 
-/// A user turn; `context` (the app's own notes, such as the UI language) goes first as a separate block.
-pub fn user_message(question: &str, lang_tr: bool) -> Value {
-    let note = if lang_tr { "(UI language: Turkish)" } else { "(UI language: English)" };
+/// A user turn; the app's own notes (the UI language, the player's build as they described it) go first.
+pub fn user_message(question: &str, lang_tr: bool, build: &str) -> Value {
+    let mut note = String::from(if lang_tr { "(UI language: Turkish)" } else { "(UI language: English)" });
+    let build = build.trim();
+    if !build.is_empty() {
+        let b: String = build.chars().take(400).collect();
+        note.push_str(&format!("\n(The player's build, in their words: {b})"));
+    }
     json!({ "role": "user", "content": [ { "type": "text", "text": format!("{note}\n\n{question}") } ] })
 }
 
@@ -333,7 +339,7 @@ mod tests {
 
     #[test]
     fn body_is_stable_and_has_tools() {
-        let m = vec![user_message("hi", false)];
+        let m = vec![user_message("hi", false, "")];
         let a = request_body(&m).to_string();
         assert_eq!(a, request_body(&m).to_string());
         let b = request_body(&m);
@@ -368,11 +374,11 @@ mod tests {
     #[test]
     fn trim_keeps_whole_exchanges() {
         let mut h = vec![
-            user_message("q1", true),
+            user_message("q1", true, ""),
             json!({"role":"assistant","content":[{"type":"tool_use","id":"t","name":"current_item","input":{}}]}),
             json!({"role":"user","content":[{"type":"tool_result","tool_use_id":"t","content":"null"}]}),
             json!({"role":"assistant","content":[{"type":"text","text":"a1"}]}),
-            user_message("q2", true),
+            user_message("q2", true, "Gas Arrow Infiltrator"),
             json!({"role":"assistant","content":[{"type":"text","text":"a2"}]}),
         ];
         trim_history(&mut h, 1);

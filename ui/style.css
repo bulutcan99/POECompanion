@@ -293,3 +293,10 @@ label.wide { display: block; margin: var(--s-2) 0; }
 label.wide input { width: 100%; }
 .check { min-height: 2.75rem; padding-right: var(--s-2); cursor: pointer; }
 .check input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+/* buying the finished item vs crafting it */
+.rc-buy { margin: 0.5rem 0 1rem; }
+.rc-buy label { display: inline-flex; align-items: center; gap: 0.5rem; }
+.rc-buy input, .rc-buy select { width: auto; display: inline-block; }
+.rc-buy input { width: 9rem; }
+.rc-buy #rc-buy-out .lead { margin: 0.5rem 0 0.25rem; }

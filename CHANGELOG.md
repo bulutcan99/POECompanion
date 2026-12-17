@@ -13,6 +13,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
   - An item of level 35 or lower with tiers above its level is read as a 1.0 Upgrading Forgemark craft: the route aims one tier lower (a Greater Essence can give it) and ends with Crimson Copper/Leather/Silver on those mods and the Reforging Bench, instead of asking for a level-65 base (from CaptainLance9's 1.0 leveling daggers).
   - Below item level 40 the route uses a plain bone, not an Ancient one: an Ancient bone only offers mods of level 40 or more.
   - Omen of Catalysing Exaltation now shows odds: Craft of Exile gives the mods of the quality's type 5 times their weight at 20% quality.
+  - Buy or craft: type the price of the finished item on trade (ex or div) under the route, and it is set against the route's average expected cost, with which is cheaper and by how much. The craft cost is an average: luck moves it both ways.
   - Rune-warping runes: a target with a mod only a socketed rune lets the item roll (Kolr's Hunt: +2 Projectile Skills and other Marksman mods on gloves; Katla's Gloom, Uhtred's Sidereus, Vorana's Carnage, Medved's Tending, Thrud's Might) starts with socketing that rune, and the odds include its mods. Pools and weights from Craft of Exile (from Flower's 1.0 gloves craft).
   - Runes: a Masterwork Rune turns a socketed Greater rune into its Perfect version (Sheepishly's 1.0 bow).
   - An amulet's Bloodforged mod that only Bloodvial of Sevira gives now gets Sevira in the route, not Rithva (it showed a 0% chance).

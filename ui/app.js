@@ -369,16 +369,35 @@ function renderRecipe(r) {
     <table class="modtable rc-targets"><tbody>${targets}</tbody></table>
     <h3>${esc(T("rcSteps"))}</h3>${steps}${total}
     ${r.trade_url ? `<p><button id="rc-trade">${esc(T("rcTrade"))} ↗</button> <span class="muted small">${esc(T("rcTradeHint"))}</span></p>` : ""}
+    ${r.total_ex != null ? `<div class="rc-buy"><label>${esc(T("rcBuyLabel"))} <input id="rc-buy" type="number" min="0" step="any" placeholder="${esc(T("rcBuyPh"))}" value="${rcBuy.v ?? ""}"></label> <select id="rc-buy-unit"><option value="div"${rcBuy.unit === "div" ? " selected" : ""}>div</option><option value="ex"${rcBuy.unit === "ex" ? " selected" : ""}>ex</option></select><div id="rc-buy-out">${buyVsCraft(r)}</div></div>` : ""}
     ${shop ? `<h3>${esc(T("rcShop"))}</h3><table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rcShopNote"))}</p>` : ""}
     ${notes ? `<ul class="muted small">${notes}</ul>` : ""}`;
 }
 
 let rcLast = null;
+// the price the user saw for the finished item on trade (kept while the same item is rebuilt)
+let rcBuy = { v: null, unit: "div" };
+
+/** Buying the finished item against the route's expected (average) cost. */
+function buyVsCraft(r) {
+  const v = Number(rcBuy.v);
+  if (!rcBuy.v || !(v > 0) || r.total_ex == null) return "";
+  if (rcBuy.unit === "div" && !(divineInEx > 0)) return "";
+  const buy = rcBuy.unit === "div" ? v * divineInEx : v;
+  const craft = r.total_ex;
+  const d = Math.abs(buy - craft);
+  const verdict = d <= 0.1 * Math.max(buy, craft) ? T("rcBuyEven") : buy < craft ? T("rcBuyCheaper")(fmtEx(d)) : T("rcCraftCheaper")(fmtEx(d));
+  return `<p class="lead">${esc(T("rcBuyVs")(fmtEx(buy), fmtEx(craft)))} <strong>${esc(verdict)}</strong></p>
+    <p class="muted small">${esc(T("rcBuyNote"))}${r.partial ? " " + esc(T("rcBuyPartial")) : ""}</p>`;
+}
 
 async function buildRecipe(keep = false) {
   const text = $("#rc-text").value.trim();
   if (!text) return;
-  if (!keep) rcOptional = new Set();
+  if (!keep) {
+    rcOptional = new Set();
+    rcBuy = { v: null, unit: rcBuy.unit };
+  }
   try {
     rcLast = await invoke("recipe_text", { text, optional: [...rcOptional] });
     $("#recipe-result").innerHTML = renderRecipe(rcLast);
@@ -411,6 +430,11 @@ const fileToDataUrl = (f) =>
 $("#rc-go").addEventListener("click", () => buildRecipe());
 $("#recipe-result").addEventListener("click", (e) => {
   if (e.target.closest("#rc-trade") && rcLast?.trade_url) invoke("open_link", { url: rcLast.trade_url }).catch(showToast);
+});
+$("#recipe-result").addEventListener("input", (e) => {
+  if (!e.target.closest("#rc-buy, #rc-buy-unit") || !rcLast) return;
+  rcBuy = { v: $("#rc-buy").value, unit: $("#rc-buy-unit").value };
+  $("#rc-buy-out").innerHTML = buyVsCraft(rcLast);
 });
 $("#recipe-result").addEventListener("change", (e) => {
   const box = e.target.closest(".rc-need");

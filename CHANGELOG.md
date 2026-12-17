@@ -4,6 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
+- **Skip a currency in a craft route:** press *skip* next to an orb, omen or bone in the shopping list and the route goes another way without it (you don't have it, or won't buy it). The list is remembered; press the name under the list to use it again. When no route works without it, the normal route stays with a note.
 - Item analysis knows rune-warping runes too: gloves with a Marksman mod (Kolr's Hunt) or another rune's mod are read with that rune socketed, so the mod is no longer unknown and the next steps count its pool.
 - **Waystone check:** copy a Waystone and press the item hotkey: each modifier is marked deadly / hard / annoying / fine with the reason (maximum resistances, less recovery, crit…), and the Waystone gets AVOID / CAREFUL / RUN IT. A stash search string that highlights Waystones without deadly modifiers comes with it. Two ticks on the card fit it to your build: an Energy Shield build counts poison, bleeding and extra chaos as deadly; resistances below 75% count extra elemental damage and penetration as deadly. Modifier texts are from poe2db's 1.0 Waystone and Desecrated Waystone lists; danger levels follow the endgame guide.
 - **AI assistant uses the craft engine:** asked how to craft an item, it now calls the app's own route (the same steps, odds and average cost as the Craft tab, checked against Craft of Exile) instead of guessing from web guides, and reminds you when buying the finished item may be cheaper.

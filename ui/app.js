@@ -373,6 +373,9 @@ function showToast(msg) {
 
 // target mods the user marked "take what lands" (left out of the route)
 let rcOptional = new Set();
+// currencies the player won't use; kept across items (what you own doesn't change per item)
+let rcExclude = new Set(JSON.parse(localStorage.getItem("rcExclude") || "[]"));
+const saveExclude = () => localStorage.setItem("rcExclude", JSON.stringify([...rcExclude]));
 
 function renderRecipe(r) {
   const tier = (m) => (m.tier ? `<span class="tier ${m.tier === 1 ? "great" : m.tier <= 2 ? "good" : "ok"}">T${m.tier}<small>/${m.tiers}</small></span>` : "");
@@ -400,8 +403,12 @@ function renderRecipe(r) {
   const total = r.total_ex != null ? `<p class="lead">${esc(T("rcTotal")(fmtEx(r.total_ex), r.partial))}</p>` : "";
   const notes = r.notes.map((n) => `<li>${esc(n)}</li>`).join("");
   const shop = (r.shopping ?? [])
-    .map((x) => `<tr><td class="num">${x.qty}×</td><td>${esc(x.item)}</td><td class="num muted">${x.unit_ex != null ? fmtEx(x.unit_ex) : x.item === r.base ? "" : T("missingPrice")}</td></tr>`)
+    .map((x) => {
+      const out = x.item === r.base ? "" : `<button class="chip-btn rc-ex" data-item="${esc(x.item)}" title="${esc(T("rcExTip"))}">${esc(T("rcEx"))}</button>`;
+      return `<tr><td class="num">${x.qty}×</td><td>${esc(x.item)}</td><td class="num muted">${x.unit_ex != null ? fmtEx(x.unit_ex) : x.item === r.base ? "" : T("missingPrice")}</td><td>${out}</td></tr>`;
+    })
     .join("");
+  const excl = [...rcExclude].map((n) => `<button class="chip-btn rc-unex" data-item="${esc(n)}" title="${esc(T("rcUnexTip"))}">${esc(n)} ×</button>`).join(" ");
   return `<h3>${esc(T("rcTargets"))} · ${esc(r.base)} · ilvl ${r.min_ilvl}+</h3>
     <p class="muted small">${esc(T("rcNeedHint"))}</p>
     <table class="modtable rc-targets"><tbody>${targets}</tbody></table>
@@ -409,6 +416,7 @@ function renderRecipe(r) {
     ${r.trade_url ? `<p><button id="rc-trade">${esc(T("rcTrade"))} ↗</button> <span class="muted small">${esc(T("rcTradeHint"))}</span></p>` : ""}
     ${r.total_ex != null ? `<div class="rc-buy"><label>${esc(T("rcBuyLabel"))} <input id="rc-buy" type="number" min="0" step="any" placeholder="${esc(T("rcBuyPh"))}" value="${rcBuy.v ?? ""}"></label> <select id="rc-buy-unit"><option value="div"${rcBuy.unit === "div" ? " selected" : ""}>div</option><option value="ex"${rcBuy.unit === "ex" ? " selected" : ""}>ex</option></select><div id="rc-buy-out">${buyVsCraft(r)}</div></div>` : ""}
     ${shop ? `<h3>${esc(T("rcShop"))}</h3><table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rcShopNote"))}</p>` : ""}
+    ${excl ? `<p class="rc-excl"><span class="muted small">${esc(T("rcExcluded"))}</span> ${excl}</p>` : ""}
     ${notes ? `<ul class="muted small">${notes}</ul>` : ""}`;
 }
 
@@ -437,7 +445,7 @@ async function buildRecipe(keep = false) {
     rcBuy = { v: null, unit: rcBuy.unit };
   }
   try {
-    rcLast = await invoke("recipe_text", { text, optional: [...rcOptional] });
+    rcLast = await invoke("recipe_text", { text, optional: [...rcOptional], exclude: [...rcExclude] });
     $("#recipe-result").innerHTML = renderRecipe(rcLast);
   } catch (e) {
     $("#recipe-result").innerHTML = `<div class="notice">${esc(e)}</div>`;
@@ -467,6 +475,14 @@ const fileToDataUrl = (f) =>
 
 $("#rc-go").addEventListener("click", () => buildRecipe());
 $("#recipe-result").addEventListener("click", (e) => {
+  const ex = e.target.closest(".rc-ex, .rc-unex");
+  if (ex) {
+    if (ex.classList.contains("rc-ex")) rcExclude.add(ex.dataset.item);
+    else rcExclude.delete(ex.dataset.item);
+    saveExclude();
+    buildRecipe(true);
+    return;
+  }
   if (e.target.closest("#rc-trade") && rcLast?.trade_url) invoke("open_link", { url: rcLast.trade_url }).catch(showToast);
 });
 $("#recipe-result").addEventListener("input", (e) => {

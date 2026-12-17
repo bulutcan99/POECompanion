@@ -55,6 +55,25 @@
     return until(() => document.querySelector("#c-class").options.length > 5 && document.querySelector("#craft-result").textContent.length > 100);
   });
 
+  await step("craft route and skipping a currency", async () => {
+    document.querySelector("#rc-text").value = "Item Class: Body Armour\nRarity: Rare\nTarget\nAustere Garb\n--------\nItem Level: 82\n--------\n+237 to maximum Life\n+55 to Spirit\n+25% to Chaos Resistance\n+33% to Cold Resistance\n+29 to Dexterity\n";
+    document.querySelector("#rc-go").click();
+    if (!(await until(() => document.querySelectorAll(".rc-ex").length > 0, 20000))) return false;
+    const btn = [...document.querySelectorAll(".rc-ex")].find((b) => /^Ancient /.test(b.dataset.item)) ?? document.querySelector(".rc-ex");
+    const name = btn.dataset.item;
+    btn.click();
+    // either the route goes around it, or it says no route works without it
+    const ok = await until(
+      () =>
+        document.querySelector(".rc-unex") &&
+        (![...document.querySelectorAll(".rc-ex")].some((b) => b.dataset.item === name) || /works without|olmadan kurulam/.test(document.querySelector("#recipe-result").textContent)),
+      20000,
+    );
+    localStorage.removeItem("rcExclude");
+    if (!ok) throw new Error("skip " + name + ": " + document.querySelector("#recipe-result").innerText.slice(0, 600));
+    return ok;
+  });
+
   await step("guide tab", async () => {
     tab("guide");
     for (const t of ["farming", "endgame", "leveling", "loot"]) {

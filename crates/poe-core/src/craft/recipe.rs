@@ -777,6 +777,43 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
     }
 }
 
+/// The price given to a currency the player left out: no route that needs it can win.
+const EXCLUDED_EX: f64 = 1e9;
+
+/// Like [recipe_with], going around currencies the player won't use (doesn't have, won't buy). When no route works
+/// without them, the normal route comes back with a note saying so.
+pub fn recipe_without(item: &ParsedItem, cx: &Ctx, optional: &[String], exclude: &[String]) -> Option<Recipe> {
+    let mut normal = recipe_with(item, cx, optional)?;
+    if exclude.is_empty() {
+        return Some(normal);
+    }
+    let mut dear = cx.prices.clone();
+    for n in exclude {
+        dear.insert(n, "Currency", EXCLUDED_EX);
+    }
+    let around = recipe_with(item, &Ctx { prices: &dear, ..*cx }, optional);
+    let uses = |r: &Recipe| {
+        r.total_ex.is_some_and(|t| t >= EXCLUDED_EX / 10.0)
+            || r.steps.iter().any(|s| s.uses.iter().any(|u| exclude.contains(u)))
+            || r.shopping.iter().any(|x| exclude.contains(&x.item))
+    };
+    match around {
+        Some(r) if !uses(&r) => Some(r),
+        _ => {
+            let names = exclude.join(", ");
+            normal.notes.insert(
+                0,
+                t(
+                    cx.lang,
+                    &format!("Bu item'ın rotası şunlar olmadan kurulamıyor: {names}. Normal rota gösteriliyor."),
+                    &format!("No route for this item works without {names}; showing the normal route."),
+                ),
+            );
+            Some(normal)
+        }
+    }
+}
+
 /// The rune-warping rune this item needs: one socketed on it ("Can roll Marksman modifiers"), or one whose mods the
 /// item has and its own pool lacks. With the base that has the rune's mods in its pool.
 pub(crate) fn rune_for<'a>(
@@ -2845,5 +2882,30 @@ mod tests {
         assert!(text.contains("\nTO MAXIMUM LIFE\n"), "{text}");
         assert!(text.contains("\n+35% to Fire Resistance\n"), "{text}");
         assert!(!text.contains("COMPARE"), "{text}");
+    }
+
+    /// Leaving out a currency: the route goes another way (here an Exalt for the Spirit mod instead of an Ancient
+    /// bone), and one that can't be left out keeps the normal route with a note.
+    #[test]
+    fn route_goes_around_a_left_out_currency() {
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let text = "Item Class: Body Armours\nRarity: Rare\nX\nAustere Garb\n--------\nItem Level: 82\n--------\n+55 to Spirit\n+33% to Cold Resistance\n+25% to Chaos Resistance\n";
+        let item = parse(text).unwrap();
+        let uses = |r: &Recipe, n: &str| r.steps.iter().any(|s| s.uses.iter().any(|u| u == n));
+        let normal = recipe_without(&item, &cx, &[], &[]).unwrap();
+        let Some(bone) = ["Ancient Rib", "Ancient Collarbone", "Ancient Jawbone"].into_iter().find(|b| uses(&normal, b)) else {
+            panic!("expected an Ancient bone in {:?}", normal.steps.iter().map(|s| &s.uses).collect::<Vec<_>>());
+        };
+        let r = recipe_without(&item, &cx, &[], &[bone.to_string()]).unwrap();
+        assert!(!uses(&r, bone) && r.notes.iter().all(|n| !n.contains("No route")), "{:?}", r.steps);
+        assert!(r.total_ex.unwrap() < 1e8);
+        // the first step can't do without Transmutation
+        let r = recipe_without(&item, &cx, &[], &["Orb of Transmutation".to_string()]).unwrap();
+        if uses(&r, "Orb of Transmutation") {
+            assert!(r.notes[0].contains("No route"));
+        }
     }
 }

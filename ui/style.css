@@ -317,3 +317,5 @@ label.wide input { width: 100%; }
 .ws-profile { display: flex; flex-direction: column; gap: var(--s-1); margin-bottom: var(--s-2); }
 .ai-build { margin: var(--s-2) 0; }
 .ai-build textarea { width: 100%; margin-top: var(--s-1); }
+.rc-excl { margin-top: var(--s-2); }
+.rc-ex, .rc-unex { min-height: 1.75rem; }

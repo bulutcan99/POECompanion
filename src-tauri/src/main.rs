@@ -146,17 +146,23 @@ fn plan_base(base: String, ilvl: u32, archetype: Option<String>, state: State<'_
 
 /// Route from a white base to the target item in `text` (Ctrl+C text, or text rebuilt from a screenshot).
 #[tauri::command]
-fn recipe_text(text: String, optional: Option<Vec<String>>, state: State<'_, AppState>) -> Result<RecipeOut, String> {
-    recipe_for(&text, &optional.unwrap_or_default(), &state)
+fn recipe_text(
+    text: String,
+    optional: Option<Vec<String>>,
+    exclude: Option<Vec<String>>,
+    state: State<'_, AppState>,
+) -> Result<RecipeOut, String> {
+    recipe_for(&text, &optional.unwrap_or_default(), &exclude.unwrap_or_default(), &state)
 }
 
 /// The craft route for an item text (also the assistant's craft_recipe tool).
-fn recipe_for(text: &str, optional: &[String], state: &AppState) -> Result<RecipeOut, String> {
+/// `exclude`: currencies the player won't use (doesn't have, won't buy); the route goes around them where it can.
+fn recipe_for(text: &str, optional: &[String], exclude: &[String], state: &AppState) -> Result<RecipeOut, String> {
     let item = parser::parse(text)?;
     let db = state.prices.read().map_err(|e| e.to_string())?;
     let st = state.settings.read().unwrap().clone();
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
-    let recipe = craft::recipe::recipe_with(&item, &cx, optional)
+    let recipe = craft::recipe::recipe_without(&item, &cx, optional, exclude)
         .ok_or_else(|| "Base tanınmadı ya da bu item craft edilemez / unknown base or not a craftable item".to_string())?;
     // the finished item on trade: buying it is often cheaper than crafting it
     let lines: Vec<&str> = recipe

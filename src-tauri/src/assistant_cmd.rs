@@ -125,7 +125,7 @@ impl LocalTools for Local<'_> {
         } else {
             item_text.to_string()
         };
-        match crate::recipe_for(&text, &[], self.st) {
+        match crate::recipe_for(&text, &[], &[], self.st) {
             Ok(r) => slim_recipe(serde_json::to_value(&r).unwrap_or(Value::Null), self.st.prices.read().unwrap().divine_in_ex),
             Err(e) => json!({ "error": e }),
         }

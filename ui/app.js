@@ -895,10 +895,13 @@ async function loadGuide(topic = guideTopic) {
   guideTopic = topic;
   document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.guide === topic));
   guides[topic] ??= await invoke("get_guide", { topic });
+  if (guideTopic !== topic) return;
   const g = guides[topic];
   const body = $("#guide-body");
   if (!g) return (body.innerHTML = `<p class="muted">—</p>`);
   const html = topic === "farming" ? await renderFarming(g) : topic === "endgame" ? renderEndgame(g) : topic === "leveling" ? renderLeveling(g) : await renderLoot(g);
+  // another topic was picked while this one loaded
+  if (guideTopic !== topic) return;
   body.innerHTML = `<p class="muted small">${T("guideMeta")(g.patch ?? "1.0", g.researched ?? "")}</p>` + html;
   filterGuide();
 }

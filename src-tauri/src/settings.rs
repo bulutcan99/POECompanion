@@ -19,6 +19,10 @@ pub struct Settings {
     /// Opens the AI assistant with the item copied in game.
     pub hotkey_assistant: String,
     pub always_on_top: bool,
+    /// Waystone check: an Energy Shield build (poison, bleed, extra chaos count as deadly).
+    pub waystone_es: bool,
+    /// Waystone check: resistances not capped (extra elemental damage counts as deadly).
+    pub waystone_uncapped: bool,
     pub onboarded: bool,
     /// The version whose "What's new" card was shown; empty on a fresh install.
     pub last_seen_version: String,
@@ -42,6 +46,8 @@ impl Default for Settings {
             hotkey_mechanics: "Ctrl+Shift+A".into(),
             hotkey_assistant: "Ctrl+Shift+X".into(),
             always_on_top: true,
+            waystone_es: false,
+            waystone_uncapped: false,
             onboarded: false,
             last_seen_version: String::new(),
         }

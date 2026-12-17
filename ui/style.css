@@ -314,3 +314,4 @@ label.wide input { width: 100%; }
 .ws-d.ok { color: var(--good); }
 .ws-search { margin-top: var(--s-3); display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
 .ws-search code { user-select: all; }
+.ws-profile { display: flex; flex-direction: column; gap: var(--s-1); margin-bottom: var(--s-2); }

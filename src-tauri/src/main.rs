@@ -55,7 +55,15 @@ fn analyze_str(text: &str, archetype: Option<&str>, state: &AppState) -> Result<
     let league = if db.league.is_empty() { "Standard".to_string() } else { db.league.clone() };
     let ex = advisor::Extras { craft: Some(&cx), archetype, trade: Some((&state.trade, league.as_str())) };
     let mut a = advisor::analyze(item, &db, &data::all_recipes(&state.recipes, &state.families, &db), &state.mechanics, &ex);
-    a.waystone = poe_core::waystone::check(text, st.lang);
+    let profile = poe_core::waystone::Profile { es: st.waystone_es, uncapped: st.waystone_uncapped };
+    a.waystone = poe_core::waystone::check(text, st.lang, profile);
+    if a.waystone.is_some() {
+        // gear advice (copy with Ctrl+Alt+C, craft steps, trade) doesn't apply to a Waystone
+        a.warnings.clear();
+        a.craft = None;
+        a.suggestions.clear();
+        a.trade_url = None;
+    }
     Ok(a)
 }
 
@@ -276,6 +284,18 @@ async fn save_settings(new: Settings, app: AppHandle) -> Result<Settings, String
         do_refresh(&app).await;
     }
     Ok(new)
+}
+
+/// The Waystone check's build profile, saved without touching the shortcuts.
+#[tauri::command]
+fn set_waystone_profile(es: bool, uncapped: bool, state: State<'_, AppState>) -> Result<Settings, String> {
+    let mut s = state.settings.write().unwrap();
+    s.waystone_es = es;
+    s.waystone_uncapped = uncapped;
+    if let Some(d) = &state.data_dir {
+        settings::save(d, &s)?;
+    }
+    Ok(s.clone())
 }
 
 /// The "What's new" card: returns this version's changelog section once after an install or update.
@@ -591,6 +611,7 @@ fn main() {
             analyze_text,
             analyze_clipboard,
             recipe_text,
+            set_waystone_profile,
             ocr_image,
             ocr_clipboard,
             reanalyze,

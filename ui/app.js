@@ -293,6 +293,16 @@ function renderAnalysis(a) {
   $("#back").addEventListener("click", resetItem);
   $("#arch-select")?.addEventListener("change", (e) => reanalyze(e.target.value));
   $("#trade-btn")?.addEventListener("click", () => invoke("open_link", { url: lastAnalysis.trade_url }).catch(showToast));
+  for (const id of ["#ws-es", "#ws-uncapped"]) {
+    $(id)?.addEventListener("change", async () => {
+      try {
+        settings = await invoke("set_waystone_profile", { es: $("#ws-es").checked, uncapped: $("#ws-uncapped").checked });
+        reanalyze();
+      } catch (e) {
+        showToast(String(e));
+      }
+    });
+  }
   $("#ws-copy")?.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(w.search);
@@ -310,8 +320,10 @@ function renderWaystone(w) {
   return `<div class="card ws ${w.verdict}">
     <div class="verdict-title"><span class="ws-verdict ${w.verdict}">${esc(T("wsVerdict")[w.verdict])}</span>${w.tier ? `<span class="chip">Tier ${w.tier}</span>` : ""}</div>
     <p>${esc(w.reason)}</p>
+    <div class="ws-profile"><label class="check"><input type="checkbox" id="ws-es" ${settings.waystone_es ? "checked" : ""}> ${esc(T("wsEs"))}</label>
+      <label class="check"><input type="checkbox" id="ws-uncapped" ${settings.waystone_uncapped ? "checked" : ""}> ${esc(T("wsUncapped"))}</label></div>
     ${mods.length ? `<ul class="mods ws-mods">${mods
-      .map((m) => `<li><span class="ws-d ${m.danger}">${esc(T("wsDanger")[m.danger])}</span><span>${esc(m.text)}${m.why ? `<span class="meta">${esc(m.why)}</span>` : ""}</span></li>`)
+      .map((m) => `<li><span class="ws-d ${m.danger}">${esc(T("wsDanger")[m.danger])}</span><span>${esc(m.text)}${m.raised ? ` <span class="pill warn">${esc(T("wsRaised"))}</span>` : ""}${m.why ? `<span class="meta">${esc(m.why)}</span>` : ""}</span></li>`)
       .join("")}</ul>` : `<p class="muted">${esc(T("wsNoMods"))}</p>`}
     ${w.props.length ? `<div class="meta">${w.props.map(esc).join(" · ")}</div>` : ""}
     <div class="ws-search"><span class="muted small">${esc(T("wsSearch"))}</span> <code>${esc(w.search)}</code> <button id="ws-copy" class="ghost">${esc(T("copy"))}</button></div>

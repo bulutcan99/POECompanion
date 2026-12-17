@@ -40,9 +40,14 @@
 
   await step("waystone check", async () => {
     document.querySelector("#paste").value =
-      "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\nArea has patches of Chilled Ground\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
+      "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\nArea has patches of Chilled Ground\nMonsters have 34% chance to Poison on Hit\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
     document.querySelector("#analyze-paste").click();
-    return until(() => document.querySelector(".ws-verdict.avoid") && document.querySelectorAll(".ws-mods li").length === 2);
+    if (!(await until(() => document.querySelector(".ws-verdict.avoid") && document.querySelectorAll(".ws-mods li").length === 3))) return false;
+    // an Energy Shield build: the poison mod turns deadly
+    const es = document.querySelector("#ws-es");
+    es.checked = true;
+    es.dispatchEvent(new Event("change"));
+    return until(() => document.querySelectorAll(".ws-d.deadly").length === 2);
   });
 
   await step("craft planner", async () => {

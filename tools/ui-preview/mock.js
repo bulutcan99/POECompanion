@@ -10,6 +10,7 @@
   const handlers = {
     get_settings: () => settings,
     save_settings: ({ new: n }) => (settings = n),
+    set_waystone_profile: ({ es, uncapped }) => (settings = { ...settings, waystone_es: es, waystone_uncapped: uncapped }),
     price_status: () => F.status,
     refresh_prices: () => F.status,
     data_info: () => ({ data_dir: "C:\\Users\\you\\AppData\\Roaming\\dev.poecompanion.app", log_path: "C:\\Users\\you\\AppData\\Local\\dev.poecompanion.app\\logs\\poe-companion.log", warnings: [], bases: 1844, version: "0.5.2", repo: "https://github.com/bulutcan99/POECompanion" }),

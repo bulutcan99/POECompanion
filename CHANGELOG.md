@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.5.3 (2026-12-17)
 
 - **Target item → craft route** (Craft tab): paste a screenshot of an item you want, pick an image, or enter its text. The app reads it with Windows' built-in OCR (on your computer, nothing uploaded) and lists the route from a white base: the base and item level to buy, Transmute/Augment, essence or Regal, side-omen Exalts (Greater Exaltation where cheaper) and a final desecration, with each step's chance, tries and expected cost.
   - A Perfect Essence step adds a filler mod on its side first (Exalt) and prices the chance it removes a target instead; a desecration can fill any open slot when it is cheaper than a slam (from Arkk's 1.0 sword craft).

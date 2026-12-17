@@ -906,6 +906,9 @@ function mdHtml(md) {
 }
 
 let aiBusy = false;
+// what the assistant has done so far in the current question (shown while it works)
+let aiSteps = [];
+const aiStepLabel = (u) => (u.startsWith("web: ") ? `🔎 ${u.slice(5)}` : T("aiTool")[u] ?? u);
 
 async function loadAssistant() {
   const s = await invoke("assistant_key_status");
@@ -932,10 +935,11 @@ async function askAi(q) {
   $("#ai-send").disabled = true;
   addBubble("me", `<p>${esc(q)}</p>`);
   $("#ai-q").value = "";
-  const wait = addBubble("ai pending", `<p class="muted">${esc(T("aiThinking"))}</p>`);
+  const wait = addBubble("ai pending", `<p class="muted">${esc(T("aiThinking"))}</p><p class="muted small ai-steps"></p>`);
+  aiSteps = [];
   try {
     const a = await invoke("assistant_ask", { question: q });
-    const used = [...new Set(a.used)].map((u) => (u.startsWith("web: ") ? `🔎 ${u.slice(5)}` : T("aiTool")[u] ?? u));
+    const used = [...new Set(a.used)].map(aiStepLabel);
     wait.className = "bubble ai";
     wait.innerHTML =
       (a.refused ? `<div class="notice">${esc(T("aiRefused"))}</div>` : "") +
@@ -1056,6 +1060,12 @@ listen("analysis", (e) => {
   else renderAnalysis(e.payload.analysis);
 });
 listen("open-tab", (e) => openTab(e.payload));
+listen("assistant-progress", (e) => {
+  const el = document.querySelector(".bubble.pending .ai-steps");
+  if (!el || aiSteps.includes(e.payload)) return;
+  aiSteps.push(e.payload);
+  el.textContent = aiSteps.map(aiStepLabel).join(" · ");
+});
 // the assistant shortcut: payload is the copied item's base, or null when the clipboard held no item
 listen("assistant-open", async (e) => {
   openTab("assistant");

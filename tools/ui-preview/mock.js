@@ -42,13 +42,13 @@
     assistant_clear_key: () => ((aiKey = ""), handlers.assistant_key_status()),
     assistant_reset: () => {},
     assistant_ask: ({ question }) =>
-      new Promise((ok) => setTimeout(() => ok({ text: `**Kısa cevap:** mock yanıt — "${question}".
+      new Promise((ok) => (setTimeout(() => window.__emit("assistant-progress", "guide_search"), 150), setTimeout(() => window.__emit("assistant-progress", "web: breach farm poe2 1.0"), 300), setTimeout(() => ok({ text: `**Kısa cevap:** mock yanıt — "${question}".
 
 - Önce rezistanslarını 75% yap.
 - Sonra Breach çalıştır.
 
 1. Atlas ağacında Breach dalını al
-2. Splinter topla`, sources: [{ title: "poe2wiki: Breach", url: "https://www.poe2wiki.net/wiki/Breach" }], used: ["guide_search", "web: breach farm poe2 1.0"], refused: false }), 600)),
+2. Splinter topla`, sources: [{ title: "poe2wiki: Breach", url: "https://www.poe2wiki.net/wiki/Breach" }], used: ["guide_search", "web: breach farm poe2 1.0"], refused: false }), 1500))),
   };
   window.__emit = (name, payload) => (listeners[name] || []).forEach((cb) => cb({ payload }));
   window.__MOCK__ = {

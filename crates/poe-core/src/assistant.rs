@@ -203,6 +203,15 @@ fn run_tool(name: &str, input: &Value, local: &dyn LocalTools) -> Value {
     }
 }
 
+/// The web searches of one model turn, as "web: <query>".
+fn report_searches(content: &[Value], progress: &(dyn Fn(&str) + Sync)) {
+    for b in content.iter().filter(|b| b["type"] == "server_tool_use") {
+        if let Some(q) = b["input"]["query"].as_str() {
+            progress(&format!("web: {q}"));
+        }
+    }
+}
+
 /// Text and web sources of one assistant message.
 fn collect(content: &[Value], out: &mut Answer) {
     for b in content {
@@ -230,7 +239,13 @@ fn collect(content: &[Value], out: &mut Answer) {
 
 /// Runs one question to its answer. `history` holds the whole conversation (full content blocks, so thinking,
 /// search results and fallback blocks are sent back unchanged) and grows with this turn.
-pub async fn ask(key: &str, history: &mut Vec<Value>, local: &dyn LocalTools) -> Result<Answer, AskError> {
+/// `progress` hears each tool the model used, between model turns (for the "searching…" line while it works).
+pub async fn ask(
+    key: &str,
+    history: &mut Vec<Value>,
+    local: &dyn LocalTools,
+    progress: &(dyn Fn(&str) + Sync),
+) -> Result<Answer, AskError> {
     if key.trim().is_empty() {
         return Err(AskError::NoKey);
     }
@@ -246,14 +261,19 @@ pub async fn ask(key: &str, history: &mut Vec<Value>, local: &dyn LocalTools) ->
         history.push(json!({ "role": "assistant", "content": content }));
         match resp["stop_reason"].as_str() {
             // the server paused its own tool loop: send the history back as is and it resumes
-            Some("pause_turn") => continue,
+            Some("pause_turn") => {
+                report_searches(&content, progress);
+                continue;
+            }
             Some("tool_use") => {
+                report_searches(&content, progress);
                 collect(&content, &mut answer);
                 let results: Vec<Value> = content
                     .iter()
                     .filter(|b| b["type"] == "tool_use")
                     .map(|b| {
                         let name = b["name"].as_str().unwrap_or("");
+                        progress(name);
                         answer.used.push(name.to_string());
                         let out = run_tool(name, &b["input"], local);
                         json!({ "type": "tool_result", "tool_use_id": b["id"], "content": out.to_string() })
@@ -358,5 +378,20 @@ mod tests {
         trim_history(&mut h, 1);
         assert_eq!(h.len(), 2);
         assert!(h[0]["content"][0]["text"].as_str().unwrap().ends_with("q2"));
+    }
+}
+
+#[cfg(test)]
+mod progress_tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    #[test]
+    fn reports_web_searches() {
+        let seen = Mutex::new(Vec::new());
+        let content =
+            vec![json!({"type":"server_tool_use","name":"web_search","input":{"query":"breach 1.0"}}), json!({"type":"text","text":"x"})];
+        report_searches(&content, &|s: &str| seen.lock().unwrap().push(s.to_string()));
+        assert_eq!(*seen.lock().unwrap(), ["web: breach 1.0"]);
     }
 }

@@ -7,7 +7,7 @@ use poe_core::craft::Lang;
 use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashSet;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 const SERVICE: &str = "dev.poecompanion.app";
 const ACCOUNT: &str = "anthropic-api-key";
@@ -168,7 +168,11 @@ pub async fn assistant_ask(question: String, app: AppHandle) -> Result<Answer, S
     let before = history.len();
     history.push(assistant::user_message(q, tr));
     let local = Local { st: &st };
-    match assistant::ask(&key, &mut history, &local).await {
+    let app2 = app.clone();
+    let progress = move |step: &str| {
+        let _ = app2.emit("assistant-progress", step);
+    };
+    match assistant::ask(&key, &mut history, &local, &progress).await {
         Ok(a) => {
             asst.sources.write().unwrap().extend(a.sources.iter().map(|s| s.url.clone()));
             Ok(a)

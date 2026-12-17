@@ -780,38 +780,51 @@ pub fn recipe_with(item: &ParsedItem, cx: &Ctx, optional: &[String]) -> Option<R
 /// The price given to a currency the player left out: no route that needs it can win.
 const EXCLUDED_EX: f64 = 1e9;
 
-/// Like [recipe_with], going around currencies the player won't use (doesn't have, won't buy). When no route works
-/// without them, the normal route comes back with a note saying so.
+/// Like [recipe_with], going around currencies the player won't use (doesn't have, won't buy). A currency the
+/// route can't do without is put back (and named in a note); the others stay left out.
 pub fn recipe_without(item: &ParsedItem, cx: &Ctx, optional: &[String], exclude: &[String]) -> Option<Recipe> {
-    let mut normal = recipe_with(item, cx, optional)?;
-    if exclude.is_empty() {
-        return Some(normal);
-    }
-    let mut dear = cx.prices.clone();
-    for n in exclude {
-        dear.insert(n, "Currency", EXCLUDED_EX);
-    }
-    let around = recipe_with(item, &Ctx { prices: &dear, ..*cx }, optional);
-    let uses = |r: &Recipe| {
-        r.total_ex.is_some_and(|t| t >= EXCLUDED_EX / 10.0)
-            || r.steps.iter().any(|s| s.uses.iter().any(|u| exclude.contains(u)))
-            || r.shopping.iter().any(|x| exclude.contains(&x.item))
-    };
-    match around {
-        Some(r) if !uses(&r) => Some(r),
-        _ => {
-            let names = exclude.join(", ");
-            normal.notes.insert(
-                0,
-                t(
-                    cx.lang,
-                    &format!("Bu item'ın rotası şunlar olmadan kurulamıyor: {names}. Normal rota gösteriliyor."),
-                    &format!("No route for this item works without {names}; showing the normal route."),
-                ),
-            );
-            Some(normal)
+    let normal = recipe_with(item, cx, optional)?;
+    let mut left_out: Vec<&String> = exclude.iter().collect();
+    let mut needed: Vec<&String> = Vec::new();
+    let mut route = normal;
+    while !left_out.is_empty() {
+        let mut dear = cx.prices.clone();
+        for n in &left_out {
+            dear.insert(n, "Currency", EXCLUDED_EX);
         }
+        let Some(r) = recipe_with(item, &Ctx { prices: &dear, ..*cx }, optional) else { break };
+        let used: Vec<&String> = left_out
+            .iter()
+            .copied()
+            .filter(|n| r.steps.iter().any(|s| s.uses.contains(n)) || r.shopping.iter().any(|x| &&x.item == n))
+            .collect();
+        if used.is_empty() && !r.total_ex.is_some_and(|t| t >= EXCLUDED_EX / 10.0) {
+            route = r;
+            break;
+        }
+        if used.is_empty() {
+            // priced out somewhere the steps don't name: give up on all of them
+            needed.append(&mut left_out);
+            break;
+        }
+        left_out.retain(|n| !used.contains(n));
+        needed.extend(used);
     }
+    if left_out.is_empty() {
+        route = recipe_with(item, cx, optional)?;
+    }
+    if !needed.is_empty() {
+        let names = needed.iter().map(|n| n.as_str()).collect::<Vec<_>>().join(", ");
+        route.notes.insert(
+            0,
+            t(
+                cx.lang,
+                &format!("Bu item'ın rotası şunlar olmadan kurulamıyor, onlar kullanıldı: {names}."),
+                &format!("No route for this item works without {names}, so the route uses them."),
+            ),
+        );
+    }
+    Some(route)
 }
 
 /// The rune-warping rune this item needs: one socketed on it ("Can roll Marksman modifiers"), or one whose mods the
@@ -2902,10 +2915,17 @@ mod tests {
         let r = recipe_without(&item, &cx, &[], &[bone.to_string()]).unwrap();
         assert!(!uses(&r, bone) && r.notes.iter().all(|n| !n.contains("No route")), "{:?}", r.steps);
         assert!(r.total_ex.unwrap() < 1e8);
-        // the first step can't do without Transmutation
-        let r = recipe_without(&item, &cx, &[], &["Orb of Transmutation".to_string()]).unwrap();
-        if uses(&r, "Orb of Transmutation") {
-            assert!(r.notes[0].contains("No route"));
-        }
+        // a currency the route can't do without comes back with a note; a bone left out with it stays out
+        let needed = normal
+            .steps
+            .iter()
+            .flat_map(|s| s.uses.iter())
+            .filter(|c| *c != bone)
+            .find(|c| recipe_without(&item, &cx, &[], &[c.to_string()]).unwrap().notes[0].contains("No route"))
+            .expect("some currency the route needs")
+            .clone();
+        let r = recipe_without(&item, &cx, &[], &[needed.clone(), bone.to_string()]).unwrap();
+        assert!(uses(&r, &needed) && !uses(&r, bone), "{needed}: {:?}", r.steps);
+        assert!(r.notes[0].contains(&needed) && !r.notes[0].contains(bone));
     }
 }

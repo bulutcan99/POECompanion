@@ -324,7 +324,7 @@ function renderWaystone(w) {
       <label class="check"><input type="checkbox" id="ws-uncapped" ${settings.waystone_uncapped ? "checked" : ""}> ${esc(T("wsUncapped"))}</label></div>
     ${mods.length ? `<ul class="mods ws-mods">${mods
       .map((m) => `<li><span class="ws-d ${m.danger}">${esc(T("wsDanger")[m.danger])}</span><span>${esc(m.text)}${m.raised ? ` <span class="pill warn">${esc(T("wsRaised"))}</span>` : ""}${m.why ? `<span class="meta">${esc(m.why)}</span>` : ""}</span></li>`)
-      .join("")}</ul>` : `<p class="muted">${esc(T("wsNoMods"))}</p>`}
+      .join("")}</ul>` : w.verdict === "identify" ? "" : `<p class="muted">${esc(T("wsNoMods"))}</p>`}
     ${w.props.length ? `<div class="meta">${w.props.map(esc).join(" · ")}</div>` : ""}
     <div class="ws-search"><span class="muted small">${esc(T("wsSearch"))}</span> <code>${esc(w.search)}</code> <button id="ws-copy" class="ghost">${esc(T("copy"))}</button></div>
   </div>`;

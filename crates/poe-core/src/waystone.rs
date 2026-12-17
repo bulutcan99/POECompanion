@@ -70,7 +70,7 @@ pub struct WaystoneCheck {
     /// The Waystone's own property lines: revives, drop chance, pack size, rarity...
     pub props: Vec<String>,
     pub mods: Vec<WaystoneMod>,
-    /// "avoid" | "careful" | "run"
+    /// "avoid" | "careful" | "run" | "identify" (unidentified: its modifiers are hidden)
     pub verdict: &'static str,
     pub reason: String,
     /// For the stash or vendor search box: highlights Waystones without any deadly modifier.
@@ -173,6 +173,7 @@ pub fn check(raw: &str, lang: Lang, profile: Profile) -> Option<WaystoneCheck> {
     }
     let count = |d: &str| mods.iter().filter(|m| m.danger == d).count();
     let (deadly, hard) = (count("deadly"), count("hard"));
+    let unidentified = text.lines().any(|l| l.trim() == "Unidentified");
     let (verdict, reason) = if deadly > 0 {
         (
             "avoid",
@@ -180,6 +181,15 @@ pub fn check(raw: &str, lang: Lang, profile: Profile) -> Option<WaystoneCheck> {
                 format!("{deadly} ölümcül mod var: build'in bunu kaldırdığından emin değilsen açma, başka Waystone kullan.")
             } else {
                 format!("{deadly} deadly modifier(s): unless you know your build handles it, use another Waystone.")
+            },
+        )
+    } else if unidentified {
+        (
+            "identify",
+            if tr {
+                "Tanımlanmamış: modları gizli, önce tanımla (Scroll of Wisdom) ve tekrar kontrol et.".into()
+            } else {
+                "Unidentified: its modifiers are hidden. Identify it (Scroll of Wisdom) and check again.".into()
             },
         )
     } else if hard >= 2 {
@@ -271,5 +281,13 @@ mod parse_tests {
         let it = crate::parser::parse(raw).unwrap();
         assert_eq!(it.item_class, "Waystones");
         assert!(super::check(raw, crate::craft::Lang::En, super::Profile::default()).is_some());
+    }
+
+    #[test]
+    fn an_unidentified_waystone_is_not_called_safe() {
+        let raw = "Item Class: Waystones\nRarity: Rare\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\nItem Level: 81\n--------\nUnidentified\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
+        let c = super::check(raw, crate::craft::Lang::En, super::Profile::default()).unwrap();
+        assert!(c.mods.is_empty());
+        assert_eq!(c.verdict, "identify");
     }
 }

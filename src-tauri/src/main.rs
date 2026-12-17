@@ -35,7 +35,8 @@ struct AppState {
     settings: RwLock<Settings>,
     /// Registered shortcuts: (item, mechanics)
     /// Item, mechanics and assistant shortcuts.
-    hotkeys: RwLock<Option<[Shortcut; 3]>>,
+    /// The assistant's is optional: an old install's key may clash with it, or another app may hold it.
+    hotkeys: RwLock<Option<Hotkeys>>,
     /// Last analysed item text, so a new target can re-run the analysis.
     last_text: RwLock<Option<String>>,
 }
@@ -274,7 +275,7 @@ fn get_settings(state: State<'_, AppState>) -> Settings {
 #[tauri::command]
 async fn save_settings(new: Settings, app: AppHandle) -> Result<Settings, String> {
     // Validate the shortcuts first; on an error nothing changes.
-    let keys = parse_hotkeys(&new)?;
+    let keys = parse_hotkeys(&new, true)?;
     let state = app.state::<AppState>();
     let old = state.settings.read().unwrap().clone();
     register_hotkeys(&app, keys)?;
@@ -488,38 +489,44 @@ fn on_assistant_hotkey(app: &AppHandle) {
     show_main(app);
 }
 
-/// The three shortcuts of the settings, all different.
-fn parse_hotkeys(s: &Settings) -> Result<[Shortcut; 3], String> {
-    let keys = [
-        settings::parse_hotkey(&s.hotkey_item)?,
-        settings::parse_hotkey(&s.hotkey_mechanics)?,
-        settings::parse_hotkey(&s.hotkey_assistant)?,
-    ];
-    if keys[0] == keys[1] || keys[0] == keys[2] || keys[1] == keys[2] {
+/// Item, mechanics and (optional) assistant shortcuts.
+type Hotkeys = (Shortcut, Shortcut, Option<Shortcut>);
+
+/// The shortcuts of the settings, all different. With `with_ai` false the assistant's is left out (startup
+/// fallback, so a clash or a taken key there never costs the item shortcut).
+fn parse_hotkeys(s: &Settings, with_ai: bool) -> Result<Hotkeys, String> {
+    let item = settings::parse_hotkey(&s.hotkey_item)?;
+    let mech = settings::parse_hotkey(&s.hotkey_mechanics)?;
+    let ai = if with_ai && !s.hotkey_assistant.trim().is_empty() { Some(settings::parse_hotkey(&s.hotkey_assistant)?) } else { None };
+    if item == mech || ai.is_some_and(|a| a == item || a == mech) {
         return Err("Kısayollar birbirinden farklı olmalı / shortcuts must differ.".into());
     }
-    Ok(keys)
+    Ok((item, mech, ai))
 }
 
-fn register_hotkeys(app: &AppHandle, keys: [Shortcut; 3]) -> Result<(), String> {
+fn hotkey_list(h: &Hotkeys) -> Vec<Shortcut> {
+    [Some(h.0), Some(h.1), h.2].into_iter().flatten().collect()
+}
+
+fn register_hotkeys(app: &AppHandle, keys: Hotkeys) -> Result<(), String> {
     let gs = app.global_shortcut();
     let state = app.state::<AppState>();
     let prev = *state.hotkeys.read().unwrap();
-    for k in prev.into_iter().flatten() {
+    for k in prev.iter().flat_map(hotkey_list) {
         let _ = gs.unregister(k);
     }
     let mut errors = Vec::new();
-    for k in keys {
+    for k in hotkey_list(&keys) {
         if let Err(e) = gs.register(k) {
             errors.push(format!("{k}: {e}"));
         }
     }
     if !errors.is_empty() {
         // put the old shortcuts back
-        for k in keys {
+        for k in hotkey_list(&keys) {
             let _ = gs.unregister(k);
         }
-        for k in prev.into_iter().flatten() {
+        for k in prev.iter().flat_map(hotkey_list) {
             let _ = gs.register(k);
         }
         return Err(format!("Kısayol kaydedilemedi (başka bir uygulama kullanıyor olabilir): {}", errors.join("; ")));
@@ -543,13 +550,13 @@ fn main() {
                         return;
                     }
                     let keys = *app.state::<AppState>().hotkeys.read().unwrap();
-                    let Some([item, mech, ai]) = keys else { return };
+                    let Some((item, mech, ai)) = keys else { return };
                     if shortcut == &item {
                         on_item_hotkey(app);
                     } else if shortcut == &mech {
                         let _ = app.emit("open-tab", "mechanics");
                         show_main(app);
-                    } else if shortcut == &ai {
+                    } else if ai.as_ref() == Some(shortcut) {
                         on_assistant_hotkey(app);
                     }
                 })
@@ -609,10 +616,14 @@ fn main() {
 
             // Fall back to the defaults when the saved shortcuts can't be registered.
             let handle = app.handle().clone();
-            if let Err(e) = parse_hotkeys(&hk_settings).and_then(|k| register_hotkeys(&handle, k)) {
-                applog::warn(&format!("shortcut error: {e}"));
-                if let Err(e2) = parse_hotkeys(&Settings::default()).and_then(|k| register_hotkeys(&handle, k)) {
-                    applog::error(&format!("default shortcuts failed too: {e2}"));
+            // all three; else the saved ones without the assistant's (an old install's key may clash with its default,
+            // or another app holds it), so the item shortcut keeps working; else the defaults
+            let attempts = [(&hk_settings, true), (&hk_settings, false), (&Settings::default(), false)];
+            for (i, (s, ai)) in attempts.into_iter().enumerate() {
+                match parse_hotkeys(s, ai).and_then(|k| register_hotkeys(&handle, k)) {
+                    Ok(()) => break,
+                    Err(e) if i < 2 => applog::warn(&format!("shortcut error: {e}")),
+                    Err(e) => applog::error(&format!("default shortcuts failed too: {e}")),
                 }
             }
 
@@ -666,6 +677,17 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// An old install whose item key is the assistant's default: startup can still parse the rest without it.
+    #[test]
+    fn assistant_shortcut_clash_leaves_the_others() {
+        let s = Settings { hotkey_item: "Ctrl+Shift+X".into(), ..Settings::default() };
+        assert!(parse_hotkeys(&s, true).is_err());
+        let (item, _, ai) = parse_hotkeys(&s, false).unwrap();
+        assert_eq!(item, settings::parse_hotkey("Ctrl+Shift+X").unwrap());
+        assert!(ai.is_none());
+        assert!(parse_hotkeys(&Settings::default(), true).unwrap().2.is_some());
+    }
 
     /// OCR on a real tooltip screenshot: OCR_IMG=path cargo test -p poe-companion ocr_reads -- --ignored --nocapture
     #[test]

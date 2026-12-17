@@ -306,6 +306,7 @@ label.wide input { width: 100%; }
 .ws-verdict.avoid { background: var(--bad-fill); color: var(--bad); }
 .ws-verdict.careful { background: var(--warn-fill); color: var(--warn); }
 .ws-verdict.run { background: var(--good-fill); color: var(--good); }
+.ws-verdict.identify { background: var(--warn-fill); color: var(--warn); }
 .ws-mods li { align-items: flex-start; }
 .ws-mods .meta { display: block; }
 .ws-d { flex: none; min-width: 6.5rem; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }

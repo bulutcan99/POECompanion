@@ -681,6 +681,16 @@ pub fn report(item: &ParsedItem, archetype: Option<&str>, cx: &Ctx) -> Option<Cr
     let class = base.class.clone();
     let ilvl = item.item_level.unwrap_or(base.drop_level);
     let lang = cx.lang;
+    // a socketed rune-warping rune (Kolr's Hunt...) adds its influence mods to the pool
+    let rune = recipe::rune_for(cx.db, base_name, base, item, ilvl);
+    let base = rune.map(|(_, b)| b).unwrap_or(base);
+    let rune_note = rune.map(|(r, _)| {
+        t(
+            lang,
+            &format!("{} takılı sayıldı: {} modları da bu item'a çıkabilir.", r.name, r.influence),
+            &format!("Counted with {} socketed: {} modifiers can roll on this item too.", r.name, r.influence),
+        )
+    });
 
     // Modlari tani
     let mut mods: Vec<ModEval> = Vec::new();
@@ -803,7 +813,10 @@ pub fn report(item: &ParsedItem, archetype: Option<&str>, cx: &Ctx) -> Option<Cr
         desecrated: st.desecrated,
         fractured: st.fractured,
         archetype: chosen.map(|a| ArchetypeRef { id: a.id.clone(), name: a.name.get(lang), score: chosen_score }),
-        archetype_note: chosen.and_then(|a| a.note.as_ref().map(|n| n.get(lang))),
+        archetype_note: {
+            let n: Vec<String> = chosen.and_then(|a| a.note.as_ref().map(|n| n.get(lang))).into_iter().chain(rune_note).collect();
+            (!n.is_empty()).then(|| n.join(" "))
+        },
         archetypes: refs,
         verdict,
         steps,
@@ -2408,6 +2421,21 @@ pub fn plan_for_base(base_name: &str, ilvl: u32, archetype: Option<&str>, cx: &C
 mod tests {
     use super::*;
     use crate::parser::parse;
+
+    #[test]
+    fn report_reads_a_kolrs_hunt_mod() {
+        // a crafted Kolr's Hunt glove: the Marksman mod is identified, not unknown
+        let db = ModDb::load_default().unwrap();
+        let k = Knowledge::load().unwrap();
+        let p = prices();
+        let cx = Ctx { db: &db, k: &k, prices: &p, lang: Lang::En, league: true };
+        let it = parse("Item Class: Gloves\nRarity: Rare\nGrim Grip\nOrnate Gauntlets\n--------\nItem Level: 82\n--------\nAdds 9 to 16 Physical Damage to Attacks\n+2 to Level of all Projectile Skills\n").unwrap();
+        let r = report(&it, None, &cx).unwrap();
+        assert!(r.mods.iter().all(|m| m.info.is_some()), "{:?}", r.mods.iter().map(|m| (&m.text, m.info.is_some())).collect::<Vec<_>>());
+        assert!(r.archetype_note.as_deref().unwrap_or("").contains("Kolr"));
+        let plain = parse("Item Class: Gloves\nRarity: Rare\nGrim Grip\nOrnate Gauntlets\n--------\nItem Level: 82\n--------\nAdds 9 to 16 Physical Damage to Attacks\n").unwrap();
+        assert!(!report(&plain, None, &cx).unwrap().archetype_note.unwrap_or_default().contains("Kolr"));
+    }
 
     fn prices() -> PriceDb {
         let mut p = PriceDb { league: "T".into(), divine_in_ex: 180.0, ..Default::default() };

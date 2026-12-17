@@ -608,5 +608,28 @@
     {"tr": "Oyunu öğrenirken Hardcore ya da SSF seçmek: SSF trade'i kaldırır, gear duvarını aşmanın en hızlı yolu trade.", "en": "Choosing Hardcore or SSF while still learning: SSF removes trading, the fastest way past a gear wall."},
     {"tr": "Kampanyada chaos resistance kovalamak; nadir ve stack'lemesi zor, kampanyada penalty de yok.", "en": "Chasing chaos resistance in the campaign; it's rare, hard to stack and has no campaign penalty."},
     {"tr": "Değiştiremeyeceğin bir item'i corruption altar'ında kullanmak.", "en": "Using the corruption altar on an item you can't replace."}
+  ],
+  "vendor_search": [
+    {"id":"ms","group":"speed","label":{"tr":"Hareket hızı","en":"Movement speed"},"families":["MovementVelocity"],"search":"sed mo"},
+    {"id":"life","group":"defence","label":{"tr":"Maksimum life","en":"Maximum life"},"families":["IncreasedLife"],"search":"o maximum lif"},
+    {"id":"res_fire","group":"defence","label":{"tr":"Fire resist","en":"Fire resistance"},"families":["FireResistance"],"search":"o fire r"},
+    {"id":"res_cold","group":"defence","label":{"tr":"Cold resist","en":"Cold resistance"},"families":["ColdResistance"],"search":"o co"},
+    {"id":"res_lightning","group":"defence","label":{"tr":"Lightning resist","en":"Lightning resistance"},"families":["LightningResistance"],"search":"o lig"},
+    {"id":"res_chaos","group":"defence","label":{"tr":"Chaos resist","en":"Chaos resistance"},"families":["ChaosResistance"],"search":"o chao"},
+    {"id":"res_all","group":"defence","label":{"tr":"Tüm elemental resist","en":"All elemental resistances"},"families":["AllResistances"],"search":"l el"},
+    {"id":"spirit","group":"defence","label":{"tr":"Spirit","en":"Spirit"},"families":["BaseSpirit"],"search":"o sp"},
+    {"id":"rarity","group":"loot","label":{"tr":"Item rarity","en":"Item rarity"},"families":["ItemFoundRarityIncrease","ItemFoundRarityIncreasePrefix"],"search":"f it"},
+    {"id":"lvl_spell","group":"levels","label":{"tr":"+ tüm spell skill seviyesi","en":"+ level of all spell skills"},"families":["GlobalIncreaseSpellSkillGemLevel","GlobalIncreaseSpellSkillGemLevelWeapon"],"search":"all sp"},
+    {"id":"lvl_minion","group":"levels","label":{"tr":"+ minion skill seviyesi","en":"+ level of minion skills"},"families":["GlobalIncreaseMinionSpellSkillGemLevel","GlobalIncreaseMinionSpellSkillGemLevelWeapon"],"search":"n sk"},
+    {"id":"lvl_melee","group":"levels","label":{"tr":"+ melee skill seviyesi","en":"+ level of melee skills"},"families":["GlobalIncreaseMeleeSkillGemLevel","GlobalIncreaseMeleeSkillGemLevelWeapon"],"search":"l me"},
+    {"id":"lvl_projectile","group":"levels","label":{"tr":"+ projectile skill seviyesi","en":"+ level of projectile skills"},"families":["GlobalIncreaseProjectileSkillGemLevel","GlobalIncreaseProjectileSkillGemLevelWeapon"],"search":"ll pr"},
+    {"id":"lvl_fire","group":"levels","label":{"tr":"+ fire spell seviyesi","en":"+ level of fire spells"},"families":["GlobalIncreaseFireSpellSkillGemLevel","GlobalIncreaseFireSpellSkillGemLevelWeapon"],"search":"ll f"},
+    {"id":"lvl_cold","group":"levels","label":{"tr":"+ cold spell seviyesi","en":"+ level of cold spells"},"families":["GlobalIncreaseColdSpellSkillGemLevel","GlobalIncreaseColdSpellSkillGemLevelWeapon"],"search":"l co"},
+    {"id":"lvl_lightning","group":"levels","label":{"tr":"+ lightning spell seviyesi","en":"+ level of lightning spells"},"families":["GlobalIncreaseLightningSpellSkillGemLevel","GlobalIncreaseLightningSpellSkillGemLevelWeapon"],"search":"ll l"},
+    {"id":"lvl_chaos","group":"levels","label":{"tr":"+ chaos spell seviyesi","en":"+ level of chaos spells"},"families":["GlobalIncreaseChaosSpellSkillGemLevel","GlobalIncreaseChaosSpellSkillGemLevelWeapon"],"search":"os s"},
+    {"id":"attack_speed","group":"speed","label":{"tr":"Attack speed","en":"Attack speed"},"families":["IncreasedAttackSpeed","LocalIncreasedAttackSpeed"],"search":"k sp"},
+    {"id":"cast_speed","group":"speed","label":{"tr":"Cast speed","en":"Cast speed"},"families":["IncreasedCastSpeed"],"search":"sed ca"},
+    {"id":"phys_pct","group":"damage","label":{"tr":"% artırılmış fiziksel hasar (silah)","en":"% increased physical damage (weapon)"},"families":["LocalPhysicalDamagePercent"],"search":"d phy"},
+    {"id":"spell_damage","group":"damage","label":{"tr":"% artırılmış spell hasarı (silah)","en":"% increased spell damage (weapon)"},"families":["WeaponSpellDamage"],"search":"sed spe"}
   ]
 }

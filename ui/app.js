@@ -843,7 +843,31 @@ function renderLeveling(g) {
   const gear = g.gear_checks?.length
     ? `<div class="card g-entry">${head(T("gearChecks"))}<ul class="plain">${g.gear_checks.map((c) => `<li><strong>${esc(L(c.when))}</strong>: ${esc(L(c.check))}${c.threshold ? ` <span class="pill">${esc(c.threshold)}</span>` : ""}</li>`).join("")}</ul></div>`
     : "";
-  return acts + builds + tips(T("levelRules"), g.rules) + gear + mistakes(g.mistakes);
+  return vendorSearch(g.vendor_search) + acts + builds + tips(T("levelRules"), g.rules) + gear + mistakes(g.mistakes);
+}
+
+// vendor search: the stats the player ticked, kept between visits
+let vsPicked = new Set(JSON.parse(localStorage.getItem("pc.vendorSearch") || '["ms"]'));
+let vsOpts = [];
+
+function vendorSearchText() {
+  const parts = vsOpts.filter((o) => vsPicked.has(o.id)).map((o) => o.search);
+  return parts.length ? `"${parts.join("|")}"` : "";
+}
+
+function vendorSearch(opts) {
+  if (!opts?.length) return "";
+  vsOpts = opts;
+  const groups = [...new Set(opts.map((o) => o.group))];
+  const boxes = groups
+    .map((gr) => `<div class="vs-group"><span class="muted small">${esc(T("vsGroup")[gr] ?? gr)}</span>${opts
+      .filter((o) => o.group === gr)
+      .map((o) => `<label class="check"><input type="checkbox" data-vs="${esc(o.id)}" ${vsPicked.has(o.id) ? "checked" : ""}> ${esc(L(o.label))}</label>`)
+      .join("")}</div>`)
+    .join("");
+  return `<div class="card g-entry vs">${head(T("vsTitle"), T("vsTip"))}<div class="vs-groups">${boxes}</div>
+    <div class="ws-search"><code id="vs-out">${esc(vendorSearchText())}</code> <button id="vs-copy" class="ghost">${esc(T("copy"))}</button></div>
+    <p class="muted small">${esc(T("vsNote"))}</p></div>`;
 }
 
 async function renderLoot(g) {
@@ -895,7 +919,23 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   invoke("open_link", { url: a.dataset.url }).catch(showToast);
 });
+$("#guide-body").addEventListener("click", async (e) => {
+  if (!e.target.closest("#vs-copy")) return;
+  try {
+    await navigator.clipboard.writeText(vendorSearchText());
+    showToast(T("wsCopied"));
+  } catch (err) {
+    showToast(String(err));
+  }
+});
 $("#guide-body").addEventListener("change", (e) => {
+  const vs = e.target.dataset?.vs;
+  if (vs) {
+    e.target.checked ? vsPicked.add(vs) : vsPicked.delete(vs);
+    localStorage.setItem("pc.vendorSearch", JSON.stringify([...vsPicked]));
+    $("#vs-out").textContent = vendorSearchText();
+    return;
+  }
   const id = e.target.dataset?.check;
   if (!id) return;
   e.target.checked ? done.add(id) : done.delete(id);

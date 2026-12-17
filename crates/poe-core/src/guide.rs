@@ -165,4 +165,98 @@ mod tests {
         assert!(!g.search("resistance", 5).is_empty());
         assert!(g.search("", 5).is_empty());
     }
+
+    /// The vendor search pieces: each matches every line of its own modifiers (hybrids included) and no other
+    /// modifier line, base name or item property line, so the highlighted items have what the player picked. A line
+    /// that holds a whole own line ("Minions have +5% to Chaos Resistance") can't be told apart and is allowed.
+    #[test]
+    fn vendor_search_pieces_match_only_their_own_modifiers() {
+        let db: Value = serde_json::from_str(include_str!("../../../data/moddb.json")).unwrap();
+        let norm = |l: &str| {
+            let mut out = String::new();
+            let mut depth = 0;
+            for c in l.to_lowercase().chars() {
+                match c {
+                    '(' => depth += 1,
+                    ')' => {
+                        depth -= 1;
+                        if !out.ends_with('#') {
+                            out.push('#');
+                        }
+                    }
+                    _ if depth > 0 => {}
+                    c if c.is_ascii_digit() || c == '.' => {
+                        if !out.ends_with('#') {
+                            out.push('#');
+                        }
+                    }
+                    c => out.push(c),
+                }
+            }
+            out.trim().to_string()
+        };
+        let mods: Vec<(&str, &str)> =
+            db["mods"].as_object().unwrap().values().map(|m| (m["family"].as_str().unwrap(), m["text"].as_str().unwrap())).collect();
+        let lines = |t: &str| -> Vec<String> { t.split(['\n']).flat_map(|l| l.split(" / ")).map(|l| l.trim().to_lowercase()).collect() };
+        let bases: Vec<String> = db["bases"].as_object().unwrap().keys().map(|b| b.to_lowercase()).collect();
+        const PROPS: &[&str] = &[
+            "item class: ",
+            "rarity: ",
+            "quality: ",
+            "physical damage: ",
+            "elemental damage: ",
+            "critical hit chance: ",
+            "attacks per second: ",
+            "reload time: ",
+            "armour: ",
+            "evasion rating: ",
+            "energy shield: ",
+            "spirit: ",
+            "block chance: ",
+            "requires: level ",
+            "item level: ",
+            "sockets: ",
+            "charm slots: ",
+            "corrupted",
+            "unidentified",
+            "right click to drink. can only hold charges while in belt. refill at wells or by killing monsters.",
+            "used automatically when condition is met. can only hold charges while in belt. refill at wells or by killing monsters.",
+        ];
+        let g = Guides::load().unwrap();
+        let opts = g.get("leveling").unwrap()["vendor_search"].as_array().unwrap();
+        assert!(opts.len() >= 15);
+        let mut all = String::new();
+        for o in opts {
+            let id = o["id"].as_str().unwrap();
+            let p = o["search"].as_str().unwrap();
+            assert!(p.len() >= 4 && p == p.to_lowercase(), "{id}: {p}");
+            let fams: Vec<&str> = o["families"].as_array().unwrap().iter().map(|f| f.as_str().unwrap()).collect();
+            let own: Vec<String> = mods
+                .iter()
+                .filter(|(f, t)| fams.contains(f) && !t.contains('\n') && !t.contains(" / "))
+                .flat_map(|(_, t)| lines(t))
+                .collect();
+            assert!(!own.is_empty(), "{id}: no modifiers");
+            for l in &own {
+                assert!(l.contains(p), "{id}: '{p}' misses {l}");
+            }
+            let own_n: Vec<String> = own.iter().map(|l| norm(l)).collect();
+            for (_, t) in &mods {
+                for l in lines(t) {
+                    let n = norm(&l);
+                    if l.contains(p) {
+                        assert!(own_n.iter().any(|o| n.contains(o.as_str())), "{id}: '{p}' also matches {l}");
+                    }
+                }
+            }
+            assert!(
+                !bases.iter().any(|b| b.contains(p)) && !PROPS.iter().any(|x| x.contains(p)),
+                "{id}: '{p}' matches a base or a property"
+            );
+            all.push_str(p);
+            all.push('|');
+        }
+        // all of them at once still fit the 250 characters of the search box
+        assert!(all.len() + 2 <= 250, "{}", all.len());
+    }
 }

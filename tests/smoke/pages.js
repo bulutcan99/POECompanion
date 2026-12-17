@@ -74,6 +74,18 @@
     return ok;
   });
 
+  await step("vendor search", async () => {
+    tab("guide");
+    document.querySelector(`.seg-btn[data-guide="leveling"]`).click();
+    if (!(await until(() => document.querySelector("[data-vs=res_fire]")))) return false;
+    const b = document.querySelector("[data-vs=res_fire]");
+    b.checked = true;
+    b.dispatchEvent(new Event("change", { bubbles: true }));
+    const ok = /o fire r/.test(document.querySelector("#vs-out").textContent);
+    localStorage.removeItem("pc.vendorSearch");
+    return ok;
+  });
+
   await step("guide tab", async () => {
     tab("guide");
     for (const t of ["farming", "endgame", "leveling", "loot"]) {

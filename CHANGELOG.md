@@ -2,7 +2,7 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## 0.6.0 (2026-12-20)
 
 - **What to start from:** every craft route now lists the items worth starting with, each with a trade search: a magic base that already has the mod the route fishes for, a base with the hardest mod fractured, a white base with an extra socket, or a plain white one. Bought starts show the price they are worth, and the route can be rebuilt from the fractured base.
 - **Vendor search:** Guide → Leveling has a vendor search builder. Tick what you want (movement speed, resistances, +skill levels, life…) and copy the text into the vendor window's search box: it highlights the items with any of them. Each piece is checked against every modifier in the game data so it only matches its own stat.

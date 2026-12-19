@@ -125,7 +125,7 @@ impl LocalTools for Local<'_> {
         } else {
             item_text.to_string()
         };
-        match crate::recipe_for(&text, &[], &[], self.st) {
+        match crate::recipe_for(&text, &[], &[], None, self.st) {
             Ok(r) => slim_recipe(serde_json::to_value(&r).unwrap_or(Value::Null), self.st.prices.read().unwrap().divine_in_ex),
             Err(e) => json!({ "error": e }),
         }
@@ -140,6 +140,9 @@ fn slim_recipe(mut v: Value, div: f64) -> Value {
             if div > 0.0 {
                 o.insert("total_div".into(), json!(((t / div) * 100.0).round() / 100.0));
             }
+        }
+        for s in o.get_mut("starts").and_then(Value::as_array_mut).into_iter().flatten().filter_map(Value::as_object_mut) {
+            s.remove("trade_url");
         }
         if let Some(s) = o.get_mut("shopping").and_then(Value::as_array_mut) {
             s.truncate(15);

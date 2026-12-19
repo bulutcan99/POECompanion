@@ -7,6 +7,7 @@
 
 use crate::moddb::{Base, ModDb, ModInfo};
 pub mod recipe;
+pub mod start;
 
 use crate::parser::{ModSource, ParsedItem, Rarity};
 use crate::prices::PriceDb;

@@ -96,7 +96,7 @@ const AUGMENTS: [(&str, u32, u32); 3] =
     [("Orb of Augmentation", 0, 0), ("Greater Orb of Augmentation", 44, 70), ("Perfect Orb of Augmentation", 70, 80)];
 /// A white base of a high item level, when the price list has none: FGKorbyn21's 1.0 sword guide puts them at 1 to 30
 /// exalts, so the low end. Each Transmute try on a fresh base uses one.
-const WHITE_BASE_EX: f64 = 1.0;
+pub(super) const WHITE_BASE_EX: f64 = 1.0;
 /// Beyond this many fresh bases a Transmute stage is bought on trade, not fished (MinionCasualMaster bought his +4
 /// minion sceptre base).
 const MAX_FISHED_BASES: f64 = 200.0;
@@ -2208,6 +2208,9 @@ fn build(item: &ParsedItem, cx: &Ctx, optional: &[String], aim_hard: bool) -> Op
 }
 
 #[cfg(test)]
+pub(super) use tests::prices as test_prices;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use crate::craft::{Knowledge, Lang};
@@ -2215,7 +2218,7 @@ mod tests {
     use crate::parser::parse;
     use crate::prices::PriceDb;
 
-    fn prices() -> PriceDb {
+    pub(crate) fn prices() -> PriceDb {
         let mut p = PriceDb { league: "T".into(), divine_in_ex: 180.0, ..Default::default() };
         for (n, v) in [
             ("Orb of Transmutation", 0.1),

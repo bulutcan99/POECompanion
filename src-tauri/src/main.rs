@@ -151,15 +151,20 @@ fn recipe_text(
     text: String,
     optional: Option<Vec<String>>,
     exclude: Option<Vec<String>>,
+    fracture: Option<String>,
     state: State<'_, AppState>,
 ) -> Result<RecipeOut, String> {
-    recipe_for(&text, &optional.unwrap_or_default(), &exclude.unwrap_or_default(), &state)
+    recipe_for(&text, &optional.unwrap_or_default(), &exclude.unwrap_or_default(), fracture.as_deref(), &state)
 }
 
 /// The craft route for an item text (also the assistant's craft_recipe tool).
 /// `exclude`: currencies the player won't use (doesn't have, won't buy); the route goes around them where it can.
-fn recipe_for(text: &str, optional: &[String], exclude: &[String], state: &AppState) -> Result<RecipeOut, String> {
-    let item = parser::parse(text)?;
+/// `fracture`: the target mod the starting base already has fractured.
+fn recipe_for(text: &str, optional: &[String], exclude: &[String], fracture: Option<&str>, state: &AppState) -> Result<RecipeOut, String> {
+    let mut item = parser::parse(text)?;
+    if let Some(f) = fracture.and_then(|f| craft::start::with_fracture(&item, f)) {
+        item = f;
+    }
     let db = state.prices.read().map_err(|e| e.to_string())?;
     let st = state.settings.read().unwrap().clone();
     let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
@@ -174,7 +179,19 @@ fn recipe_for(text: &str, optional: &[String], exclude: &[String], state: &AppSt
         .collect();
     let league = if db.league.is_empty() { "Standard".to_string() } else { db.league.clone() };
     let trade_url = Some(trade::search_lines(&recipe.base, &recipe.class, &lines, &league, &state.trade));
-    Ok(RecipeOut { recipe, trade_url })
+    let starts = craft::start::options(&item, &cx, optional, exclude, &recipe)
+        .into_iter()
+        .map(|s| StartOut { trade_url: trade::search_start(&recipe.base, &recipe.class, &s.search, &league, &state.trade), start: s })
+        .collect();
+    Ok(RecipeOut { recipe, trade_url, starts })
+}
+
+/// A way to start the craft, with its trade search.
+#[derive(Serialize)]
+struct StartOut {
+    #[serde(flatten)]
+    start: craft::start::StartItem,
+    trade_url: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -182,6 +199,7 @@ struct RecipeOut {
     #[serde(flatten)]
     recipe: craft::recipe::Recipe,
     trade_url: Option<String>,
+    starts: Vec<StartOut>,
 }
 
 #[derive(Serialize)]

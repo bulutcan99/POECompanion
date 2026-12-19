@@ -4,6 +4,7 @@ All notable changes are listed here. Versions follow [Semantic Versioning](https
 
 ## Unreleased
 
+- **What to start from:** every craft route now lists the items worth starting with, each with a trade search: a magic base that already has the mod the route fishes for, a base with the hardest mod fractured, a white base with an extra socket, or a plain white one. Bought starts show the price they are worth, and the route can be rebuilt from the fractured base.
 - **Vendor search:** Guide → Leveling has a vendor search builder. Tick what you want (movement speed, resistances, +skill levels, life…) and copy the text into the vendor window's search box: it highlights the items with any of them. Each piece is checked against every modifier in the game data so it only matches its own stat.
 - **Skip a currency in a craft route:** press *skip* next to an orb, omen or bone in the shopping list and the route goes another way without it (you don't have it, or won't buy it). The list is remembered; press the name under the list to use it again. When no route works without it, the normal route stays with a note.
 - Item analysis knows rune-warping runes too: gloves with a Marksman mod (Kolr's Hunt) or another rune's mod are read with that rune socketed, so the mod is no longer unknown and the next steps count its pool.

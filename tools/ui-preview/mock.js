@@ -29,7 +29,18 @@
     reanalyze: () => F[`analysis_${lang()}`],
     craft_classes: () => F.classes,
     plan_base: () => F[`plan_${lang()}`],
-    recipe_text: () => ({ ...F[`recipe_${lang()}`], trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" }),
+    recipe_text: ({ fracture }) => ({
+      ...F[`recipe_${lang()}`],
+      trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard",
+      starts: fracture
+        ? [{ kind: "fractured", title: "Fractured Sandsworn Sandals", detail: "...", worth_ex: null, recommended: true, fracture: null, trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" }]
+        : [
+            { kind: "magic", title: "Modu hazır magic Sandsworn Sandals", detail: "Üzerinde \"+38% to Fire Resistance\" olan magic base. Transmute adımını atlarsın; o modu kendin çıkarmak ortalama 342 beyaz base ister.", worth_ex: 376, recommended: true, fracture: null, trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" },
+            { kind: "fractured", title: "Fractured Sandsworn Sandals", detail: "\"+41% to Fire Resistance\" fractured olan base: rotanın en çok para yiyen modu baştan garanti olur.", worth_ex: 2812, recommended: false, fracture: "+41% to Fire Resistance", trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" },
+            { kind: "sockets", title: "2 soketli beyaz Sandsworn Sandals", detail: "Bu slot normalde en fazla 1 soket alır; 2 soketli base nadiren düşer.", worth_ex: null, recommended: false, fracture: null, trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" },
+            { kind: "white", title: "Düz beyaz Sandsworn Sandals", detail: "En ucuz başlangıç; aşağıdaki rota bununla hesaplandı.", worth_ex: null, recommended: false, fracture: null, trade_url: null },
+          ],
+    }),
     ocr_clipboard: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     ocr_image: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     list_leagues: () => [F.status.league, "Standard", "Hardcore"],

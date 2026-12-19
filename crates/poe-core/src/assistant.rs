@@ -40,6 +40,8 @@ How to answer:
 and prefer sources about PoE2 1.0; say when a source is older or unsure. Never present a guess as fact.
 - For prices use the price_lookup tool (live poe.ninja prices the app already has) before searching.
 - When the question is about the user's item, call current_item first.
+- The starts field of craft_recipe lists what to buy to start from; worth_ex is the most to pay for it. Say which one to \
+look at first; the Craft tab has a trade link for each.
 - For how-do-I-craft questions, call craft_recipe and build the answer on its steps, odds and costs instead of \
 guessing or copying a web guide. Its numbers come from the game data; quote them. Say the total is an average (luck moves it \
 both ways) and, when a trade link is given, remind the user that buying the finished item may be cheaper.

@@ -377,6 +377,28 @@ let rcOptional = new Set();
 let rcExclude = new Set(JSON.parse(localStorage.getItem("rcExclude") || "[]"));
 const saveExclude = () => localStorage.setItem("rcExclude", JSON.stringify([...rcExclude]));
 
+// the target mod the starting base has fractured (null: the route starts from a white base)
+let rcFracture = null;
+
+/** What to start from: each with the most it is worth and its trade search. */
+function renderStarts(list) {
+  if (!list?.length) return "";
+  const rows = list
+    .map((s, i) => {
+      const worth = s.worth_ex != null ? `<div class="meta">${esc(T("rsWorth")(fmtEx(s.worth_ex)))}</div>` : "";
+      const link = s.trade_url ? `<button class="rs-trade" data-i="${i}">${esc(T("rsTrade"))} ↗</button>` : `<span class="muted small">${esc(T("rsNoTrade"))}</span>`;
+      const use = s.fracture ? `<button class="ghost rs-use" data-i="${i}">${esc(T("rsUse"))}</button>` : "";
+      return `<div class="step rs${s.recommended ? " first" : ""}">
+        <div class="row"><span class="title">${esc(s.title)}</span>${s.recommended ? `<span class="row-end">${pill("budget low", T("rsBest"))}</span>` : ""}</div>
+        <div class="detail">${esc(s.detail)}</div>${worth}
+        <div class="row-actions">${link}${use}</div>
+      </div>`;
+    })
+    .join("");
+  const back = rcFracture ? `<p><button class="chip-btn rs-back">${esc(T("rsBack"))}</button></p>` : "";
+  return `<h3>${esc(T("rsTitle"))}</h3><p class="muted small">${esc(T("rsHint"))}</p>${back}${rows}`;
+}
+
 function renderRecipe(r) {
   const tier = (m) => (m.tier ? `<span class="tier ${m.tier === 1 ? "great" : m.tier <= 2 ? "good" : "ok"}">T${m.tier}<small>/${m.tiers}</small></span>` : "");
   const targets = r.targets
@@ -412,6 +434,7 @@ function renderRecipe(r) {
   return `<h3>${esc(T("rcTargets"))} · ${esc(r.base)} · ilvl ${r.min_ilvl}+</h3>
     <p class="muted small">${esc(T("rcNeedHint"))}</p>
     <table class="modtable rc-targets"><tbody>${targets}</tbody></table>
+    ${renderStarts(r.starts)}
     <h3>${esc(T("rcSteps"))}</h3>${steps}${total}
     ${r.trade_url ? `<p><button id="rc-trade">${esc(T("rcTrade"))} ↗</button> <span class="muted small">${esc(T("rcTradeHint"))}</span></p>` : ""}
     ${r.total_ex != null ? `<div class="rc-buy"><label>${esc(T("rcBuyLabel"))} <input id="rc-buy" type="number" min="0" step="any" placeholder="${esc(T("rcBuyPh"))}" value="${rcBuy.v ?? ""}"></label> <select id="rc-buy-unit"><option value="div"${rcBuy.unit === "div" ? " selected" : ""}>div</option><option value="ex"${rcBuy.unit === "ex" ? " selected" : ""}>ex</option></select><div id="rc-buy-out">${buyVsCraft(r)}</div></div>` : ""}
@@ -442,10 +465,11 @@ async function buildRecipe(keep = false) {
   if (!text) return;
   if (!keep) {
     rcOptional = new Set();
+    rcFracture = null;
     rcBuy = { v: null, unit: rcBuy.unit };
   }
   try {
-    rcLast = await invoke("recipe_text", { text, optional: [...rcOptional], exclude: [...rcExclude] });
+    rcLast = await invoke("recipe_text", { text, optional: [...rcOptional], exclude: [...rcExclude], fracture: rcFracture });
     $("#recipe-result").innerHTML = renderRecipe(rcLast);
   } catch (e) {
     $("#recipe-result").innerHTML = `<div class="notice">${esc(e)}</div>`;
@@ -475,6 +499,12 @@ const fileToDataUrl = (f) =>
 
 $("#rc-go").addEventListener("click", () => buildRecipe());
 $("#recipe-result").addEventListener("click", (e) => {
+  const start = rcLast?.starts?.[e.target.closest(".rs-trade, .rs-use")?.dataset.i];
+  if (start && e.target.closest(".rs-trade")) return void invoke("open_link", { url: start.trade_url }).catch(showToast);
+  if (start || e.target.closest(".rs-back")) {
+    rcFracture = start ? start.fracture : null;
+    return void buildRecipe(true);
+  }
   const ex = e.target.closest(".rc-ex, .rc-unex");
   if (ex) {
     if (ex.classList.contains("rc-ex")) rcExclude.add(ex.dataset.item);

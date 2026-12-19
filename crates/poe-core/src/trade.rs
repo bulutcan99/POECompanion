@@ -112,6 +112,57 @@ pub fn search_lines(base: &str, class: &str, lines: &[&str], league: &str, ts: &
     format!("https://www.pathofexile.com/trade2/search/poe2/{}?q={}", urlencode(league), urlencode(&q.to_string()))
 }
 
+/// A search for the item a craft starts from.
+#[derive(Debug, Clone)]
+pub struct StartSearch {
+    /// Trade rarity option: "normal" | "magic" | "nonunique".
+    pub rarity: &'static str,
+    pub ilvl: u32,
+    /// Rune sockets at least.
+    pub sockets: Option<u32>,
+    /// Mod lines with the lowest value to accept.
+    pub stats: Vec<(String, Option<f64>)>,
+    /// One of the stats is enough.
+    pub any: bool,
+    /// The stats must be fractured.
+    pub fractured: bool,
+}
+
+/// Trade search for a starting item, never corrupted or mirrored. None when a mod line has no trade stat: the search
+/// would show bases without it.
+pub fn search_start(base: &str, class: &str, s: &StartSearch, league: &str, ts: &TradeStats) -> Option<String> {
+    let mut query = json!({
+        "status": { "option": "online" },
+        "type": base,
+        "filters": {
+            "type_filters": { "filters": { "rarity": { "option": s.rarity }, "ilvl": { "min": s.ilvl } } },
+            "misc_filters": { "filters": { "corrupted": { "option": "false" }, "mirrored": { "option": "false" } } }
+        }
+    });
+    if let Some(n) = s.sockets {
+        query["filters"]["equipment_filters"] = json!({ "filters": { "rune_sockets": { "min": n } } });
+    }
+    let mut filters = Vec::new();
+    for (line, low) in &s.stats {
+        let (id, _) = ts.lookup(line, local_class(class))?;
+        let id = if s.fractured { id.replacen("explicit.", "fractured.", 1) } else { id };
+        let mut f = json!({ "id": id, "disabled": false });
+        if let Some(v) = low {
+            f["value"] = json!({ "min": v });
+        }
+        filters.push(f);
+    }
+    if !filters.is_empty() {
+        query["stats"] = if s.any {
+            json!([{ "type": "count", "value": { "min": 1 }, "filters": filters }])
+        } else {
+            json!([{ "type": "and", "filters": filters }])
+        };
+    }
+    let q = json!({ "query": query, "sort": { "price": "asc" } });
+    Some(format!("https://www.pathofexile.com/trade2/search/poe2/{}?q={}", urlencode(league), urlencode(&q.to_string())))
+}
+
 fn rare_query(query: &mut Value, base: Option<&str>, class: &str, lines: &[&str], ts: &TradeStats) {
     if let Some(b) = base {
         query["type"] = json!(b);
@@ -158,6 +209,43 @@ fn urlencode(s: &str) -> String {
 mod tests {
     use super::*;
 
+    fn decode(u: &str) -> String {
+        let q = u.split("?q=").nth(1).unwrap();
+        let mut dec = String::new();
+        let b = q.as_bytes();
+        let mut i = 0;
+        while i < b.len() {
+            if b[i] == b'%' {
+                dec.push(u8::from_str_radix(&q[i + 1..i + 3], 16).unwrap() as char);
+                i += 3;
+            } else {
+                dec.push(b[i] as char);
+                i += 1;
+            }
+        }
+        dec
+    }
+
+    /// The search of the two-socket glove video (white, 2 sockets, not corrupted), and a fractured start.
+    #[test]
+    fn start_search_filters() {
+        let ts = TradeStats::load().unwrap();
+        let mut s = StartSearch { rarity: "normal", ilvl: 75, sockets: Some(2), stats: vec![], any: false, fractured: false };
+        let q: Value = serde_json::from_str(&decode(&search_start("Vaal Greaves", "Boots", &s, "Standard", &ts).unwrap())).unwrap();
+        let f = &q["query"]["filters"];
+        assert_eq!(f["type_filters"]["filters"]["rarity"]["option"], "normal");
+        assert_eq!(f["type_filters"]["filters"]["ilvl"]["min"], 75);
+        assert_eq!(f["equipment_filters"]["filters"]["rune_sockets"]["min"], 2);
+        assert_eq!(f["misc_filters"]["filters"]["corrupted"]["option"], "false");
+        s.stats = vec![("+150 to maximum Life".into(), Some(149.0))];
+        s.fractured = true;
+        let q: Value = serde_json::from_str(&decode(&search_start("Vaal Greaves", "Boots", &s, "Standard", &ts).unwrap())).unwrap();
+        assert_eq!(q["query"]["stats"][0]["filters"][0]["id"], "fractured.stat_3299347043");
+        assert_eq!(q["query"]["stats"][0]["filters"][0]["value"]["min"], 149.0);
+        s.stats = vec![("no such mod".into(), None)];
+        assert!(search_start("Vaal Greaves", "Boots", &s, "Standard", &ts).is_none());
+    }
+
     #[test]
     fn maps_common_stats() {
         let ts = TradeStats::load().unwrap();
@@ -190,19 +278,7 @@ mod tests {
             "Standard",
             &ts,
         );
-        let q = u.split("?q=").nth(1).unwrap();
-        let mut dec = String::new();
-        let b = q.as_bytes();
-        let mut i = 0;
-        while i < b.len() {
-            if b[i] == b'%' {
-                dec.push(u8::from_str_radix(&q[i + 1..i + 3], 16).unwrap() as char);
-                i += 3;
-            } else {
-                dec.push(b[i] as char);
-                i += 1;
-            }
-        }
+        let dec = decode(&u);
         assert!(
             dec.contains("Vaal Greaves") && dec.contains("explicit.stat_2250533757") && dec.contains("pseudo_total_elemental_resistance"),
             "{dec}"

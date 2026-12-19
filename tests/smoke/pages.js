@@ -59,6 +59,7 @@
     document.querySelector("#rc-text").value = "Item Class: Body Armour\nRarity: Rare\nTarget\nAustere Garb\n--------\nItem Level: 82\n--------\n+237 to maximum Life\n+55 to Spirit\n+25% to Chaos Resistance\n+33% to Cold Resistance\n+29 to Dexterity\n";
     document.querySelector("#rc-go").click();
     if (!(await until(() => document.querySelectorAll(".rc-ex").length > 0, 20000))) return false;
+    if (document.querySelectorAll(".rs").length < 3 || document.querySelectorAll(".rs-trade").length < 3) throw new Error("starting items missing");
     const btn = [...document.querySelectorAll(".rc-ex")].find((b) => /^Ancient /.test(b.dataset.item)) ?? document.querySelector(".rc-ex");
     const name = btn.dataset.item;
     btn.click();

@@ -2,10 +2,12 @@
 
 mod applog;
 mod assistant_cmd;
+mod gamelog;
 mod ocr;
 mod selftest;
 mod settings;
 mod updater;
+mod worn;
 
 use poe_core::{advisor, craft, data, guide, moddb, parser, prices, trade};
 use serde::Serialize;
@@ -39,6 +41,8 @@ struct AppState {
     hotkeys: RwLock<Option<Hotkeys>>,
     /// Last analysed item text, so a new target can re-run the analysis.
     last_text: RwLock<Option<String>>,
+    /// The items the player wears, to compare a copied one with.
+    worn: RwLock<worn::Worn>,
 }
 
 #[derive(Clone, Serialize)]
@@ -57,7 +61,10 @@ fn analyze_str(text: &str, archetype: Option<&str>, state: &AppState) -> Result<
     let ex = advisor::Extras { craft: Some(&cx), archetype, trade: Some((&state.trade, league.as_str())) };
     let mut a = advisor::analyze(item, &db, &data::all_recipes(&state.recipes, &state.families, &db), &state.mechanics, &ex);
     let profile = poe_core::waystone::Profile { es: st.waystone_es, uncapped: st.waystone_uncapped };
-    a.waystone = poe_core::waystone::check(text, st.lang, profile);
+    a.waystone = poe_core::waystone::check(text, st.lang, profile, &st.waystone_marks);
+    if a.wearable {
+        a.compare = worn::against(&state.worn.read().unwrap(), &a.item.item_class, text);
+    }
     if a.waystone.is_some() {
         // gear advice (copy with Ctrl+Alt+C, craft steps, trade) doesn't apply to a Waystone
         a.warnings.clear();
@@ -323,6 +330,80 @@ fn set_waystone_profile(es: bool, uncapped: bool, state: State<'_, AppState>) ->
     Ok(s.clone())
 }
 
+/// Marks a Waystone modifier as "deadly" or "ok" for this player; anything else takes the mark away.
+#[tauri::command]
+fn mark_waystone_mod(id: String, mark: String, state: State<'_, AppState>) -> Result<Settings, String> {
+    let mut s = state.settings.write().unwrap();
+    if poe_core::waystone::is_mark(&id, &mark) {
+        s.waystone_marks.insert(id, mark);
+    } else {
+        s.waystone_marks.remove(&id);
+    }
+    if let Some(d) = &state.data_dir {
+        settings::save(d, &s)?;
+    }
+    Ok(s.clone())
+}
+
+/// The modifiers the Waystone search builder offers.
+#[tauri::command]
+fn waystone_options(state: State<'_, AppState>) -> Vec<poe_core::waystone::SearchOption> {
+    let s = state.settings.read().unwrap().clone();
+    let profile = poe_core::waystone::Profile { es: s.waystone_es, uncapped: s.waystone_uncapped };
+    poe_core::waystone::search_options(profile, &s.waystone_marks)
+}
+
+/// Saves the last analysed item as the one worn in its slot.
+#[tauri::command]
+fn wear_last(state: State<'_, AppState>) -> Result<Vec<worn::WornItem>, String> {
+    let text = state.last_text.read().unwrap().clone().ok_or("Önce bir item analiz edin.")?;
+    let mut w = state.worn.write().unwrap();
+    worn::wear(&mut w, &text)?;
+    worn::save(state.data_dir.as_deref(), &w)?;
+    Ok(worn::list(&w))
+}
+
+#[tauri::command]
+fn worn_items(state: State<'_, AppState>) -> Vec<worn::WornItem> {
+    let w = state.worn.read().unwrap();
+    worn::list(&w)
+}
+
+#[tauri::command]
+fn remove_worn(class: String, index: usize, state: State<'_, AppState>) -> Result<Vec<worn::WornItem>, String> {
+    let mut w = state.worn.write().unwrap();
+    worn::remove(&mut w, &class, index);
+    worn::save(state.data_dir.as_deref(), &w)?;
+    Ok(worn::list(&w))
+}
+
+#[derive(Serialize)]
+struct GameProgress {
+    on: bool,
+    /// The game's log file was found.
+    found: bool,
+    place: Option<poe_core::gamelog::Place>,
+}
+
+/// The act the player is in, from the end of the game's log. Reads nothing while the setting is off.
+#[tauri::command]
+async fn game_progress(app: AppHandle) -> GameProgress {
+    if !app.state::<AppState>().settings.read().unwrap().game_log {
+        return GameProgress { on: false, found: false, place: None };
+    }
+    GameProgress { on: true, found: gamelog::find().is_some(), place: gamelog::place() }
+}
+
+#[tauri::command]
+fn set_game_log(on: bool, state: State<'_, AppState>) -> Result<Settings, String> {
+    let mut s = state.settings.write().unwrap();
+    s.game_log = on;
+    if let Some(d) = &state.data_dir {
+        settings::save(d, &s)?;
+    }
+    Ok(s.clone())
+}
+
 /// The build the assistant should know, saved without touching the shortcuts.
 #[tauri::command]
 fn set_assistant_build(build: String, state: State<'_, AppState>) -> Result<Settings, String> {
@@ -522,6 +603,35 @@ fn parse_hotkeys(s: &Settings, with_ai: bool) -> Result<Hotkeys, String> {
     Ok((item, mech, ai))
 }
 
+#[derive(Serialize)]
+struct HotkeyStatus {
+    /// "item" | "mechanics" | "assistant"
+    id: &'static str,
+    combo: String,
+    ok: bool,
+}
+
+/// Which of the saved shortcuts are really registered: another program may hold one, and startup then falls back.
+fn hotkey_statuses(s: &Settings, active: Option<Hotkeys>) -> Vec<HotkeyStatus> {
+    let (item, mech, ai) = match active {
+        Some((item, mech, ai)) => (Some(item), Some(mech), ai),
+        None => (None, None, None),
+    };
+    [("item", &s.hotkey_item, item), ("mechanics", &s.hotkey_mechanics, mech), ("assistant", &s.hotkey_assistant, ai)]
+        .into_iter()
+        // the assistant's shortcut is optional: an empty one isn't broken
+        .filter(|(id, combo, _)| *id != "assistant" || !combo.trim().is_empty())
+        .map(|(id, combo, key)| HotkeyStatus { id, combo: combo.clone(), ok: key.is_some() && settings::parse_hotkey(combo).ok() == key })
+        .collect()
+}
+
+#[tauri::command]
+fn hotkey_status(state: State<'_, AppState>) -> Vec<HotkeyStatus> {
+    let active = *state.hotkeys.read().unwrap();
+    let s = state.settings.read().unwrap().clone();
+    hotkey_statuses(&s, active)
+}
+
 fn hotkey_list(h: &Hotkeys) -> Vec<Shortcut> {
     [Some(h.0), Some(h.1), h.2].into_iter().flatten().collect()
 }
@@ -604,6 +714,7 @@ fn main() {
                 let _ = w.set_always_on_top(settings.always_on_top);
             }
             let hk_settings = settings.clone();
+            let worn = worn::load(data_dir.as_deref());
             let warnings: Vec<String> = [w1, w2, w3].into_iter().flatten().collect();
             for w in &warnings {
                 applog::warn(w);
@@ -623,6 +734,7 @@ fn main() {
                 settings: RwLock::new(settings),
                 hotkeys: RwLock::new(None),
                 last_text: RwLock::new(None),
+                worn: RwLock::new(worn),
             });
             updater::init(app.handle());
             app.manage(assistant_cmd::Assistant::default());
@@ -658,6 +770,13 @@ fn main() {
             analyze_clipboard,
             recipe_text,
             set_waystone_profile,
+            mark_waystone_mod,
+            waystone_options,
+            wear_last,
+            worn_items,
+            remove_worn,
+            game_progress,
+            set_game_log,
             set_assistant_build,
             ocr_image,
             ocr_clipboard,
@@ -672,6 +791,7 @@ fn main() {
             open_log_dir,
             get_settings,
             save_settings,
+            hotkey_status,
             whats_new,
             update_status,
             check_update,
@@ -705,6 +825,21 @@ mod tests {
         assert_eq!(item, settings::parse_hotkey("Ctrl+Shift+X").unwrap());
         assert!(ai.is_none());
         assert!(parse_hotkeys(&Settings::default(), true).unwrap().2.is_some());
+    }
+
+    #[test]
+    fn hotkey_status_names_the_ones_not_registered() {
+        let s = Settings::default();
+        let bad = |s: &Settings, active| hotkey_statuses(s, active).into_iter().filter(|h| !h.ok).map(|h| h.id).collect::<Vec<_>>();
+        assert!(bad(&s, Some(parse_hotkeys(&s, true).unwrap())).is_empty());
+        assert_eq!(bad(&s, Some(parse_hotkeys(&s, false).unwrap())), ["assistant"]);
+        assert_eq!(bad(&s, None), ["item", "mechanics", "assistant"]);
+        // startup fell back to the default item shortcut: the saved one doesn't work
+        let own = Settings { hotkey_item: "Ctrl+Alt+Q".into(), ..Settings::default() };
+        assert_eq!(bad(&own, Some(parse_hotkeys(&s, true).unwrap())), ["item"]);
+        // no assistant shortcut set: nothing to warn about
+        let none = Settings { hotkey_assistant: String::new(), ..Settings::default() };
+        assert!(bad(&none, Some(parse_hotkeys(&none, true).unwrap())).is_empty());
     }
 
     /// OCR on a real tooltip screenshot: OCR_IMG=path cargo test -p poe-companion ocr_reads -- --ignored --nocapture

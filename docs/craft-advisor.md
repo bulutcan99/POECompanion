@@ -56,7 +56,7 @@ Prices come from poe.ninja every 15 minutes and are cached on disk for offline u
 `data/routes.json` holds step-by-step routes per slot from cheap to expensive, each with a `source`. The app marks the step your item is on. Values that come from guides rather than game data are labelled `community`, `derived from rules` or `unverified`.
 
 ## 8. Target item → route
-In the Craft tab, paste a screenshot of an item you want (Win+Shift+S, then Ctrl+V in the box), pick an image file, or enter its text. Windows' built-in OCR (`Windows.Media.Ocr`) reads the image on your computer; the app rebuilds the item text (base by name, mods matched to the game's mod lines, common misreads such as "%" read as "96" fixed) and you can correct it before building the route.
+On the Craft page, under *Make the item I want*, paste a screenshot of an item (Win+Shift+S, then Ctrl+V anywhere on the page), pick an image file, or enter its text. Windows' built-in OCR (`Windows.Media.Ocr`) reads the image on your computer; the app rebuilds the item text (base by name, mods matched to the game's mod lines, common misreads such as "%" read as "96" fixed) and you can correct it before building the route.
 
 The route follows the 1.0 meta crafts:
 1. **Base:** a white base of that type at the item level the best target tier needs. A fractured target mod means buying a base with it fractured.

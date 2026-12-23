@@ -23,6 +23,10 @@ pub struct Settings {
     pub waystone_es: bool,
     /// Waystone check: resistances not capped (extra elemental damage counts as deadly).
     pub waystone_uncapped: bool,
+    /// Waystone modifiers the player marked themself: family -> "deadly" | "ok".
+    pub waystone_marks: poe_core::waystone::Marks,
+    /// Follow the act from the game's log file (read only, off until the player turns it on).
+    pub game_log: bool,
     /// The player's build in their words, sent with each assistant question.
     pub assistant_build: String,
     pub onboarded: bool,
@@ -50,6 +54,8 @@ impl Default for Settings {
             always_on_top: true,
             waystone_es: false,
             waystone_uncapped: false,
+            waystone_marks: Default::default(),
+            game_log: false,
             assistant_build: String::new(),
             onboarded: false,
             last_seen_version: String::new(),

@@ -8,18 +8,19 @@
 ## In game
 - Play in **Windowed Fullscreen** or **Windowed** so the overlay can sit on top. The game client must be in **English**: item text is read in English.
 - Hover an item and press `Ctrl+C`. `Ctrl+Alt+C` (advanced copy) also copies which mods are prefixes and suffixes, so results are more exact.
-- Press `Ctrl+Shift+D`: the window comes up with the analysis. `Ctrl+Shift+A` opens the Mechanics tab. `Ctrl+Shift+X` opens the AI assistant with the copied item and a question ready (with your own API key). `Esc` hides the window.
-- A copied **Waystone** gets a map check instead: which modifiers are deadly for you and whether to run it.
-- No game open? Paste the item text into the box on the Item tab and press **Analyse**.
+- Press `Ctrl+Shift+D`: the window comes up with the analysis. `Ctrl+Shift+A` opens the Prices page. `Ctrl+Shift+X` opens the AI assistant with the copied item and a question ready (with your own API key). `Esc` hides the window.
+- Press **I'm wearing this** on the gear you wear. Later items for the same slot are compared with it.
+- A copied **Waystone** gets a map check instead: which modifiers are deadly for you and whether to run it. Mark a modifier *Deadly* or *Fine* yourself and it is remembered. The Waystone page also builds a stash search from the modifiers and tier you pick.
+- No game open? Paste the item text into the box on the Item page and press **Analyze**, or press **Try a sample item**.
 
-## The tabs
-| Tab | What it does |
+## The pages
+| Page | What it does |
 |---|---|
-| **Item** | The verdict, mod table, next steps, missing mods and craft routes for the last copied item. Change the **Goal** to re-run it for another build. **Search similar on trade** opens the trade site. For a Waystone: each modifier's danger, AVOID / CAREFUL / RUN IT and a stash search string. |
-| **Craft** | Planner: pick a slot, goal, base and item level to see what can roll and the routes to make it. Paste a finished item for its route and for what to start from (a magic, fractured, extra-socket or plain white base, each with a trade search); in the shopping list, *skip* a currency you don't have and the route goes another way. |
-| **Mechanics** | Reward tiers of league mechanics with their current value. |
-| **Profits** | Currency conversions sorted by profit at current prices. |
-| **Settings** | Language, league, shortcuts, league mechanics, always on top, and About (version, updates, bug report, diagnostics). |
+| **Home** | Asks what you want to do and opens the right page. Warns when a shortcut doesn't work because another program holds it. |
+| **Item** | The verdict and best next steps for the last copied item; the mod table, missing mods and craft routes open on a click. Change the **Goal** to re-run it for another build. **Search similar on trade** opens the trade site. For a Waystone: each modifier's danger, AVOID / CAREFUL / RUN IT and a stash search string. |
+| **Craft** | *Which mods can roll?*: pick a slot, goal, base and item level to see what can roll and the routes to make it. *Make the item I want*: paste a finished item (Ctrl+V anywhere on the page) for its route and for what to start from (a magic, fractured, extra-socket or plain white base, each with a trade search); in the shopping list, *skip* a currency you don't have and the route goes another way. |
+| **Prices** | What currency and the rewards of league mechanics are worth, with one search over all of them, and currency conversions sorted by profit. |
+| **Settings** (⚙ in the top bar) | Language, league, shortcuts, league mechanics, always on top, and About (version, updates, bug report, diagnostics). |
 
 ## Settings
 - **Language:** a fresh install starts in Turkish when Windows is set to Turkish and in English otherwise.

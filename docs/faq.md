@@ -1,7 +1,7 @@
 # FAQ and troubleshooting
 
 **Can I get banned for this?**
-PoE Companion stays within GGG's third-party tool policy: it doesn't read game memory or files and doesn't send input to the game; one key press reads the clipboard once. Tools that work this way have been used for years. Still, only GGG decides what is allowed.
+PoE Companion stays within GGG's third-party tool policy: it doesn't read game memory and doesn't send input to the game; one key press reads the clipboard once. It reads the game's log file only if you turn on act tracking. Tools that work this way have been used for years. Still, only GGG decides what is allowed.
 
 **Windows SmartScreen blocks the installer.**
 The installer isn't code-signed yet. Click **More info → Run anyway**. You can check the download against the SHA-256 on the release page.

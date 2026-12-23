@@ -24,9 +24,11 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Craft planlayıcı:** slot, hedef, base ve ilvl seç; hangi modların hangi tier'a kadar gelebildiğini gör.
 - **Unique fiyatı:** kopyaladığın unique'in poe.ninja fiyatı; base (ör. Runemastered) ve corruption'a göre eşleşir, ilan sayısıyla birlikte.
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.
-- **Mekanikler ve Fırsatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
+- **Fiyatlar:** mekanik ödüllerinin tier'ı ve değeri; currency dönüşümlerinin anlık kârı.
 - **Rehber:** deneyimli oyuncuların bildikleri, dört bölümde: para kazanma, işaretleyerek ilerlediğin endgame yol haritası, leveling ve yeni başlayana uygun buildler, loot (neyi toplamalı, rare'i ne değerli yapar). PoE2 1.0 için, kaynaklı. Leveling bölümü vendor arama metni de üretir: hareket hızı, resist ya da +skill seviyesi işaretle, metni vendor penceresine yapıştır.
-- **Waystone kontrolü:** bir Waystone kopyala: her mod ölümcül / zor / can sıkıcı / sorun yok diye nedeniyle işaretlenir, map AÇMA / DİKKAT / AÇ kararı alır (işaretlersen ES build'ine ya da capli olmayan resist'lere göre). Ölümcül modsuz Waystone'ları stash'te vurgulayan arama metni de verir.
+- **Giydiğinle karşılaştırma:** giydiğin item'ı tek tıkla kaydet; o yuva için kopyaladığın sonraki item *Tak / Sana kalmış / Takma* kararını, kazandığın ve kaybettiğin değerlerle birlikte alır.
+- **Leveling'de tek iş:** act'inde sıradaki iş büyük yazıyla durur, yaptıkça işaretlersin. İstersen act'ini oyunun log dosyasından takip eder.
+- **Waystone kontrolü:** bir Waystone kopyala: her mod ölümcül / zor / can sıkıcı / sorun yok diye nedeniyle işaretlenir, map tek satırlık bir karar alır ("2 ölümcül mod", "Aç"), modları kendin de ölümcül ya da sorun yok diye işaretleyebilirsin (işaretlersen ES build'ine ya da capli olmayan resist'lere göre). Ölümcül modsuz Waystone'ları stash'te vurgulayan arama metni de verir.
 - **AI asistan** (isteğe bağlı): bir PoE koçuna her şeyi sor; PoE sitelerinde arar, canlı fiyatlara ve son item'ına bakar, craft rotasını uygulamanın kendi motoruyla çıkarır, build'ini yazarsan ona göre cevap verir ve kaynak gösterir. Oyunda: item'ın üstünde `Ctrl+C`, sonra `Ctrl+Shift+X`. Kendi Anthropic API anahtarınla çalışır.
 
 ## Kurulum
@@ -37,7 +39,7 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çıkınca haber verir; **Güncelle**'ye basınca indirir, imzasını doğrular, kurar ve yeniden açılır.
 
 ## Güvenli tasarım
-- [GGG'nin üçüncü parti araç politikasına](https://www.pathofexile.com/developer/docs#policy) uyar: oyunun belleğini ya da dosyalarını okumaz, oyuna tuş veya fare girdisi göndermez. Bir kısayol basışı panoyu bir kez okur, o kadar.
+- [GGG'nin üçüncü parti araç politikasına](https://www.pathofexile.com/developer/docs#policy) uyar: oyunun belleğini okumaz, oyuna tuş veya fare girdisi göndermez. Oyunun log dosyasını yalnızca act takibini açarsan okur. Bir kısayol basışı panoyu bir kez okur, o kadar.
 - Yalnızca fiyatlar için [poe.ninja](https://poe.ninja/poe2)'ya ve güncelleme denetimi için GitHub'a bağlanır; isteğe bağlı AI asistan ise yalnızca kendi anahtarınla ve sen sorduğunda Anthropic'e bağlanır. Telemetri yok, hesap yok.
 - Trade API'sine istek atmaz; trade aramaları senin tarayıcında açılır.
 - *Hedef → rota* için yapıştırdığın ekran görüntüsünü Windows'un yerleşik OCR'ı bilgisayarında okur; görüntü hiçbir yere yüklenmez.

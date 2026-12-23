@@ -8,58 +8,96 @@
 </head>
 <body>
   <header>
-    <div class="brand">PoE Companion</div>
+    <button id="brand" class="brand" data-i18n-title="tabHome" title="Ana sayfa">PoE Companion</button>
     <div id="status" class="status" role="status" data-i18n="loadingPrices">Fiyatlar yükleniyor…</div>
     <button id="upd-pill" class="pill-btn" hidden data-i18n-title="updTip"></button>
     <button id="refresh" class="icon" data-i18n-title="refresh" title="Fiyatları yenile" aria-label="Fiyatları yenile">⟳</button>
+    <button class="icon tab-icon" data-tab="settings" data-i18n-title="tabSettings" title="Ayarlar" aria-label="Ayarlar">⚙</button>
     <button id="hide" class="icon" data-i18n-title="hide" title="Gizle (Esc)" aria-label="Gizle">✕</button>
   </header>
 
   <nav role="tablist">
-    <button class="tab active" data-tab="item" role="tab" data-i18n="tabItem">Item</button>
-    <button class="tab" data-tab="craft" role="tab" data-i18n="tabCraft" data-i18n-title="craftIntro">Craft</button>
+    <button class="tab active" data-tab="home" role="tab" data-i18n="tabHome">Ana sayfa</button>
+    <button class="tab" data-tab="item" role="tab" data-i18n="tabItem">Item</button>
+    <button class="tab" data-tab="craft" role="tab" data-i18n="tabCraft">Craft</button>
+    <button class="tab" data-tab="prices" role="tab" data-i18n="tabPrices">Fiyatlar</button>
     <button class="tab" data-tab="guide" role="tab" data-i18n="tabGuide">Rehber</button>
     <button class="tab" data-tab="assistant" role="tab" data-i18n="tabAssistant">Asistan</button>
-    <button class="tab" data-tab="mechanics" role="tab" data-i18n="tabMechanics">Mekanikler</button>
-    <button class="tab" data-tab="opps" role="tab" data-i18n="tabOpps" data-i18n-title="oppsIntro">Fırsatlar</button>
-    <button class="tab" data-tab="settings" role="tab" data-i18n="tabSettings">Ayarlar</button>
   </nav>
 
   <main>
+    <!-- ANA SAYFA -->
+    <section id="tab-home" class="panel active">
+      <div id="home-notices"></div>
+      <div id="hk-warn" class="notice hk-warn" role="alert" hidden>
+        <span id="hk-warn-text"></span>
+        <button id="hk-warn-btn" data-i18n="hkWarnBtn">Kısayolu değiştir</button>
+      </div>
+      <div id="whatsnew" class="card" hidden>
+        <h2 id="whatsnew-title"></h2>
+        <div id="whatsnew-body" class="changelog"></div>
+        <button id="whatsnew-done" class="primary" data-i18n="obDone">Anladım</button>
+      </div>
+      <h1 data-i18n="homeTitle">Ne yapmak istiyorsun?</h1>
+      <h2 class="group" data-i18n="homeHave">Elimde bir şey var</h2>
+      <div class="go-grid">
+        <button class="go" data-go="worth"><strong data-i18n="goWorth">Bu item değerli mi?</strong><span data-i18n="goWorthD">Satmak, craft etmek ya da vendor'a vermek</span></button>
+        <button class="go" data-go="waystone"><strong data-i18n="goWaystone">Bu Waystone'u açayım mı?</strong><span data-i18n="goWaystoneD">Hangi modları seni öldürür</span></button>
+        <button class="go" data-go="drop"><strong data-i18n="goDrop">Düşen şey kaç para?</strong><span data-i18n="goDropD">Currency ve mekanik ödüllerinin fiyatı</span></button>
+        <button class="go" data-go="convert"><strong data-i18n="goConvert">Currency'mi neye çevireyim?</strong><span data-i18n="goConvertD">Kâr bırakan dönüşümler</span></button>
+      </div>
+      <h2 class="group" data-i18n="homeWant">Bir şey yapmak istiyorum</h2>
+      <div class="go-grid">
+        <button class="go" data-go="craft"><strong data-i18n="goCraft">Item craft etmek</strong><span data-i18n="goCraftD">Adım adım rota, şans ve maliyet</span></button>
+        <button class="go" data-go="money"><strong data-i18n="goMoney">Para kazanmak</strong><span data-i18n="goMoneyD">Farm yöntemleri ve ne kadar yatırım istedikleri</span></button>
+        <button class="go" data-go="level"><strong data-i18n="goLevel">Karakter seviyelemek</strong><span data-i18n="goLevelD">Act act yapılacaklar ve kolay buildler</span></button>
+        <button class="go" data-go="endgame"><strong data-i18n="goEndgame">Endgame'de ilerlemek</strong><span data-i18n="goEndgameD">İşaretleyerek gittiğin yol haritası</span></button>
+        <button class="go" data-go="vendor"><strong data-i18n="goVendor">Vendor'da iyi item bulmak</strong><span data-i18n="goVendorD">Vendor penceresine yapıştıracağın arama metni</span></button>
+        <button class="go" data-go="ask"><strong data-i18n="goAsk">Soru sormak</strong><span data-i18n="goAskD">AI asistan, kendi API anahtarınla</span></button>
+      </div>
+      <div id="onboarding" class="card" hidden>
+        <h2 data-i18n="obTitle">Oyundayken en hızlı yol</h2>
+        <ol class="steps">
+          <li data-i18n-html="ob1">Oyunda item'ın üzerine gel ve <kbd>Ctrl+C</kbd> bas.</li>
+          <li data-i18n-html="ob2">Sonra <kbd class="hk-item">Ctrl+Shift+D</kbd> bas: PoE Companion açılır.</li>
+          <li data-i18n="ob3">Kararı (sat / craft / vendor) ve sıradaki en iyi adımı maliyetiyle görürsün.</li>
+        </ol>
+        <p class="muted" data-i18n="obTip">İpucu: Ctrl+Alt+C prefix/suffix bilgisini de kopyalar; sonuç daha kesin olur.</p>
+        <button id="ob-done" class="primary" data-i18n="obDone">Anladım</button>
+      </div>
+      <p id="home-tip" class="muted" data-i18n-html="homeTip" hidden></p>
+    </section>
+
     <!-- ITEM -->
-    <section id="tab-item" class="panel active">
+    <section id="tab-item" class="panel">
       <div id="item-empty">
-        <div id="whatsnew" class="card" hidden>
-          <h2 id="whatsnew-title"></h2>
-          <div id="whatsnew-body" class="changelog"></div>
-          <button id="whatsnew-done" class="primary" data-i18n="obDone">Anladım</button>
-        </div>
-        <div id="onboarding" class="card" hidden>
-          <h2 data-i18n="obTitle">Nasıl kullanılır</h2>
-          <ol class="steps">
-            <li data-i18n-html="ob1">Oyunda item'ın üzerine gel ve <kbd>Ctrl+C</kbd> bas.</li>
-            <li data-i18n-html="ob2">Sonra <kbd id="ob-hotkey">Ctrl+Shift+D</kbd> bas: PoE Companion açılır.</li>
-            <li data-i18n="ob3">Kararı (sat / craft / vendor) ve sıradaki en iyi adımı maliyetiyle görürsün.</li>
-          </ol>
-          <p class="muted" data-i18n="obTip">İpucu: Ctrl+Alt+C prefix/suffix bilgisini de kopyalar; sonuç daha kesin olur.</p>
-          <button id="ob-done" class="primary" data-i18n="obDone">Anladım</button>
-        </div>
+        <h1 id="item-title"></h1>
+        <p id="item-intro" class="intro"></p>
         <div class="card">
           <p class="lead"><kbd>Ctrl+C</kbd> → <kbd class="hk-item">Ctrl+Shift+D</kbd></p>
-          <p class="muted" data-i18n="emptyHint">Oyunda bir item kopyala ve kısayola bas. Ya da metni aşağıya yapıştır.</p>
+          <p class="muted" data-i18n="emptyHint">Oyunda kopyala, sonra kısayola bas. Ya da metni aşağıya yapıştır.</p>
           <label for="paste" class="label" data-i18n="pasteLabel">Item metni</label>
           <textarea id="paste" rows="7" data-i18n-ph="pastePh" placeholder="Item metnini buraya yapıştır…"></textarea>
-          <button id="analyze-paste" class="primary" data-i18n="analyze">Analiz et</button>
+          <div class="row-actions">
+            <button id="analyze-paste" class="primary" data-i18n="analyze">Analiz et</button>
+            <button id="item-sample"></button>
+          </div>
         </div>
+        <div id="ws-build" hidden></div>
+        <div id="worn-box"></div>
       </div>
       <div id="item-result" hidden></div>
     </section>
 
     <!-- CRAFT PLANLAYICI -->
     <section id="tab-craft" class="panel">
+      <p class="intro" data-i18n="introCraft">Craft etmek istediğin item'ın adımlarını ya da bir base'e gelebilecek modları gösterir.</p>
+      <div class="seg">
+        <button class="seg-btn active" data-craft="route" data-i18n="cRoute">İstediğim item'ı yap</button>
+        <button class="seg-btn" data-craft="mods" data-i18n="cMods">Hangi modlar gelebilir?</button>
+      </div>
       <div class="card" id="recipe-card">
-        <h2 data-i18n="rcTitle">Hedef item → craft rotası</h2>
-        <p class="muted" data-i18n="rcHint">Yapmak istediğin item'ın ekran görüntüsünü yapıştır (Win+Shift+S, sonra Ctrl+V) ya da metnini gir: beyaz base'ten başlayarak hangi orb, omen, essence ve kemiği hangi sırayla kullanacağını, şansını ve maliyetini gösterir.</p>
+        <p data-i18n="rcHint">İstediğin item'ın ekran görüntüsünü al (Win+Shift+S) ve bu sayfada Ctrl+V'ye bas, ya da metnini gir.</p>
         <div class="row-actions">
           <button id="rc-clip" data-i18n="rcClip">Panodaki görüntüyü oku</button>
           <button id="rc-file-btn" data-i18n="rcFile">Görüntü seç…</button>
@@ -71,6 +109,8 @@
         <button id="rc-go" class="primary" data-i18n="rcGo">Rota çıkar</button>
         <div id="recipe-result"></div>
       </div>
+      <div id="planner" hidden>
+      <p class="muted" data-i18n="craftIntro"></p>
       <div class="form-grid">
         <label><span data-i18n="slot">Slot</span><select id="c-class"></select></label>
         <label><span data-i18n="target">Hedef</span><select id="c-arch"></select></label>
@@ -78,12 +118,13 @@
         <label><span data-i18n="ilvl">Item level</span><input id="c-ilvl" type="number" min="1" max="100" value="82" /></label>
       </div>
       <div id="craft-result"></div>
+      </div>
     </section>
 
-    <!-- MEKANIKLER -->
     <!-- REHBER -->
     <section id="tab-guide" class="panel">
-      <div class="seg" role="tablist" aria-label="Rehber">
+      <p class="intro" data-i18n="introGuide">Deneyimli oyuncuların bildikleri, konu konu. Birini seç, başlıklara tıkladıkça ayrıntı açılır.</p>
+      <div class="seg">
         <button class="seg-btn active" data-guide="farming" data-i18n="gFarming">Para kazanma</button>
         <button class="seg-btn" data-guide="endgame" data-i18n="gEndgame">Endgame</button>
         <button class="seg-btn" data-guide="leveling" data-i18n="gLeveling">Leveling ve build</button>
@@ -95,9 +136,9 @@
 
     <!-- ASISTAN -->
     <section id="tab-assistant" class="panel">
+      <p class="intro" data-i18n="aiIntro">Sorularını cevaplayan bir PoE koçu: web'de arar, canlı fiyatlara, son item'ına ve uygulamanın rehberlerine bakar.</p>
       <div id="ai-setup" class="card" hidden>
-        <h2 data-i18n="aiTitle">AI asistan</h2>
-        <p data-i18n="aiIntro">Sorularını cevaplayan bir PoE koçu: web'de arar, canlı fiyatlara, son item'ına ve uygulamanın rehberlerine bakar.</p>
+        <h2 data-i18n="aiTitle">Başlamak için API anahtarını gir</h2>
         <p class="muted" data-i18n="aiPrivacy">Kendi Anthropic API anahtarınla çalışır; ücret senin hesabına yazılır. Yalnızca sen bir şey sorduğunda soru (yazdıysan build notun, gerekirse son item'ın) Anthropic'e gönderilir. Anahtar Windows Kimlik Bilgisi Yöneticisi'nde saklanır, hiçbir dosyaya yazılmaz.</p>
         <label class="wide"><span data-i18n="aiKey">API anahtarı</span><input id="ai-key" type="password" autocomplete="off" placeholder="sk-ant-…" /></label>
         <div class="row-actions">
@@ -108,12 +149,6 @@
       </div>
       <div id="ai-chat" hidden>
         <div id="ai-log" aria-live="polite"></div>
-        <details class="ai-build"><summary data-i18n="aiBuild">Build'in (asistan bunu bilir)</summary>
-          <textarea id="ai-build" rows="2" maxlength="400" data-i18n-ph="aiBuildPh" placeholder="ör. Gas Arrow Infiltrator, 2k life + 2k ES, T15 map, bütçe 20 div"></textarea>
-          <div class="row-actions"><button id="ai-build-save" class="ghost" data-i18n="save">Kaydet</button><span id="ai-build-msg" class="muted small" role="status"></span></div>
-        </details>
-        <div id="ai-chips" class="chips"></div>
-        <p class="muted small" data-i18n-html="aiHotkeyHint">Oyunda: item'ın üstünde <kbd>Ctrl+C</kbd>, sonra <kbd class="hk-ai">Ctrl+Shift+X</kbd>: asistan o item'la açılır.</p>
         <div class="card ai-input">
           <textarea id="ai-q" rows="3" data-i18n-ph="aiAskPh" placeholder="Sor: bu item'la ne yapmalıyım? 50 ex ile nasıl para kasarım?"></textarea>
           <div class="row-actions">
@@ -124,10 +159,23 @@
           </div>
           <p id="ai-meta" class="muted small"></p>
         </div>
+        <div id="ai-chips" class="chips"></div>
+        <details class="ai-build"><summary data-i18n="aiBuild">Build'in (asistan bunu bilir)</summary>
+          <textarea id="ai-build" rows="2" maxlength="400" data-i18n-ph="aiBuildPh" placeholder="ör. Gas Arrow Infiltrator, 2k life + 2k ES, T15 map, bütçe 20 div"></textarea>
+          <div class="row-actions"><button id="ai-build-save" class="ghost" data-i18n="save">Kaydet</button><span id="ai-build-msg" class="muted small" role="status"></span></div>
+        </details>
+        <p class="muted small" data-i18n-html="aiHotkeyHint">Oyunda: item'ın üstünde <kbd>Ctrl+C</kbd>, sonra <kbd class="hk-ai">Ctrl+Shift+X</kbd>: asistan o item'la açılır.</p>
       </div>
     </section>
 
-    <section id="tab-mechanics" class="panel">
+    <!-- FIYATLAR -->
+    <section id="tab-prices" class="panel">
+      <p class="intro" data-i18n="introPrices">Düşen currency ve mekanik ödüllerinin güncel değeri, ve hangisini neye çevirince kâr kaldığı.</p>
+      <div class="seg">
+        <button class="seg-btn active" data-prices="rewards" data-i18n="pRewards">Ne kaç para?</button>
+        <button class="seg-btn" data-prices="convert" data-i18n="pConvert">Kârlı dönüşümler</button>
+      </div>
+      <div id="prices-rewards">
       <div class="toolbar">
         <select id="mech-select" aria-label="Mekanik"></select>
         <input id="mech-search" type="search" data-i18n-ph="search" placeholder="Ara…" aria-label="Ara" />
@@ -141,15 +189,17 @@
         <thead><tr><th data-i18n="colItem">Item</th><th>Tier</th><th class="num" data-i18n="colValue">Değer</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
-    </section>
-
-    <!-- FIRSATLAR -->
-    <section id="tab-opps" class="panel">
-      <div id="opps"></div>
+      <p id="mech-more" class="muted small"></p>
+      </div>
+      <div id="prices-convert" hidden>
+        <p class="muted" data-i18n="oppsIntro"></p>
+        <div id="opps"></div>
+      </div>
     </section>
 
     <!-- AYARLAR -->
     <section id="tab-settings" class="panel">
+      <p class="intro" data-i18n="introSettings">Dil, lig ve kısayollar. En altta sürüm, güncelleme ve hata bildirme var.</p>
       <div class="card">
         <h2 data-i18n="setGeneral">Genel</h2>
         <div class="form-grid">

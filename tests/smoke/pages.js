@@ -1,5 +1,5 @@
 // CI smoke test, run inside the real app window (PC_SELFTEST, see src-tauri/src/selftest.rs).
-// Opens every tab, analyses a sample item, builds a craft plan and reports JS errors back to the app.
+// Opens every page (Home buttons too), analyses a sample item, builds a craft plan and reports JS errors back to the app.
 (async () => {
   const errors = [];
   const checks = {};
@@ -26,9 +26,31 @@
       errors.push(`${name}: ${e && e.message ? e.message : e}`);
     }
   };
-  const tab = (name) => document.querySelector(`.tab[data-tab="${name}"]`).click();
+  const tab = (name) => document.querySelector(`[data-tab="${name}"]`).click();
+  const seg = (attr, value) => document.querySelector(`.seg-btn[data-${attr}="${value}"]`).click();
+  const shown = (name) => document.querySelector(`#tab-${name}`).classList.contains("active");
 
   await step("page loaded", () => until(() => document.querySelector(".tab") && typeof openTab === "function"));
+
+  // the app starts on Home; every button there opens a page
+  await step("home page", async () => {
+    if (!shown("home")) return false;
+    const pages = { worth: "item", waystone: "item", drop: "prices", convert: "prices", craft: "craft", money: "guide", level: "guide", endgame: "guide", vendor: "guide", ask: "assistant" };
+    const buttons = [...document.querySelectorAll("[data-go]")];
+    if (buttons.length !== Object.keys(pages).length) throw new Error(`${buttons.length} buttons`);
+    for (const b of buttons) {
+      tab("home");
+      b.click();
+      if (!(await until(() => shown(pages[b.dataset.go])))) throw new Error(`${b.dataset.go} doesn't open ${pages[b.dataset.go]}`);
+    }
+    return true;
+  });
+
+  await step("sample item", async () => {
+    tab("item");
+    document.querySelector("#item-sample").click();
+    return until(() => document.querySelector("#item-result .verdict") && document.querySelectorAll("#item-result .step").length > 0);
+  });
 
   await step("item analysis", async () => {
     tab("item");
@@ -47,15 +69,68 @@
     const es = document.querySelector("#ws-es");
     es.checked = true;
     es.dispatchEvent(new Event("change"));
-    return until(() => document.querySelectorAll(".ws-d.deadly").length === 2);
+    if (!(await until(() => document.querySelectorAll(".ws-mods .ws-d.deadly").length === 2))) return false;
+    // the player's own mark wins, and a second press takes it away
+    const mark = () => document.querySelector('.mark[data-mark="ok"][data-id="max_res"]');
+    mark().click();
+    if (!(await until(() => mark().getAttribute("aria-pressed") === "true" && document.querySelectorAll(".ws-mods .ws-d.deadly").length === 1))) throw new Error("mark not kept");
+    mark().click();
+    return until(() => mark().getAttribute("aria-pressed") === "false" && document.querySelectorAll(".ws-mods .ws-d.deadly").length === 2);
+  });
+
+  await step("waystone search builder", async () => {
+    tab("home");
+    document.querySelector('[data-go="waystone"]').click();
+    if (!(await until(() => document.querySelectorAll("#ws-build .wsb-list li").length > 10))) return false;
+    if (!/um pl/.test(document.querySelector("#wsb-out").textContent)) throw new Error("deadly modifier not avoided by default");
+    const tier = document.querySelector("#wsb-tier");
+    tier.value = "15";
+    tier.dispatchEvent(new Event("change"));
+    const text = document.querySelector("#wsb-out").textContent;
+    localStorage.removeItem("pc.waystoneSearch");
+    return /"tier: 1\[5-9\]"$/.test(text);
+  });
+
+  await step("compare with the worn item", async () => {
+    const boots = (name, ms, fire) => `Item Class: Boots\nRarity: Rare\n${name}\nDragonscale Boots\n--------\nItem Level: 82\n--------\n${ms}% increased Movement Speed\n+${fire}% to Fire Resistance\n`;
+    const analyze = (text) => {
+      document.querySelector("#paste").value = text;
+      document.querySelector("#analyze-paste").click();
+    };
+    tab("item");
+    analyze(boots("Old Track", 10, 20));
+    if (!(await until(() => document.querySelector("#wear-btn") && /Old Track/.test(document.querySelector("#item-result").textContent)))) return false;
+    document.querySelector("#wear-btn").click();
+    if (!(await until(() => document.querySelector("#item-result .notice.good")))) throw new Error("not saved as worn");
+    analyze(boots("New Track", 30, 40));
+    const ok = await until(() => document.querySelector(".compare.wear") && document.querySelectorAll(".cmp .up").length === 2);
+    await T.core.invoke("remove_worn", { class: "Boots", index: 0 });
+    return ok;
+  });
+
+  await step("leveling: next thing to do", async () => {
+    tab("guide");
+    seg("guide", "leveling");
+    if (!(await until(() => document.querySelector("#now-card .now-step")))) return false;
+    document.querySelector('[data-act="2"]').click();
+    const first = document.querySelector(".now-step").textContent;
+    document.querySelector("[data-now-done]").click();
+    const moved = document.querySelector(".now-step").textContent !== first;
+    // the game log is off until the player turns it on
+    const p = await T.core.invoke("game_progress");
+    localStorage.removeItem("pc.checklist");
+    localStorage.removeItem("pc.act");
+    return moved && p.on === false && p.place === null;
   });
 
   await step("craft planner", async () => {
     tab("craft");
+    seg("craft", "mods");
     return until(() => document.querySelector("#c-class").options.length > 5 && document.querySelector("#craft-result").textContent.length > 100);
   });
 
   await step("craft route and skipping a currency", async () => {
+    seg("craft", "route");
     document.querySelector("#rc-text").value = "Item Class: Body Armour\nRarity: Rare\nTarget\nAustere Garb\n--------\nItem Level: 82\n--------\n+237 to maximum Life\n+55 to Spirit\n+25% to Chaos Resistance\n+33% to Cold Resistance\n+29 to Dexterity\n";
     document.querySelector("#rc-go").click();
     if (!(await until(() => document.querySelectorAll(".rc-ex").length > 0, 20000))) return false;
@@ -91,7 +166,7 @@
     tab("guide");
     for (const t of ["farming", "endgame", "leveling", "loot"]) {
       document.querySelector(`.seg-btn[data-guide="${t}"]`).click();
-      if (!(await until(() => document.querySelector(".seg-btn.active").dataset.guide === t && document.querySelectorAll("#guide-body .card").length > 1))) return false;
+      if (!(await until(() => document.querySelector(".seg-btn[data-guide].active").dataset.guide === t && document.querySelectorAll("#guide-body .card").length > 1))) return false;
     }
     return true;
   });
@@ -101,15 +176,15 @@
     return until(() => !document.querySelector("#ai-setup").hidden || !document.querySelector("#ai-chat").hidden);
   });
 
-  await step("mechanics tab", async () => {
-    tab("mechanics");
-    return until(() => document.querySelector("#mech-select").options.length > 0);
+  await step("prices page", async () => {
+    tab("prices");
+    seg("prices", "rewards");
+    if (!(await until(() => document.querySelector("#mech-select").options.length > 1))) return false;
+    seg("prices", "convert");
+    return until(() => !document.querySelector("#prices-convert").hidden && document.querySelector("#opps").children.length > 0);
   });
 
-  await step("opportunities tab", async () => {
-    tab("opps");
-    return until(() => document.querySelector("#opps").children.length > 0);
-  });
+  await step("shortcut status", async () => (await T.core.invoke("hotkey_status")).length >= 2);
 
   await step("settings tab", async () => {
     tab("settings");

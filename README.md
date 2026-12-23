@@ -27,9 +27,11 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Craft planner** | Pick a slot, goal, base and item level: see which mods can roll and up to which tier. |
 | **Unique prices** | poe.ninja's price for the unique you copied, matched by base (e.g. Runemastered) and corruption, with its listing count. |
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |
-| **Mechanics and profits** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
+| **Prices** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
 | **Guide** | What experienced players know, in four parts: making currency, an endgame roadmap you tick off, leveling and beginner builds, and loot (what to pick up, what makes a rare valuable). Sourced, for PoE2 1.0. Leveling also builds a vendor search text: tick movement speed, resistances or +skill levels and paste it into the vendor window. |
-| **Waystone check** | Copy a Waystone: each modifier is marked deadly / hard / annoying / fine with the reason, the map gets AVOID / CAREFUL / RUN IT (fitted to an ES build or uncapped resistances if you tick them), plus a stash search that highlights Waystones without deadly modifiers. |
+| **Compare with what you wear** | Save the item you wear with one click; the next one you copy for that slot gets *Wear it / Your call / Keep yours* and the stats you gain and lose. |
+| **Leveling, one thing at a time** | The next thing to do in your act in large type, ticked off as you go. It can follow your act from the game's log if you turn that on. |
+| **Waystone check** | Copy a Waystone: each modifier is marked deadly / hard / annoying / fine with the reason, the map gets a one-line verdict ("2 deadly mods", "Run it"), you can mark modifiers deadly or fine yourself (fitted to an ES build or uncapped resistances if you tick them), plus a stash search that highlights Waystones without deadly modifiers. |
 | **AI assistant** (optional) | Ask a PoE coach anything; it searches PoE sites, checks live prices and your last item, builds craft routes with the app's own engine, knows your build if you describe it, and cites sources. In game: `Ctrl+C` over an item, then `Ctrl+Shift+X`. Runs on your own Anthropic API key. |
 
 ## Get it
@@ -40,7 +42,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 Updates are one click: the app checks GitHub Releases, tells you when a new version is out, and when you click **Update** it downloads it, checks its signature, installs it and reopens.
 
 ## Safe by design
-- It follows [GGG's third-party tool policy](https://www.pathofexile.com/developer/docs#policy): it never reads game memory or game files and never sends keys or mouse input to the game. One shortcut press reads the clipboard once; that's all.
+- It follows [GGG's third-party tool policy](https://www.pathofexile.com/developer/docs#policy): it never reads game memory and never sends keys or mouse input to the game. One shortcut press reads the clipboard once. The game's log file is read only if you turn on act tracking.
 - It goes online only for prices from [poe.ninja](https://poe.ninja/poe2) and update checks on GitHub Releases, plus the optional AI assistant, which talks to Anthropic only with your own key and only when you ask. No telemetry, no account.
 - It never calls the trade API; trade searches open in your own browser.
 - Screenshots for *Target → route* are read by Windows' built-in OCR on your computer; the image is not uploaded.

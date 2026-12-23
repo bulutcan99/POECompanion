@@ -6,6 +6,7 @@
 
 use crate::craft::{Lang, L};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 const DATA: &str = include_str!("../../../data/waystone_mods.json");
@@ -32,12 +33,23 @@ fn families() -> &'static [Family] {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct WaystoneMod {
+    /// The modifier family, to mark it; none for an unknown line.
+    pub id: Option<String>,
     pub text: String,
     /// "deadly" | "hard" | "annoying" | "ok" | "unknown"
     pub danger: String,
     pub why: String,
     /// Deadly only because of the player's build (the profile).
     pub raised: bool,
+    /// The player marked it themself.
+    pub marked: bool,
+}
+
+/// The player's own marks: modifier family -> "deadly" or "ok". They win over the app's danger levels.
+pub type Marks = BTreeMap<String, String>;
+
+pub fn is_mark(id: &str, mark: &str) -> bool {
+    matches!(mark, "deadly" | "ok") && families().iter().any(|f| f.id == id)
 }
 
 /// What the player said about their build; it makes some hard modifiers deadly.
@@ -55,8 +67,10 @@ impl Profile {
             || (self.uncapped && matches!(id, "extra_fire" | "extra_cold" | "extra_lightning" | "penetration" | "curse_ele_weakness"))
     }
 
-    fn danger(&self, f: &Family) -> (String, bool) {
-        if f.danger != "deadly" && self.raises(&f.id) {
+    fn danger(&self, f: &Family, marks: &Marks) -> (String, bool) {
+        if let Some(m) = marks.get(&f.id) {
+            (m.clone(), false)
+        } else if f.danger != "deadly" && self.raises(&f.id) {
             ("deadly".into(), true)
         } else {
             (f.danger.clone(), false)
@@ -106,14 +120,46 @@ fn clean(l: &str) -> &str {
     }
 }
 
+/// The game's search boxes take this many characters.
+const SEARCH_MAX: usize = 250;
+
 /// The stash search string that highlights Waystones with none of the deadly modifiers.
-pub fn safe_search(p: Profile) -> String {
-    let parts: Vec<&str> =
-        families().iter().filter(|f| p.danger(f).0 == "deadly" && !f.search.is_empty()).map(|f| f.search.as_str()).collect();
-    format!("\"!{}\"", parts.join("|"))
+pub fn safe_search(p: Profile, marks: &Marks) -> String {
+    let mut out = String::new();
+    for f in families().iter().filter(|f| p.danger(f, marks).0 == "deadly" && !f.search.is_empty()) {
+        if out.len() + f.search.len() + 4 > SEARCH_MAX {
+            break;
+        }
+        if !out.is_empty() {
+            out.push('|');
+        }
+        out.push_str(&f.search);
+    }
+    if out.is_empty() {
+        out
+    } else {
+        format!("\"!{out}\"")
+    }
 }
 
-pub fn check(raw: &str, lang: Lang, profile: Profile) -> Option<WaystoneCheck> {
+/// One modifier the search builder offers.
+#[derive(Debug, Clone, Serialize)]
+pub struct SearchOption {
+    pub id: String,
+    pub label: String,
+    pub search: String,
+    pub danger: String,
+}
+
+pub fn search_options(p: Profile, marks: &Marks) -> Vec<SearchOption> {
+    families()
+        .iter()
+        .filter(|f| !f.search.is_empty())
+        .map(|f| SearchOption { id: f.id.clone(), label: f.contains[0].clone(), search: f.search.clone(), danger: p.danger(f, marks).0 })
+        .collect()
+}
+
+pub fn check(raw: &str, lang: Lang, profile: Profile, marks: &Marks) -> Option<WaystoneCheck> {
     let tr = lang == Lang::Tr;
     let text = raw.replace('\r', "");
     let first = text.lines().next()?.trim();
@@ -162,12 +208,27 @@ pub fn check(raw: &str, lang: Lang, profile: Profile) -> Option<WaystoneCheck> {
                 Some(f) => {
                     if !seen.contains(&f.id.as_str()) {
                         seen.push(&f.id);
-                        let (danger, raised) = profile.danger(f);
-                        mods.push(WaystoneMod { text: l.to_string(), danger, why: f.why.get(lang), raised });
+                        let (danger, raised) = profile.danger(f, marks);
+                        let marked = marks.contains_key(&f.id);
+                        mods.push(WaystoneMod {
+                            id: Some(f.id.clone()),
+                            text: l.to_string(),
+                            danger,
+                            why: f.why.get(lang),
+                            raised,
+                            marked,
+                        });
                     }
                 }
                 None if is_reward_line(l) => {}
-                None => mods.push(WaystoneMod { text: l.to_string(), danger: "unknown".into(), why: String::new(), raised: false }),
+                None => mods.push(WaystoneMod {
+                    id: None,
+                    text: l.to_string(),
+                    danger: "unknown".into(),
+                    why: String::new(),
+                    raised: false,
+                    marked: false,
+                }),
             }
         }
     }
@@ -204,7 +265,7 @@ pub fn check(raw: &str, lang: Lang, profile: Profile) -> Option<WaystoneCheck> {
     } else {
         ("run", if tr { "Tehlikeli mod yok: rahatça açabilirsin.".into() } else { "No dangerous modifiers: safe to run.".into() })
     };
-    Some(WaystoneCheck { tier, props, mods, verdict, reason, search: safe_search(profile) })
+    Some(WaystoneCheck { tier, props, mods, verdict, reason, search: safe_search(profile, marks) })
 }
 
 #[cfg(test)]
@@ -242,13 +303,31 @@ mod tests {
                 assert!(f.contains.iter().any(|c| h.contains(c.as_str())), "{}: '{}' also matches {h}", f.id, f.search);
             }
         }
-        assert!(safe_search(Profile { es: true, uncapped: true }).len() <= 250);
+        assert!(safe_search(Profile { es: true, uncapped: true }, &Marks::new()).len() <= 250);
+    }
+
+    #[test]
+    fn the_players_marks_win() {
+        let raw = "Item Class: Waystones\nRarity: Rare\nX\nWaystone (Tier 15)\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\nArea has patches of Chilled Ground\n";
+        let marks = |m: &[(&str, &str)]| -> Marks { m.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect() };
+        let fine = marks(&[("max_res", "ok")]);
+        let c = check(raw, Lang::En, Profile::default(), &fine).unwrap();
+        assert_eq!(c.verdict, "run");
+        assert!(c.mods[0].marked && !c.mods[1].marked);
+        assert!(!c.search.contains("um pl"));
+        let id = c.mods[1].id.clone().unwrap();
+        let c = check(raw, Lang::En, Profile::default(), &marks(&[("max_res", "ok"), (&id, "deadly")])).unwrap();
+        assert_eq!((c.verdict, c.mods[1].danger.as_str()), ("avoid", "deadly"));
+        assert!(is_mark(&id, "deadly") && !is_mark(&id, "huge") && !is_mark("nope", "ok"));
+        // everything marked deadly still fits the search box
+        let all: Marks = families().iter().map(|f| (f.id.clone(), "deadly".to_string())).collect();
+        assert!(safe_search(Profile::default(), &all).len() <= SEARCH_MAX);
     }
 
     #[test]
     fn checks_a_copied_waystone() {
         let raw = "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nRevives Available: 2 (augmented)\nWaystone Drop Chance: +85% (augmented)\nMonster Pack Size: +19% (augmented)\n--------\nItem Level: 81\n--------\n{ Prefix Modifier \"Searing\" (Tier: 1) }\nMonsters deal 22% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area\n{ Suffix Modifier \"of Exposure\" (Tier: 1) }\n-9% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area\n{ Suffix Modifier \"of Frost\" }\nArea has patches of Chilled Ground\nMonsters have 34% chance to Poison on Hit\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
-        let c = check(raw, Lang::En, Profile::default()).unwrap();
+        let c = check(raw, Lang::En, Profile::default(), &Marks::new()).unwrap();
         assert_eq!(c.tier, Some(15));
         assert_eq!(c.props, ["Revives Available: 2", "Waystone Drop Chance: +85%", "Monster Pack Size: +19%"]);
         let d: Vec<&str> = c.mods.iter().map(|m| m.danger.as_str()).collect();
@@ -256,20 +335,20 @@ mod tests {
         assert_eq!(c.verdict, "avoid");
         assert!(c.search.starts_with("\"!") && c.search.contains("um pl") && !c.search.contains("poi"));
         // an ES build: the poison mod becomes deadly, and the search leaves poison Waystones out too
-        let c = check(raw, Lang::En, Profile { es: true, uncapped: false }).unwrap();
+        let c = check(raw, Lang::En, Profile { es: true, uncapped: false }, &Marks::new()).unwrap();
         let p = c.mods.iter().find(|m| m.text.contains("Poison")).unwrap();
         assert!(p.danger == "deadly" && p.raised);
         assert!(c.search.contains("poi"));
         // resists not capped: the Extra Fire mod becomes deadly
-        let c = check(raw, Lang::En, Profile { es: false, uncapped: true }).unwrap();
+        let c = check(raw, Lang::En, Profile { es: false, uncapped: true }, &Marks::new()).unwrap();
         assert_eq!(c.mods[0].danger, "deadly");
         // a plain copy (no braces) and an unknown line
         let plain = "Item Class: Waystones\nRarity: Magic\nWaystone (Tier 3)\n--------\nWaystone Tier: 3\n--------\nItem Level: 70\n--------\nMonsters are Evasive\nSome new 1.1 modifier\n--------\nCan be used in a Map Device.";
-        let c = check(plain, Lang::Tr, Profile::default()).unwrap();
+        let c = check(plain, Lang::Tr, Profile::default(), &Marks::new()).unwrap();
         assert_eq!(c.verdict, "run");
         assert_eq!(c.mods.len(), 2);
         assert_eq!(c.mods[1].danger, "unknown");
-        assert!(check("Item Class: Rings\nRarity: Rare\nX\nRuby Ring", Lang::En, Profile::default()).is_none());
+        assert!(check("Item Class: Rings\nRarity: Rare\nX\nRuby Ring", Lang::En, Profile::default(), &Marks::new()).is_none());
     }
 }
 
@@ -280,13 +359,13 @@ mod parse_tests {
         let raw = "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\nRevives Available: 2 (augmented)\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
         let it = crate::parser::parse(raw).unwrap();
         assert_eq!(it.item_class, "Waystones");
-        assert!(super::check(raw, crate::craft::Lang::En, super::Profile::default()).is_some());
+        assert!(super::check(raw, crate::craft::Lang::En, super::Profile::default(), &super::Marks::new()).is_some());
     }
 
     #[test]
     fn an_unidentified_waystone_is_not_called_safe() {
         let raw = "Item Class: Waystones\nRarity: Rare\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\nItem Level: 81\n--------\nUnidentified\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n";
-        let c = super::check(raw, crate::craft::Lang::En, super::Profile::default()).unwrap();
+        let c = super::check(raw, crate::craft::Lang::En, super::Profile::default(), &super::Marks::new()).unwrap();
         assert!(c.mods.is_empty());
         assert_eq!(c.verdict, "identify");
     }

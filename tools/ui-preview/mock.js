@@ -2,16 +2,55 @@
 (() => {
   const F = window.FIXTURE;
   // waystone::check output for a Tier 15 Waystone (Extra Fire, -max res, Chilled Ground, Poison)
-  const WAYSTONE = {"tier":15,"props":["Revives Available: 2","Waystone Drop Chance: +85%","Monster Pack Size: +19%","Item Rarity: +31%"],"mods":[{"text":"Monsters deal 22% of Damage as Extra Fire","danger":"hard","why":"Ekstra fire hasarı; fire resist'in %75 değilse tehlikeli."},{"text":"-9% maximum Player Resistances","danger":"deadly","why":"Max resist'ini düşürür: %75'e capli olsan bile daha çok elemental hasar yersin."},{"text":"Area has patches of Chilled Ground","danger":"annoying","why":"Yerdeki buz alanları seni yavaşlatır."},{"text":"Monsters have 34% chance to Poison on Hit","danger":"hard","why":"Poison Energy Shield'i bypass eder; ES build'leri için tehlikeli."}],"verdict":"avoid","reason":"1 ölümcül mod var: build'in bunu kaldırdığından emin değilsen açma, başka Waystone kullan.","search":"\"!um pl|ry rate of l|l hit c|no dam\""};
+  const WAYSTONE = {"tier":15,"props":["Revives Available: 2","Waystone Drop Chance: +85%","Monster Pack Size: +19%","Item Rarity: +31%"],"mods":[{"id":"extra_fire","text":"Monsters deal 22% of Damage as Extra Fire","danger":"hard","why":"Ekstra fire hasarı; fire resist'in %75 değilse tehlikeli."},{"id":"max_res","text":"-9% maximum Player Resistances","danger":"deadly","why":"Max resist'ini düşürür: %75'e capli olsan bile daha çok elemental hasar yersin."},{"id":"chilled","text":"Area has patches of Chilled Ground","danger":"annoying","why":"Yerdeki buz alanları seni yavaşlatır."},{"id":"poison","text":"Monsters have 34% chance to Poison on Hit","danger":"hard","why":"Poison Energy Shield'i bypass eder; ES build'leri için tehlikeli."}],"verdict":"avoid","reason":"1 ölümcül mod var: build'in bunu kaldırdığından emin değilsen açma, başka Waystone kullan.","search":"\"!um pl|ry rate of l|l hit c|no dam\""};
   let settings = { lang: "tr", league: "", league_mechanics: true, hotkey_item: "Ctrl+Shift+D", hotkey_mechanics: "Ctrl+Shift+A", hotkey_assistant: "Ctrl+Shift+X", always_on_top: true, onboarded: false };
+  // made-up prices, only to see the Prices page
+  const priced = (name, ex, value_tier, tier = null, notes = []) => ({ name, ex, value_tier, tier, rank: tier ? tier.charCodeAt(0) : null, notes, verified: true });
+  const MECHANICS = [
+    { id: "breach", name: "Breach", summary: "Breach splinters and catalysts.", verified: true, items: [priced("Breachstone", 38, "A", "A"), priced("Breach Splinter", 0.2, "D", "C", ["300 make a Breachstone"])] },
+    { id: "ritual", name: "Ritual", summary: "Omens from Ritual altars.", verified: false, items: [priced("Omen of Whittling", 900, "S", "S"), priced("Omen of Sinistral Annulment", 120, "A", "A")] },
+    { id: "currency", name: "Currency", summary: "Common currency.", verified: true, items: [priced("Divine Orb", 300, "S"), priced("Exalted Orb", 1, "C")] },
+    { id: "empty", name: "Verisium", summary: "Nothing priced yet.", verified: true, items: [] },
+  ];
+  const OPPS = [
+    { id: "breach", name: "Breachstone", how: "Combine 300 splinters.", note: "", verified: true, inputs: [{ item: "Breach Splinter", qty: 300, chance: 1, unit_ex: 0.1 }], outputs: [{ item: "Breachstone", qty: 1, chance: 1, unit_ex: 38 }], cost_ex: 30, value_ex: 38, profit_ex: 8, roi_pct: 26, crafts_from_stack: null },
+  ];
   const listeners = {};
   let aiKey = location.search.includes("ai") ? "sk-ant-mock-1234" : "";
+  let worn = [];
+  const WAYSTONE_OPTIONS = [
+    ["max_res", "maximum Player Resistances", "um pl", "deadly"],
+    ["less_recovery", "less Recovery Rate of Life", "ry rate of l", "deadly"],
+    ["extra_fire", "Damage as Extra Fire", "a fi", "hard"],
+    ["poison", "chance to Poison on Hit", "poi", "hard"],
+    ["chilled", "patches of Chilled Ground", "chilled", "annoying"],
+  ].map(([id, label, search, danger]) => ({ id, label, search, danger }));
+  const COMPARE = {
+    worn_name: "Old Track",
+    verdict: "wear",
+    diffs: [
+      { stat: "#% increased Movement Speed", worn: 15, new: 35, better: true },
+      { stat: "+#% to Fire Resistance", worn: 20, new: 40, better: true },
+      { stat: "+# to maximum Life", worn: 70, new: 62, better: false },
+    ],
+  };
   const lang = () => (settings.lang === "en" ? "en" : "tr");
   const handlers = {
     get_settings: () => settings,
     save_settings: ({ new: n }) => (settings = n),
     set_assistant_build: ({ build }) => (settings = { ...settings, assistant_build: build }),
     set_waystone_profile: ({ es, uncapped }) => (settings = { ...settings, waystone_es: es, waystone_uncapped: uncapped }),
+    mark_waystone_mod: ({ id, mark }) => {
+      const marks = { ...(settings.waystone_marks || {}) };
+      mark ? (marks[id] = mark) : delete marks[id];
+      return (settings = { ...settings, waystone_marks: marks });
+    },
+    waystone_options: () => WAYSTONE_OPTIONS,
+    wear_last: () => (worn = [{ class: "Boots", index: 0, name: "Gale Track" }]),
+    worn_items: () => worn,
+    remove_worn: () => (worn = []),
+    set_game_log: ({ on }) => (settings = { ...settings, game_log: on }),
+    game_progress: () => (settings.game_log ? { on: true, found: true, place: { area_level: 34, act: 3 } } : { on: false, found: false, place: null }),
     price_status: () => F.status,
     refresh_prices: () => F.status,
     data_info: () => ({ data_dir: "C:\\Users\\you\\AppData\\Roaming\\dev.poecompanion.app", log_path: "C:\\Users\\you\\AppData\\Local\\dev.poecompanion.app\\logs\\poe-companion.log", warnings: [], bases: 1844, version: "0.5.2", repo: "https://github.com/bulutcan99/POECompanion" }),
@@ -24,8 +63,8 @@
     open_log_dir: () => {},
     analyze_text: ({ text }) =>
       /Item Class: Waystones/.test(text || "")
-        ? { ...F[`analysis_${lang()}`], item: { item_class: "Waystones", rarity: "Rare", name: "Graven Intent", base_type: "Waystone (Tier 15)", item_level: 81, mods: [], corrupted: false }, craft: null, suggestions: [], recipes: [], price: null, mechanic: null, trade_url: null, waystone: WAYSTONE }
-        : F[`analysis_${lang()}`],
+        ? { ...F[`analysis_${lang()}`], item: { item_class: "Waystones", rarity: "Rare", name: "Graven Intent", base_type: "Waystone (Tier 15)", item_level: 81, mods: [], corrupted: false }, craft: null, suggestions: [], recipes: [], price: null, mechanic: null, trade_url: null, wearable: false, waystone: WAYSTONE }
+        : { ...F[`analysis_${lang()}`], wearable: true, compare: location.search.includes("compare") ? COMPARE : null },
     reanalyze: () => F[`analysis_${lang()}`],
     craft_classes: () => F.classes,
     plan_base: () => F[`plan_${lang()}`],
@@ -44,8 +83,14 @@
     ocr_clipboard: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     ocr_image: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     list_leagues: () => [F.status.league, "Standard", "Hardcore"],
-    get_mechanics: () => [],
-    get_opportunities: () => [],
+    // ?hotkey shows the warning for shortcuts another program holds
+    hotkey_status: () => [
+      { id: "item", combo: settings.hotkey_item, ok: true },
+      { id: "mechanics", combo: settings.hotkey_mechanics, ok: true },
+      { id: "assistant", combo: settings.hotkey_assistant, ok: !location.search.includes("hotkey") },
+    ],
+    get_mechanics: () => MECHANICS,
+    get_opportunities: () => OPPS,
     open_link: ({ url }) => console.log("open", url),
     hide_window: () => {},
     get_guide: ({ topic }) => fetch(`/data/guides/${topic}.json`).then((r) => r.json()),

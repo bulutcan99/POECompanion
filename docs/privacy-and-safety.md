@@ -2,7 +2,8 @@
 
 ## Within GGG's rules
 Grinding Gear Games allows third-party tools that don't automate the game and don't read its memory. PoE Companion:
-- never reads game memory, game files or network traffic;
+- never reads game memory or network traffic, and never changes a game file;
+- reads the end of the game's own log (`logs/Client.txt`) **only if you turn on** *Follow automatically* in Guide → Leveling, to see which act you are in. It is off by default, looked at only while that page is open, and nothing from it is saved or sent;
 - never sends keys or mouse input to the game;
 - reads the clipboard **once per shortcut press**, only text the game put there with `Ctrl+C`;
 - never calls the official trade API: **Search similar on trade** opens the trade site in your browser, where you search yourself.
@@ -22,6 +23,7 @@ Nothing else. Screenshots you give *Target → route* are read by Windows' built
 | File | Where |
 |---|---|
 | Settings (`settings.json`) and optional data overrides | `%APPDATA%\dev.poecompanion.app` |
+| The items you marked as worn (`worn.json`, the copied text) | `%APPDATA%\dev.poecompanion.app` |
 | Price cache (`prices-cache.json`) | `%APPDATA%\dev.poecompanion.app` |
 | Log (`poe-companion.log`, about 1 MB, errors and milestones; never item text) | `%LOCALAPPDATA%\dev.poecompanion.app\logs` |
 

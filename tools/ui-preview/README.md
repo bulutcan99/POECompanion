@@ -6,7 +6,7 @@
 node tools/ui-preview/serve.mjs   # http://localhost:5174
 ```
 
-The server builds the preview page from `ui/index.html` on each request (only the script and style paths change), so there is no copy to keep in sync. Add `?update` to the URL to see a found update and `?whatsnew` for the "What's new" card.
+The server builds the preview page from `ui/index.html` on each request (only the script and style paths change), so there is no copy to keep in sync. Add `?hotkey` to the URL to see the warning for a shortcut another program holds, `?compare` for a worn item to compare with, `?update` to see a found update and `?whatsnew` for the "What's new" card.
 
 `fixture.js` is the real craft engine's output. To regenerate it:
 

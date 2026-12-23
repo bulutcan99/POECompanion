@@ -11,6 +11,9 @@ let mechanics = [];
 let settings = null;
 let lastAnalysis = null;
 let craftClasses = [];
+// the question the empty Item page asks ("item" or "waystone"), and whether the shown result is the built-in sample
+let itemKind = "item";
+let sampleShown = false;
 
 // ---------------------------------------------------------------- format
 
@@ -26,23 +29,122 @@ const unverified = (v) => (v ? "" : `<span class="pill warn" title="${esc(T("unv
 const head = (title, hint) => `<h2>${esc(title)}${hint ? ` <span class="hint" tabindex="0" role="note" title="${esc(hint)}" aria-label="${esc(hint)}">ⓘ</span>` : ""}</h2>`;
 const pill = (cls, text, title) => `<span class="pill ${cls}"${title ? ` title="${esc(title)}"` : ""}>${esc(text)}</span>`;
 
-// ---------------------------------------------------------------- tabs
+// Sections that open on a click. What the player opened stays open when the page is redrawn.
+const openMore = new Set();
+const more = (id, title, body, note = "") =>
+  body ? `<details class="more" data-more="${id}"${openMore.has(id) ? " open" : ""}><summary><span class="title">${esc(title)}</span> <span class="muted small">${esc(note)}</span></summary><div class="more-body">${body}</div></details>` : "";
+document.addEventListener(
+  "toggle",
+  (e) => {
+    const id = e.target.dataset?.more;
+    if (id) e.target.open ? openMore.add(id) : openMore.delete(id);
+  },
+  true,
+);
 
-function openTab(name) {
-  document.querySelectorAll(".tab").forEach((b) => {
+// ---------------------------------------------------------------- pages
+
+let currentTab = "home";
+const PAGE_LOAD = {
+  home: () => loadHome(),
+  prices: () => loadPrices(),
+  craft: () => loadCraft(),
+  settings: () => loadSettingsForm(),
+  guide: () => loadGuide(),
+  assistant: () => loadAssistant(),
+};
+
+/** Opens a page; resolves when its content is loaded. "mechanics" (the shortcut) and "opps" are views of Prices. */
+async function openTab(name) {
+  if (name === "mechanics" || name === "opps") {
+    pricesView = name === "opps" ? "convert" : "rewards";
+    name = "prices";
+  }
+  const changed = name !== currentTab;
+  currentTab = name;
+  document.querySelectorAll("[data-tab]").forEach((b) => {
     const on = b.dataset.tab === name;
     b.classList.toggle("active", on);
-    b.setAttribute("aria-selected", on);
+    if (b.getAttribute("role") === "tab") b.setAttribute("aria-selected", on);
   });
   document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${name}`));
-  if (name === "mechanics") loadMechanics();
-  if (name === "opps") loadOpps();
-  if (name === "craft") loadCraft();
-  if (name === "settings") loadSettingsForm();
-  if (name === "guide") loadGuide();
-  if (name === "assistant") loadAssistant();
+  if (changed) $("main").scrollTop = 0;
+  await PAGE_LOAD[name]?.();
 }
-document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => openTab(b.dataset.tab)));
+document.querySelectorAll("[data-tab]").forEach((b) =>
+  b.addEventListener("click", () => {
+    if (b.dataset.tab === "item") setItemKind("item");
+    openTab(b.dataset.tab);
+  }),
+);
+$("#brand").addEventListener("click", () => openTab("home"));
+
+/** Marks the chosen button of a two-way (or more) switch, e.g. setSeg("craft", "mods"). */
+const setSeg = (attr, value) =>
+  document.querySelectorAll(`[data-${attr}]`).forEach((b) => {
+    b.classList.toggle("active", b.dataset[attr] === value);
+    b.setAttribute("aria-pressed", b.dataset[attr] === value);
+  });
+
+// ---------------------------------------------------------------- home
+
+function openItemPage(kind) {
+  setItemKind(kind);
+  resetItem();
+  return openTab("item");
+}
+function openGuide(topic) {
+  guideTopic = topic;
+  $("#guide-search").value = "";
+  return openTab("guide");
+}
+const GO = {
+  worth: () => openItemPage("item"),
+  waystone: () => openItemPage("waystone"),
+  drop: async () => {
+    $("#mech-search").value = "";
+    await openTab("mechanics");
+    $("#mech-select").value = ALL_PRICES;
+    renderMechanic();
+    $("#mech-search").focus();
+  },
+  convert: () => openTab("opps"),
+  craft: () => {
+    craftView = "route";
+    return openTab("craft");
+  },
+  money: () => openGuide("farming"),
+  level: () => openGuide("leveling"),
+  endgame: () => openGuide("endgame"),
+  vendor: async () => {
+    await openGuide("leveling");
+    $("#guide-body .vs")?.scrollIntoView({ block: "start" });
+  },
+  ask: async () => {
+    await openTab("assistant");
+    ($("#ai-chat").hidden ? $("#ai-key") : $("#ai-q")).focus();
+  },
+};
+$("#tab-home").addEventListener("click", (e) => {
+  const go = e.target.closest("[data-go]");
+  if (go) GO[go.dataset.go]().catch((err) => showToast(String(err)));
+});
+
+// shortcuts another program holds: they do nothing in game, so Home says so
+let badHotkeys = [];
+const HK_INPUT = { item: "#s-hk-item", mechanics: "#s-hk-mech", assistant: "#s-hk-ai" };
+async function loadHome() {
+  badHotkeys = (await invoke("hotkey_status").catch(() => [])).filter((h) => !h.ok);
+  $("#hk-warn").hidden = !badHotkeys.length;
+  $("#hk-warn-text").textContent = badHotkeys.length ? T("hkWarn")(badHotkeys.map((h) => `${h.combo} (${T("hkName")[h.id]})`).join(", ")) : "";
+}
+$("#hk-warn-btn").addEventListener("click", async () => {
+  const input = HK_INPUT[badHotkeys[0]?.id];
+  await openTab("settings");
+  if (!input) return;
+  $(input).scrollIntoView({ block: "center" });
+  $(input).focus();
+});
 
 // ---------------------------------------------------------------- status
 
@@ -77,10 +179,9 @@ document.addEventListener("keydown", (e) => {
 });
 
 function refreshActive() {
-  const active = document.querySelector(".tab.active").dataset.tab;
-  if (active === "item") {
+  if (currentTab === "item") {
     if (lastAnalysis) reanalyze(lastAnalysis.craft?.archetype?.id);
-  } else if (active !== "settings") openTab(active);
+  } else if (currentTab !== "settings") openTab(currentTab);
 }
 
 // ---------------------------------------------------------------- item
@@ -140,8 +241,15 @@ function renderModsTable(c) {
   return `<table class="modtable"><thead><tr><th></th><th>${T("colMod")}</th><th class="num">${T("colTier")}</th><th>${T("colRoll")}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+// the best steps are shown, the rest open on a click
+const TOP_STEPS = 3;
 function renderSteps(steps) {
   if (!steps.length) return `<p class="muted">${T("noSteps")}</p>`;
+  const rest = steps.slice(TOP_STEPS);
+  return stepCards(steps.slice(0, TOP_STEPS), true) + more("steps", T("moreSteps")(rest.length), rest.length ? stepCards(rest, false) : "");
+}
+
+function stepCards(steps, best) {
   return steps
     .map((s, i) => {
       const odds = s.odds
@@ -150,7 +258,7 @@ function renderSteps(steps) {
       const cost = s.uses.length
         ? `<div class="meta">${s.uses.map(esc).join(" + ")} · ${s.cost_ex == null ? T("missingPrice") : `<strong>${fmtEx(s.cost_ex)}</strong> ${T("perTry")}`}${s.expected_ex != null && s.odds && s.odds.p < 1 ? ` · ≈ ${fmtEx(s.expected_ex)} ${T("expected")}` : ""}</div>`
         : "";
-      return `<div class="step${i === 0 ? " first" : ""}" data-bd-group="steps">
+      return `<div class="step${best && i === 0 ? " first" : ""}" data-bd-group="steps">
         <div class="row"><span class="title">${esc(s.title)}</span><span class="row-end">${odds}${pill(`risk ${s.risk}`, T("risk")[s.risk])}</span></div>
         <div class="detail">${esc(s.detail)}</div>
         ${cost}
@@ -187,13 +295,15 @@ function renderRoutes(routes, open) {
     .join("");
 }
 
-function renderCraft(c, it) {
+/** The decision first: verdict, value, the best steps. Everything else opens on a click. */
+function renderCraft(c, it, value) {
   const v = c.verdict;
   const options = c.archetypes
     .map((a) => `<option value="${esc(a.id)}"${a.id === c.archetype?.id ? " selected" : ""}>${esc(a.name)}</option>`)
     .join("");
   let html = `<div class="card verdict ${v.kind}">
-    <div class="row"><span class="verdict-title">${pill(`vk ${v.kind}`, T("verdictKind")[v.kind] ?? v.kind)} ${esc(v.title)}</span></div>
+    <div class="headline vk ${v.kind}">${esc(T("verdictKind")[v.kind] ?? v.kind)}</div>
+    <div class="verdict-title">${esc(v.title)}</div>
     <p>${esc(v.reason)}</p>
     <div class="row-actions">
       ${c.archetypes.length ? `<label class="inline"><span>${T("targetFor")}</span><select id="arch-select">${options}</select></label>` : ""}
@@ -202,21 +312,22 @@ function renderCraft(c, it) {
     ${c.archetype_note ? `<p class="meta">${esc(c.archetype_note)}</p>` : ""}
   </div>`;
 
-  if (c.mods.length) html += `<div class="card"><h2>${T("mods")}</h2>${renderModsTable(c)}</div>`;
-
+  html += value;
   html += `<div class="card">${head(T("nextSteps"), T("nextStepsHint"))}${renderSteps(c.steps)}</div>`;
 
+  if (c.mods.length) html += more("mods", T("mods"), renderModsTable(c), String(c.mods.length));
+
   if (c.missing.length && ["Magic", "Rare", "Normal"].includes(it.rarity)) {
-    html += `<div class="card">${head(T("missing"), T("missingHint"))}<ul class="fam-list">${c.missing
-      .slice(0, 12)
+    const shown = c.missing.slice(0, 12);
+    html += more("missing", T("missing"), `<p class="muted small">${T("missingHint")}</p><ul class="fam-list">${shown
       .map(
         (f) =>
           `<li class="${f.side_open ? "" : "dim"}">${pill("side", T("side")[f.affix])} ${esc(f.best_text)} <span class="muted">T${f.best_tier}/${f.tiers}</span>${f.core ? " " + pill("rel core", T("rel").core) : ""}${f.side_open ? "" : ` <span class="muted">(${T("sideFull")})</span>`}</li>`
       )
-      .join("")}</ul></div>`;
+      .join("")}</ul>`, String(shown.length));
   }
 
-  if (c.routes.length) html += `<div class="card">${head(T("routes"), T("routesHint"))}${renderRoutes(c.routes, false)}</div>`;
+  if (c.routes.length) html += more("routes", T("routes"), `<p class="muted small">${T("routesHint")}</p>${renderRoutes(c.routes, false)}`, String(c.routes.length));
   return html;
 }
 
@@ -226,6 +337,7 @@ function renderAnalysis(a) {
   const s = a.summary;
   const c = a.craft;
   const chips = [];
+  if (sampleShown) chips.push(T("sampleChip"));
   chips.push(esc(it.item_class));
   if (it.item_level) chips.push(`ilvl ${it.item_level}`);
   if (it.quality) chips.push(`Q ${it.quality}%`);
@@ -255,14 +367,12 @@ function renderAnalysis(a) {
   </div>`;
 
   html += a.warnings.map((w) => `<div class="notice">${esc(w)}</div>`).join("");
+  html += renderCompare(a);
 
-  // a Waystone gets its own check instead of the gear verdict and craft steps
-  if (w) html += renderWaystone(w);
-  else if (c) html += renderCraft(c, it);
-
+  let value = "";
   if (a.price || a.mechanic) {
     const m = a.mechanic;
-    html += `<div class="card"><h2>${T("value")}</h2>
+    value = `<div class="card"><h2>${T("value")}</h2>
       ${a.price ? `<div class="row"><span class="big">${fmtEx(a.price.unit_ex)}</span><span class="muted">${esc(a.price.category)} · ${a.price.listings != null ? T("listings")(a.price.listings) : T("perUnit")}</span></div>` : ""}
       ${a.price?.listings != null && (a.price.exact === false || a.price.listings < 5) ? `<div class="meta">${T(a.price.exact === false ? "uniqueInexact" : "uniqueThin")}</div>` : ""}
       ${a.price?.stack_ex != null ? `<div class="row"><span>${T("stackTotal")}</span><strong>${fmtEx(a.price.stack_ex)}</strong></div>` : ""}
@@ -272,7 +382,12 @@ function renderAnalysis(a) {
     </div>`;
   }
 
-  if (a.recipes.length) html += `<div class="card"><h2>${T("conversions")}</h2>${renderRecipes(a.recipes)}</div>`;
+  // a Waystone gets its own check instead of the gear verdict and craft steps
+  if (w) html += renderWaystone(w) + value;
+  else if (c) html += renderCraft(c, it, value);
+  else html += value;
+
+  if (a.recipes.length) html += c ? more("conversions", T("conversions"), renderRecipes(a.recipes), String(a.recipes.length)) : `<div class="card"><h2>${T("conversions")}</h2>${renderRecipes(a.recipes)}</div>`;
 
   if (a.suggestions.length && !w) {
     html += `<div class="card"><h2>${T("oldSuggestions")}</h2>${a.suggestions
@@ -303,30 +418,171 @@ function renderAnalysis(a) {
       }
     });
   }
-  $("#ws-copy")?.addEventListener("click", async () => {
+  $("#ws-copy")?.addEventListener("click", () => copySearch(w.search));
+  $("#wear-btn")?.addEventListener("click", async () => {
     try {
-      await navigator.clipboard.writeText(w.search);
-      showToast(T("wsCopied"));
+      await invoke("wear_last");
+      showToast(T("wearSaved"));
+      loadWorn();
+      reanalyze(lastAnalysis?.craft?.archetype?.id);
     } catch (e) {
       showToast(String(e));
     }
   });
+  box.querySelectorAll("[data-mark]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      try {
+        // a second press on the same mark takes it away
+        settings = await invoke("mark_waystone_mod", { id: b.dataset.id, mark: b.getAttribute("aria-pressed") === "true" ? "" : b.dataset.mark });
+        reanalyze();
+      } catch (e) {
+        showToast(String(e));
+      }
+    }),
+  );
+}
+
+async function copySearch(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(T("wsCopied"));
+  } catch (e) {
+    showToast(String(e));
+  }
+}
+
+/** "+#% to Fire Resistance" 20 -> 40 becomes "Fire Resistance  20% → 40%". */
+function statRow(d) {
+  const unit = /^\+?#%/.test(d.stat) ? "%" : "";
+  const name = d.stat.replace(/^\+?#%? (to |increased )?/, "").replace(/^Adds # to # /, "");
+  const num = (v) => `${Number(v.toFixed(1))}${unit}`;
+  return `<li class="${d.better ? "up" : "down"}"><span class="arrow" aria-label="${esc(T(d.better ? "cmpUp" : "cmpDown"))}">${d.better ? "↑" : "↓"}</span><span>${esc(name)}</span><span class="cmp-num">${num(d.worn)} → <strong>${num(d.new)}</strong></span></li>`;
+}
+
+/** The copied item against the one saved as worn in that slot; without one, how to save it. */
+function renderCompare(a) {
+  if (!a.wearable || sampleShown) return "";
+  const wear = `<button id="wear-btn">${esc(T("wearThis"))}</button>`;
+  const c = a.compare;
+  if (!c) return `<div class="card wear-hint"><span class="muted">${esc(T("wearHint"))}</span>${wear}</div>`;
+  if (c.verdict === "same") return `<div class="notice good">${esc(T("cmpSame"))}</div>`;
+  const TOP = 6;
+  const rows = (l) => `<ul class="cmp">${l.map(statRow).join("")}</ul>`;
+  // the biggest changes of both directions stay in sight
+  const ups = c.diffs.filter((d) => d.better);
+  const downs = c.diffs.filter((d) => !d.better);
+  const nDown = Math.min(downs.length, Math.max(TOP / 2, TOP - ups.length));
+  const top = [...ups.slice(0, TOP - nDown), ...downs.slice(0, nDown)];
+  const rest = [...ups.slice(TOP - nDown), ...downs.slice(nDown)];
+  return `<div class="card compare ${c.verdict}">
+    <div class="headline">${esc(T("cmpVerdict")[c.verdict])}</div>
+    <div class="meta">${esc(T("cmpWith")(c.worn_name))}</div>
+    ${top.length ? rows(top) : `<p>${esc(T("cmpEqual"))}</p>`}
+    ${rest.length ? more("cmp-rest", T("cmpRest"), rows(rest), String(rest.length)) : ""}
+    <p class="meta">${esc(T("cmpNote"))}</p>
+    <div class="row-actions">${wear}</div>
+  </div>`;
+}
+
+/** The worn items, on the empty Item page. */
+async function loadWorn() {
+  const list = await invoke("worn_items").catch(() => []);
+  $("#worn-box").innerHTML = list.length
+    ? more("worn", T("wornTitle"), `<ul class="worn">${list
+        .map((w) => `<li><span class="muted">${esc(w.class)}</span> <span>${esc(w.name)}</span><button class="ghost" data-unwear="${w.index}" data-class="${esc(w.class)}">${esc(T("wornRemove"))}</button></li>`)
+        .join("")}</ul>`, String(list.length))
+    : "";
+}
+$("#worn-box").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-unwear]");
+  if (!b) return;
+  await invoke("remove_worn", { class: b.dataset.class, index: Number(b.dataset.unwear) }).catch((err) => showToast(String(err)));
+  loadWorn();
+});
+
+// ---------------------------------------------------------------- Waystone search builder
+
+let wsOptions = [];
+// what the player picked; before the first pick, the modifiers the app calls deadly are avoided
+let wsPick = JSON.parse(localStorage.getItem("pc.waystoneSearch") || "null");
+
+const SEARCH_MAX = 250; // the game's search boxes take this many characters
+
+/** "tier: 1[5-9]" for 15 and up; the game's search understands regular expressions. */
+function tierSearch(min) {
+  if (!(min > 1)) return "";
+  if (min >= 10) return `"tier: 1[${min - 10}-9]"`;
+  return `"tier: ([${min}-9]|1\\d)"`;
+}
+
+function waystoneSearch(pick) {
+  const text = (ids) => wsOptions.filter((o) => ids.includes(o.id)).map((o) => o.search).join("|");
+  const avoid = text(pick.avoid);
+  const want = text(pick.want);
+  return [avoid && `"!${avoid}"`, want && `"${want}"`, tierSearch(pick.tier)].filter(Boolean).join(" ");
+}
+
+async function loadWaystoneSearch() {
+  const box = $("#ws-build");
+  box.hidden = itemKind !== "waystone";
+  if (box.hidden) return;
+  wsOptions = await invoke("waystone_options").catch(() => []);
+  drawWaystoneSearch();
+}
+
+function drawWaystoneSearch() {
+  const pick = wsPick ?? { avoid: wsOptions.filter((o) => o.danger === "deadly").map((o) => o.id), want: [], tier: 1 };
+  const order = { deadly: 0, hard: 1, annoying: 2, ok: 3 };
+  const btn = (o, kind) => `<button class="mark ${kind}" data-ws-pick="${kind}" data-id="${esc(o.id)}" aria-pressed="${pick[kind].includes(o.id)}">${esc(T(kind === "avoid" ? "wsbAvoid" : "wsbWant"))}</button>`;
+  const text = waystoneSearch(pick);
+  const over = text.length > SEARCH_MAX;
+  $("#ws-build").innerHTML = more(
+    "ws-build",
+    T("wsbTitle"),
+    `<p class="muted">${esc(T("wsbIntro"))}</p>
+    <div class="ws-search"><code id="wsb-out">${esc(text) || "—"}</code><button id="wsb-copy" class="primary" ${text && !over ? "" : "disabled"}>${esc(T("copy"))}</button></div>
+    <p class="meta ${over ? "err" : ""}">${text.length} / ${SEARCH_MAX}${over ? ` · ${esc(T("wsbLong"))}` : ""}</p>
+    <label class="inline"><span>${esc(T("wsbTier"))}</span><select id="wsb-tier">${Array.from({ length: 16 }, (_, i) => `<option value="${i + 1}"${pick.tier === i + 1 ? " selected" : ""}>${i ? `${i + 1}+` : esc(T("wsbAny"))}</option>`).join("")}</select></label>
+    <ul class="wsb-list">${[...wsOptions]
+      .sort((a, b) => order[a.danger] - order[b.danger])
+      .map((o) => `<li><span>${esc(o.label)} <span class="ws-d ${o.danger}">${esc(T("wsDanger")[o.danger])}</span></span><span class="marks">${btn(o, "avoid")}${btn(o, "want")}</span></li>`)
+      .join("")}</ul>`,
+  );
+  $("#wsb-copy")?.addEventListener("click", () => copySearch(text));
+  const save = (next) => {
+    wsPick = next;
+    localStorage.setItem("pc.waystoneSearch", JSON.stringify(next));
+    drawWaystoneSearch();
+  };
+  $("#wsb-tier")?.addEventListener("change", (e) => save({ ...pick, tier: Number(e.target.value) }));
+  document.querySelectorAll("[data-ws-pick]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const { wsPick: kind, id } = b.dataset;
+      const on = pick[kind].includes(id);
+      const next = { ...pick, avoid: pick.avoid.filter((x) => x !== id), want: pick.want.filter((x) => x !== id) };
+      if (!on) next[kind].push(id);
+      save(next);
+      document.querySelector(`[data-ws-pick="${kind}"][data-id="${id}"]`)?.focus();
+    }),
+  );
 }
 
 /** A Waystone's modifiers with their danger, the run/avoid verdict and the stash search string. */
 function renderWaystone(w) {
   const order = { deadly: 0, hard: 1, unknown: 2, annoying: 3, ok: 4 };
   const mods = [...w.mods].sort((x, y) => order[x.danger] - order[y.danger]);
+  const count = w.mods.filter((m) => m.danger === (w.verdict === "avoid" ? "deadly" : "hard")).length;
+  const mark = (m, kind, label) => `<button class="mark ${kind}" data-mark="${kind}" data-id="${esc(m.id)}" aria-pressed="${m.marked && m.danger === kind}">${esc(T(label))}</button>`;
   return `<div class="card ws ${w.verdict}">
-    <div class="verdict-title"><span class="ws-verdict ${w.verdict}">${esc(T("wsVerdict")[w.verdict])}</span>${w.tier ? `<span class="chip">Tier ${w.tier}</span>` : ""}</div>
+    <div class="headline ws-verdict ${w.verdict}">${esc(T("wsHeadline")[w.verdict](count))}</div>
     <p>${esc(w.reason)}</p>
     <div class="ws-profile"><label class="check"><input type="checkbox" id="ws-es" ${settings.waystone_es ? "checked" : ""}> ${esc(T("wsEs"))}</label>
       <label class="check"><input type="checkbox" id="ws-uncapped" ${settings.waystone_uncapped ? "checked" : ""}> ${esc(T("wsUncapped"))}</label></div>
     ${mods.length ? `<ul class="mods ws-mods">${mods
-      .map((m) => `<li><span class="ws-d ${m.danger}">${esc(T("wsDanger")[m.danger])}</span><span>${esc(m.text)}${m.raised ? ` <span class="pill warn">${esc(T("wsRaised"))}</span>` : ""}${m.why ? `<span class="meta">${esc(m.why)}</span>` : ""}</span></li>`)
-      .join("")}</ul>` : w.verdict === "identify" ? "" : `<p class="muted">${esc(T("wsNoMods"))}</p>`}
+      .map((m) => `<li><span class="ws-d ${m.danger}">${esc(T("wsDanger")[m.danger])}</span><span class="ws-text">${esc(m.text)}${m.raised ? ` <span class="pill warn">${esc(T("wsRaised"))}</span>` : ""}${m.why ? `<span class="meta">${esc(m.why)}</span>` : ""}</span>${m.id ? `<span class="marks">${mark(m, "deadly", "wsMarkDeadly")}${mark(m, "ok", "wsMarkOk")}</span>` : ""}</li>`)
+      .join("")}</ul><p class="meta">${esc(T("wsMarkHint"))}</p>` : w.verdict === "identify" ? "" : `<p class="muted">${esc(T("wsNoMods"))}</p>`}
     ${w.props.length ? `<div class="meta">${w.props.map(esc).join(" · ")}</div>` : ""}
-    <div class="ws-search"><span class="muted small">${esc(T("wsSearch"))}</span> <code>${esc(w.search)}</code> <button id="ws-copy" class="ghost">${esc(T("copy"))}</button></div>
+    ${w.search ? `<div class="ws-search"><span class="muted small">${esc(T("wsSearch"))}</span> <code>${esc(w.search)}</code> <button id="ws-copy" class="ghost">${esc(T("copy"))}</button></div>` : ""}
   </div>`;
 }
 
@@ -353,13 +609,33 @@ function resetItem() {
   $("#item-empty").hidden = false;
 }
 
-$("#analyze-paste").addEventListener("click", async () => {
+async function analyzeText(text, sample = false) {
+  sampleShown = sample;
   try {
-    renderAnalysis(await invoke("analyze_text", { text: $("#paste").value, archetype: null }));
+    renderAnalysis(await invoke("analyze_text", { text, archetype: null }));
   } catch (e) {
     renderError(e);
   }
-});
+}
+$("#analyze-paste").addEventListener("click", () => analyzeText($("#paste").value));
+
+// to try the page without the game: the text the game itself would copy
+const SAMPLES = {
+  item: "Item Class: Boots\nRarity: Rare\nGale Track\nDragonscale Boots\n--------\nItem Level: 82\n--------\n35% increased Movement Speed\n+40% to Fire Resistance\n+38% to Cold Resistance\n+12 to Dexterity\n",
+  waystone:
+    "Item Class: Waystones\nRarity: Rare\nGraven Intent\nWaystone (Tier 15)\n--------\nWaystone Tier: 15\n--------\nItem Level: 81\n--------\n-9% maximum Player Resistances\nArea has patches of Chilled Ground\nMonsters have 34% chance to Poison on Hit\n--------\nCan be used in a Map Device, allowing you to enter a Map. Waystones can only be used once.\n",
+};
+$("#item-sample").addEventListener("click", () => analyzeText(SAMPLES[itemKind], true));
+
+/** The empty Item page answers one of two questions: is this item worth anything, or should I run this Waystone. */
+function setItemKind(kind) {
+  itemKind = kind;
+  $("#item-title").textContent = T("itemTitle")[kind];
+  $("#item-intro").textContent = T("itemIntro")[kind];
+  $("#item-sample").textContent = T("itemSample")[kind];
+  loadWaystoneSearch();
+  loadWorn();
+}
 
 function showToast(msg) {
   const t = document.createElement("div");
@@ -396,7 +672,7 @@ function renderStarts(list) {
     })
     .join("");
   const back = rcFracture ? `<p><button class="chip-btn rs-back">${esc(T("rsBack"))}</button></p>` : "";
-  return `<h3>${esc(T("rsTitle"))}</h3><p class="muted small">${esc(T("rsHint"))}</p>${back}${rows}`;
+  return more("starts", T("rsTitle"), `<p class="muted small">${esc(T("rsHint"))}</p>${back}${rows}`, list.find((s) => s.recommended)?.title ?? "");
 }
 
 function renderRecipe(r) {
@@ -423,7 +699,11 @@ function renderRecipe(r) {
     })
     .join("");
   const total = r.total_ex != null ? `<p class="lead">${esc(T("rcTotal")(fmtEx(r.total_ex), r.partial))}</p>` : "";
-  const notes = r.notes.map((n) => `<li>${esc(n)}</li>`).join("");
+  // lines the engine couldn't read are named above the route; its own note says the same, so it is left out
+  const unknown = r.targets.filter((m) => m.kind === "unknown").map((m) => m.text);
+  const warn = unknown.length ? `<div class="notice">${esc(T("rcUnknown")(unknown.map((u) => `"${u}"`).join(", ")))}</div>` : "";
+  const noteList = r.notes.filter((n) => !unknown.length || !n.endsWith(unknown.join(" · ")));
+  const notes = noteList.map((n) => `<li>${esc(n)}</li>`).join("");
   const shop = (r.shopping ?? [])
     .map((x) => {
       const out = x.item === r.base ? "" : `<button class="chip-btn rc-ex" data-item="${esc(x.item)}" title="${esc(T("rcExTip"))}">${esc(T("rcEx"))}</button>`;
@@ -431,16 +711,16 @@ function renderRecipe(r) {
     })
     .join("");
   const excl = [...rcExclude].map((n) => `<button class="chip-btn rc-unex" data-item="${esc(n)}" title="${esc(T("rcUnexTip"))}">${esc(n)} ×</button>`).join(" ");
-  return `<h3>${esc(T("rcTargets"))} · ${esc(r.base)} · ilvl ${r.min_ilvl}+</h3>
+  return `${warn}<h3>${esc(T("rcTargets"))} · ${esc(r.base)} · ilvl ${r.min_ilvl}+</h3>
     <p class="muted small">${esc(T("rcNeedHint"))}</p>
     <table class="modtable rc-targets"><tbody>${targets}</tbody></table>
     ${renderStarts(r.starts)}
     <h3>${esc(T("rcSteps"))}</h3>${steps}${total}
     ${r.trade_url ? `<p><button id="rc-trade">${esc(T("rcTrade"))} ↗</button> <span class="muted small">${esc(T("rcTradeHint"))}</span></p>` : ""}
     ${r.total_ex != null ? `<div class="rc-buy"><label>${esc(T("rcBuyLabel"))} <input id="rc-buy" type="number" min="0" step="any" placeholder="${esc(T("rcBuyPh"))}" value="${rcBuy.v ?? ""}"></label> <select id="rc-buy-unit"><option value="div"${rcBuy.unit === "div" ? " selected" : ""}>div</option><option value="ex"${rcBuy.unit === "ex" ? " selected" : ""}>ex</option></select><div id="rc-buy-out">${buyVsCraft(r)}</div></div>` : ""}
-    ${shop ? `<h3>${esc(T("rcShop"))}</h3><table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rcShopNote"))}</p>` : ""}
     ${excl ? `<p class="rc-excl"><span class="muted small">${esc(T("rcExcluded"))}</span> ${excl}</p>` : ""}
-    ${notes ? `<ul class="muted small">${notes}</ul>` : ""}`;
+    ${more("shop", T("rcShop"), shop ? `<table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rcShopNote"))}</p>` : "", T("rcShopHint"))}
+    ${more("notes", T("rcNotes"), notes ? `<ul class="muted small">${notes}</ul>` : "", String(noteList.length))}`;
 }
 
 let rcLast = null;
@@ -536,17 +816,46 @@ $("#rc-file").addEventListener("change", (e) => {
   if (f) readImage(async () => invoke("ocr_image", { data: await fileToDataUrl(f) }));
   e.target.value = "";
 });
-$("#rc-text").addEventListener("paste", (e) => {
+// Ctrl+V anywhere on the Craft page: a screenshot is read, item text goes straight to the route
+document.addEventListener("paste", (e) => {
+  if (currentTab !== "craft") return;
   const img = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"));
-  if (!img) return;
+  if (img) {
+    e.preventDefault();
+    const f = img.getAsFile();
+    setCraftView("route");
+    readImage(async () => invoke("ocr_image", { data: await fileToDataUrl(f) }));
+    return;
+  }
+  if (e.target.closest?.("input, textarea")) return;
+  const text = e.clipboardData?.getData("text/plain") ?? "";
+  if (!text.trim()) return;
   e.preventDefault();
-  const f = img.getAsFile();
-  readImage(async () => invoke("ocr_image", { data: await fileToDataUrl(f) }));
+  setCraftView("route");
+  $("#rc-text").value = text;
+  buildRecipe();
 });
 
 // ---------------------------------------------------------------- craft planlayici
 
+// "route": make the item I want; "mods": what can roll on a base
+let craftView = "route";
+function setCraftView(view) {
+  craftView = view;
+  setSeg("craft", view);
+  $("#recipe-card").hidden = view !== "route";
+  $("#planner").hidden = view !== "mods";
+}
+document.querySelectorAll("[data-craft]").forEach((b) =>
+  b.addEventListener("click", () => {
+    craftView = b.dataset.craft;
+    loadCraft();
+  }),
+);
+
 async function loadCraft() {
+  setCraftView(craftView);
+  if (craftView !== "mods") return;
   if (!craftClasses.length) {
     craftClasses = await invoke("craft_classes");
     $("#c-class").innerHTML = craftClasses.map((c, i) => `<option value="${i}">${esc(c.class)}</option>`).join("");
@@ -554,7 +863,7 @@ async function loadCraft() {
     if (boots >= 0) $("#c-class").value = boots;
     fillCraftClass();
   }
-  renderPlan();
+  await renderPlan();
 }
 
 function fillCraftClass() {
@@ -595,7 +904,7 @@ async function renderPlan() {
       .join("");
   let html = "";
   if (p.archetype_note) html += `<div class="notice">${esc(p.archetype_note)}</div>`;
-  if (p.routes.length) html += `<div class="card">${head(T("routes"), T("routesHint"))}${renderRoutes(p.routes, true)}</div>`;
+  // the page answers "which mods can roll", so they come before the routes
   html += `<div class="card">${head(T("families"), T("familiesHint")(p.families.length))}`;
   for (const k of ["core", "want", "other"]) {
     if (!groups[k].length) continue;
@@ -605,6 +914,7 @@ async function renderPlan() {
       : `<h3>${T("relHeader")[k]} (${groups[k].length})</h3>${body}`;
   }
   html += `</div>`;
+  if (p.routes.length) html += more("plan-routes", T("routes"), `<p class="muted small">${T("routesHint")}</p>${renderRoutes(p.routes, true)}`, String(p.routes.length));
   $("#craft-result").innerHTML = html;
 }
 
@@ -614,31 +924,61 @@ $("#c-class").addEventListener("change", () => {
 });
 for (const id of ["#c-arch", "#c-base", "#c-ilvl"]) $(id).addEventListener("change", renderPlan);
 
-// ---------------------------------------------------------------- mekanikler
+// ---------------------------------------------------------------- fiyatlar
+
+// "rewards": what a drop is worth; "convert": profitable conversions
+let pricesView = "rewards";
+async function loadPrices() {
+  setSeg("prices", pricesView);
+  $("#prices-rewards").hidden = pricesView !== "rewards";
+  $("#prices-convert").hidden = pricesView !== "convert";
+  await (pricesView === "rewards" ? loadMechanics() : loadOpps());
+}
+document.querySelectorAll("[data-prices]").forEach((b) =>
+  b.addEventListener("click", () => {
+    pricesView = b.dataset.prices;
+    loadPrices();
+  }),
+);
+
+// every category in one list, so a drop can be searched without knowing where it belongs
+const ALL_PRICES = "all";
+const MAX_ROWS = 200;
+function allPrices() {
+  const seen = new Map();
+  for (const m of mechanics) for (const i of m.items) if (!seen.has(i.name)) seen.set(i.name, { ...i, group: m.name });
+  return { summary: T("allPricesHint"), verified: true, items: [...seen.values()].sort((a, b) => b.ex - a.ex) };
+}
 
 async function loadMechanics() {
   mechanics = await invoke("get_mechanics");
   const sel = $("#mech-select");
   const prev = sel.value;
-  sel.innerHTML = mechanics.map((m) => `<option value="${m.id}">${esc(m.name)} (${m.items.length})</option>`).join("");
+  sel.innerHTML = `<option value="${ALL_PRICES}">${esc(T("allPrices"))}</option>` + mechanics.map((m) => `<option value="${m.id}">${esc(m.name)} (${m.items.length})</option>`).join("");
   if (prev && mechanics.some((m) => m.id === prev)) sel.value = prev;
   renderMechanic();
 }
 
 function renderMechanic() {
-  const m = mechanics.find((x) => x.id === $("#mech-select").value);
+  const all = $("#mech-select").value === ALL_PRICES;
+  const m = all ? allPrices() : mechanics.find((x) => x.id === $("#mech-select").value);
   if (!m) return;
+  // tiers of different mechanics don't compare
+  $("#mech-sort").hidden = all;
   const q = $("#mech-search").value.trim().toLowerCase();
-  const byTier = $("#mech-sort").value === "tier";
+  const byTier = !all && $("#mech-sort").value === "tier";
   let items = m.items.filter((i) => !q || i.name.toLowerCase().includes(q));
   if (byTier) items = [...items].sort((a, b) => (a.rank ?? 999) - (b.rank ?? 999) || b.ex - a.ex);
 
   $("#mech-info").innerHTML = `<p class="muted">${esc(m.summary)} ${unverified(m.verified)}</p>
     ${m.items.length ? "" : `<p class="notice">${T("mechNoPrices")}</p>`}`;
+  $("#mech-table").hidden = !items.length;
+  $("#mech-more").textContent = !m.items.length ? "" : !items.length ? T("noPriceMatch") : items.length > MAX_ROWS ? T("firstRows")(MAX_ROWS, items.length) : "";
   $("#mech-table tbody").innerHTML = items
+    .slice(0, MAX_ROWS)
     .map(
       (i) => `<tr>
-      <td>${esc(i.name)}${i.notes.length ? `<div class="note">${i.notes.map(esc).join(" · ")}</div>` : ""}${(i.tier || i.notes.length) && !i.verified ? unverified(false) : ""}</td>
+      <td>${esc(i.name)}${i.group ? ` <span class="muted small">${esc(i.group)}</span>` : ""}${i.notes.length ? `<div class="note">${i.notes.map(esc).join(" · ")}</div>` : ""}${(i.tier || i.notes.length) && !i.verified ? unverified(false) : ""}</td>
       <td>${esc(i.tier ?? "")}</td>
       <td class="num">${fmtEx(i.ex)}</td>
       <td class="num"><span class="vt ${i.value_tier}">${i.value_tier}</span></td>
@@ -756,11 +1096,14 @@ function applySettings() {
   document.querySelectorAll(".hk-ai").forEach((el) => (el.textContent = settings.hotkey_assistant));
   if (lastStatus) renderStatus(lastStatus);
   if ($("#upd-btn")) renderUpdate(updStatus);
-  if (document.querySelector("#tab-guide.active")) loadGuide();
+  setItemKind(itemKind);
+  $("#home-tip").hidden = !settings.onboarded;
+  if (currentTab === "guide") loadGuide();
 }
 
 $("#ob-done").addEventListener("click", async () => {
   $("#onboarding").hidden = true;
+  $("#home-tip").hidden = false;
   try {
     settings = await invoke("save_settings", { new: { ...settings, onboarded: true } });
   } catch (_) {}
@@ -787,10 +1130,14 @@ function srcRef(src) {
   } catch {}
   return `<a href="#" data-url="${esc(src)}">${esc(host)} ↗</a>`;
 }
-const srcLinks = (sources) =>
-  sources?.length
-    ? `<p class="src">${T("sourcesLabel")}: ${sources.map((s) => `<a href="#" data-url="${esc(s.url)}">${esc(s.title || s.url)}</a>`).join(" · ")}</p>`
-    : "";
+// one source is a line; more of them open on a click
+const srcLinks = (sources) => {
+  if (!sources?.length) return "";
+  const links = sources.map((s) => `<a href="#" data-url="${esc(s.url)}">${esc(s.title || s.url)}</a>`);
+  return links.length === 1
+    ? `<p class="src">${T("sourcesLabel")}: ${links[0]}</p>`
+    : `<details class="src"><summary>${T("sourcesN")(links.length)}</summary><ul>${links.map((l) => `<li>${l}</li>`).join("")}</ul></details>`;
+};
 const conf = (c) => (c && c !== "high" ? pill(c === "low" ? "warn" : "", T("conf")[c] ?? c, T("confTip")) : "");
 const list = (arr, tag = "ul") => (arr?.length ? `<${tag}>${arr.map((x) => `<li>${esc(L(x))}</li>`).join("")}</${tag}>` : "");
 const tips = (title, arr) =>
@@ -867,14 +1214,61 @@ function renderLeveling(g) {
     : "";
   const acts = g.acts?.length
     ? `<div class="card g-entry">${head(T("acts"))}${g.acts
-        .map((a) => `<details class="g-entry"><summary>${esc(a.act)}</summary>${a.must_do?.length ? `<h3>${T("mustDo")}</h3>${list(a.must_do)}` : ""}${a.bosses?.length ? `<h3>${T("bosses")}</h3><ul>${a.bosses.map((b) => `<li><strong>${esc(b.name)}</strong>: ${esc(L(b.tip))}</li>`).join("")}</ul>` : ""}${a.notes?.length ? list(a.notes) : ""}${srcLinks(a.sources)}</details>`)
+        .map((a) => `<details class="g-entry"><summary>${esc(a.act)}</summary>${a.must_do?.length ? `<h3>${T("mustDo")}</h3>${actChecks(a)}` : ""}${a.bosses?.length ? `<h3>${T("bosses")}</h3><ul>${a.bosses.map((b) => `<li><strong>${esc(b.name)}</strong>: ${esc(L(b.tip))}</li>`).join("")}</ul>` : ""}${a.notes?.length ? list(a.notes) : ""}${srcLinks(a.sources)}</details>`)
         .join("")}</div>`
     : "";
   const gear = g.gear_checks?.length
     ? `<div class="card g-entry">${head(T("gearChecks"))}<ul class="plain">${g.gear_checks.map((c) => `<li><strong>${esc(L(c.when))}</strong>: ${esc(L(c.check))}${c.threshold ? ` <span class="pill">${esc(c.threshold)}</span>` : ""}</li>`).join("")}</ul></div>`
     : "";
-  return vendorSearch(g.vendor_search) + acts + builds + tips(T("levelRules"), g.rules) + gear + mistakes(g.mistakes);
+  return `<div id="now-card" class="card now g-entry">${nowCard(g)}</div>` + vendorSearch(g.vendor_search) + acts + builds + tips(T("levelRules"), g.rules) + gear + mistakes(g.mistakes);
 }
+
+// leveling: the act the player is in and the one thing to do next
+let nowAct = Number(localStorage.getItem("pc.act")) || 1;
+let progress = null;
+const actCheckId = (a, m) => `lv:${a.act}:${m.en.slice(0, 40)}`;
+const actChecks = (a) =>
+  `<ul class="plain">${a.must_do.map((m) => `<li><label class="check check-item"><input type="checkbox" data-check="${esc(actCheckId(a, m))}" ${done.has(actCheckId(a, m)) ? "checked" : ""}> <span>${esc(L(m))}</span></label></li>`).join("")}</ul>`;
+
+function nowCard(g) {
+  const acts = (g.acts ?? []).filter((a) => /^Act \d$/.test(a.act));
+  const a = acts.find((x) => x.act === `Act ${nowAct}`) ?? acts[0];
+  if (!a) return "";
+  const left = a.must_do.filter((m) => !done.has(actCheckId(a, m)));
+  const next = left[0];
+  const place = progress?.place;
+  const log = !progress?.on
+    ? `<div class="wear-hint"><span class="muted small">${esc(T("logOffer"))}</span><button id="log-on">${esc(T("logOn"))}</button></div>`
+    : `<p class="meta">${esc(!progress.found ? T("logMissing") : place ? T("logZone")(place.area_level) : T("logWaiting"))} <button id="log-off" class="link">${esc(T("logOff"))}</button></p>`;
+  return `<div class="acts" role="group" aria-label="${esc(T("acts"))}">${acts
+      .map((x) => `<button data-act="${x.act.slice(4)}" aria-pressed="${x === a}" aria-label="${esc(x.act)}">${x.act.slice(4)}</button>`)
+      .join("")}</div>
+    <div class="meta">${esc(a.act)} · ${esc(T("nowLeft")(left.length, a.must_do.length))}</div>
+    <h2>${esc(T(next ? "nowTitle" : "nowDone"))}</h2>
+    ${next ? `<p class="now-step">${esc(L(next))}</p><button class="primary" data-now-done="${esc(actCheckId(a, next))}">${esc(T("nowTick"))}</button>` : ""}
+    ${log}`;
+}
+
+const drawNow = () => {
+  const el = $("#now-card");
+  if (el && guides.leveling) el.innerHTML = nowCard(guides.leveling);
+};
+function setAct(n) {
+  nowAct = n;
+  localStorage.setItem("pc.act", String(n));
+}
+/** Reads where the player is (only when turned on); a new area moves the act, a picked act stays until then. */
+async function loadProgress() {
+  const before = JSON.stringify(progress);
+  const p = await invoke("game_progress").catch(() => null);
+  if (!p || JSON.stringify(p) === before) return;
+  if (p.place?.act && p.place.act !== progress?.place?.act) setAct(p.place.act);
+  progress = p;
+  drawNow();
+}
+setInterval(() => {
+  if (settings?.game_log && currentTab === "guide" && guideTopic === "leveling" && !document.hidden) loadProgress();
+}, 15000);
 
 // vendor search: the stats the player ticked, kept between visits
 let vsPicked = new Set(JSON.parse(localStorage.getItem("pc.vendorSearch") || '["ms"]'));
@@ -923,7 +1317,7 @@ async function renderLoot(g) {
 
 async function loadGuide(topic = guideTopic) {
   guideTopic = topic;
-  document.querySelectorAll(".seg-btn").forEach((b) => b.classList.toggle("active", b.dataset.guide === topic));
+  setSeg("guide", topic);
   guides[topic] ??= await invoke("get_guide", { topic });
   if (guideTopic !== topic) return;
   const g = guides[topic];
@@ -934,6 +1328,7 @@ async function loadGuide(topic = guideTopic) {
   if (guideTopic !== topic) return;
   body.innerHTML = `<p class="muted small">${T("guideMeta")(g.patch ?? "1.0", g.researched ?? "")}</p>` + html;
   filterGuide();
+  if (topic === "leveling") loadProgress();
 }
 
 function filterGuide() {
@@ -944,7 +1339,7 @@ function filterGuide() {
   if (q) document.querySelectorAll("#guide-body details.g-entry:not([hidden])").forEach((d) => (d.open = true));
 }
 
-document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => loadGuide(b.dataset.guide)));
+document.querySelectorAll("[data-guide]").forEach((b) => b.addEventListener("click", () => loadGuide(b.dataset.guide)));
 $("#guide-search").addEventListener("input", filterGuide);
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[data-url]");
@@ -953,12 +1348,26 @@ document.addEventListener("click", (e) => {
   invoke("open_link", { url: a.dataset.url }).catch(showToast);
 });
 $("#guide-body").addEventListener("click", async (e) => {
-  if (!e.target.closest("#vs-copy")) return;
-  try {
-    await navigator.clipboard.writeText(vendorSearchText());
-    showToast(T("wsCopied"));
-  } catch (err) {
-    showToast(String(err));
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "vs-copy") return copySearch(vendorSearchText());
+  if (b.dataset.act) {
+    setAct(Number(b.dataset.act));
+    drawNow();
+  } else if (b.dataset.nowDone) {
+    const id = b.dataset.nowDone;
+    done.add(id);
+    localStorage.setItem("pc.checklist", JSON.stringify([...done]));
+    const box = document.querySelector(`[data-check="${CSS.escape(id)}"]`);
+    if (box) box.checked = true;
+    drawNow();
+  } else if (b.id === "log-on" || b.id === "log-off") {
+    try {
+      settings = await invoke("set_game_log", { on: b.id === "log-on" });
+      await loadProgress();
+    } catch (err) {
+      showToast(String(err));
+    }
   }
 });
 $("#guide-body").addEventListener("change", (e) => {
@@ -973,7 +1382,9 @@ $("#guide-body").addEventListener("change", (e) => {
   if (!id) return;
   e.target.checked ? done.add(id) : done.delete(id);
   localStorage.setItem("pc.checklist", JSON.stringify([...done]));
-  loadGuide("endgame");
+  // the leveling list keeps its opened act; only the "next" card changes
+  if (guideTopic === "leveling") drawNow();
+  else loadGuide("endgame");
 });
 
 // ---------------------------------------------------------------- AI assistant
@@ -1017,9 +1428,7 @@ async function loadAssistant() {
   $("#ai-chat").hidden = !s.has_key;
   $("#ai-meta").textContent = s.has_key ? T("aiMeta")(s.model, s.hint) : "";
   $("#ai-chips").innerHTML = T("aiChips").map((c) => `<button class="chip-btn">${esc(c)}</button>`).join("");
-  if (s.has_key && !$("#ai-log").children.length) addBubble("ai", `<p>${esc(T("aiHello"))}</p>`);
   $("#ai-build").value = settings.assistant_build || "";
-  $(".ai-build").open = !settings.assistant_build;
 }
 
 function addBubble(who, html) {
@@ -1166,6 +1575,7 @@ $("#whatsnew-done").addEventListener("click", () => ($("#whatsnew").hidden = tru
 // ---------------------------------------------------------------- olaylar
 
 listen("analysis", (e) => {
+  sampleShown = false;
   openTab("item");
   if (e.payload.error) renderError(e.payload.error);
   else renderAnalysis(e.payload.analysis);
@@ -1200,7 +1610,8 @@ listen("prices-updated", (e) => {
   $("#onboarding").hidden = !!settings.onboarded;
   renderStatus(await invoke("price_status"));
   appInfo = await invoke("data_info");
-  for (const w of appInfo.warnings) $("#item-empty").insertAdjacentHTML("afterbegin", `<div class="notice">${esc(w)}</div>`);
+  for (const w of appInfo.warnings) $("#home-notices").insertAdjacentHTML("beforeend", `<div class="notice">${esc(w)}</div>`);
+  await loadHome();
   renderUpdate(await invoke("update_status"));
   await showWhatsNew();
 })();

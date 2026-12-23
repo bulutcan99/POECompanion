@@ -27,4 +27,4 @@ tests/     smoke test run inside the real app
 - **poe-core has no Tauri dependency**, so all game logic builds and tests anywhere with `cargo test -p poe-core`.
 - **Data is compiled in.** The app works offline apart from prices; `recipes.json`, `recipe_families.json` and `mechanics.json` can be overridden by files of the same name in the app's config folder.
 - **UI ↔ Rust:** the UI calls commands (`analyze_text`, `plan_base`, `save_settings`, …) and listens to events (`analysis`, `prices-updated`, `update-status`, `open-tab`). The UI has no network access of its own (CSP `connect-src ipc:`); links go through `open_link`, which only opens an allowlist.
-- **One action per key press:** the item shortcut reads the clipboard once, analyses it and shows the window. Nothing runs in the background except the price refresh and the update check.
+- **One action per key press:** the item shortcut reads the clipboard once, analyses it and shows the window. Nothing runs in the background except the price refresh and the update check. With act tracking on (off by default), the end of the game's log is read every 15 seconds while the leveling guide is open.

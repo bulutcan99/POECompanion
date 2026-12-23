@@ -1,0 +1,14 @@
+Item Class: Skill Gems
+Rarity: Gem
+Spark
+--------
+Lightning, Spell, Projectile
+Level: 20
+Quality: +20% (augmented)
+--------
+Requirements:
+Level: 90
+--------
+Sockets: S S S S S
+--------
+Corrupted

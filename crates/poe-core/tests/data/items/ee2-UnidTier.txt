@@ -1,0 +1,9 @@
+Item Class: Rings
+Rarity: Rare
+Sapphire Ring
+--------
+Item Level: 75
+--------
++25% to Cold Resistance (implicit)
+--------
+Unidentified (Tier 2)

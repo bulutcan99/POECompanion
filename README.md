@@ -29,7 +29,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |
 | **Prices** | Reward tiers of league mechanics with their value, and live profit on currency conversions. |
 | **Guide** | What experienced players know, in four parts: making currency, an endgame roadmap you tick off, leveling and beginner builds, and loot (what to pick up, what makes a rare valuable). Sourced, for PoE2 1.0. Leveling also builds a vendor search text: tick movement speed, resistances or +skill levels and paste it into the vendor window. |
-| **Compare with what you wear** | Save the item you wear with one click; the next one you copy for that slot gets *Wear it / Your call / Keep yours* and the stats you gain and lose. |
+| **Compare with what you wear** | Save the item you wear with one click; the next one you copy for that slot gets *Wear it / Your call / Keep yours* and the stats you gain and lose. Your saved gear's resistances are added up and checked against 75% after your act's penalty. |
 | **Leveling, one thing at a time** | The next thing to do in your act in large type, ticked off as you go. It can follow your act from the game's log if you turn that on. |
 | **Waystone check** | Copy a Waystone: each modifier is marked deadly / hard / annoying / fine with the reason, the map gets a one-line verdict ("2 deadly mods", "Run it"), you can mark modifiers deadly or fine yourself (fitted to an ES build or uncapped resistances if you tick them), plus a stash search that highlights Waystones without deadly modifiers. |
 | **AI assistant** (optional) | Ask a PoE coach anything; it searches PoE sites, checks live prices and your last item, builds craft routes with the app's own engine, knows your build if you describe it, and cites sources. In game: `Ctrl+C` over an item, then `Ctrl+Shift+X`. Runs on your own Anthropic API key. |
@@ -37,7 +37,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 ## Get it
 1. Download `PoECompanion-Setup-<version>.exe` from [Releases](https://github.com/bulutcan99/POECompanion/releases).
 2. Run it. It installs for your Windows user, no admin rights needed. The installer isn't code-signed yet, so Windows SmartScreen may warn you: **More info → Run anyway**. Each release lists the installer's SHA-256 if you want to check the download.
-3. Play in **Windowed Fullscreen** with the game client in English. Hover an item, press `Ctrl+C` (`Ctrl+Alt+C` also copies prefix/suffix info), then `Ctrl+Shift+D`.
+3. Play in **Windowed Fullscreen** with the game client in English or Turkish. Hover an item, press `Ctrl+C` (`Ctrl+Alt+C` also copies prefix/suffix info), then `Ctrl+Shift+D`.
 
 Updates are one click: the app checks GitHub Releases, tells you when a new version is out, and when you click **Update** it downloads it, checks its signature, installs it and reopens.
 

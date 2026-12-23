@@ -367,7 +367,7 @@ function renderAnalysis(a) {
   </div>`;
 
   html += a.warnings.map((w) => `<div class="notice">${esc(w)}</div>`).join("");
-  html += renderCompare(a);
+  html += renderWeapon(a.weapon) + renderCompare(a);
 
   let value = "";
   if (a.price || a.mechanic) {
@@ -459,6 +459,51 @@ function statRow(d) {
   return `<li class="${d.better ? "up" : "down"}"><span class="arrow" aria-label="${esc(T(d.better ? "cmpUp" : "cmpDown"))}">${d.better ? "↑" : "↓"}</span><span>${esc(name)}</span><span class="cmp-num">${num(d.worn)} → <strong>${num(d.new)}</strong></span></li>`;
 }
 
+/** A weapon's own DPS, by damage type. */
+function renderWeapon(w) {
+  if (!w) return "";
+  const n = (v) => Math.round(v);
+  const parts = [["dpsPhys", w.physical], ["dpsElem", w.elemental], ["dpsChaos", w.chaos]].filter(([, v]) => v > 0);
+  const extra = [
+    parts.length > 1 ? parts.map(([k, v]) => `${T(k)} ${n(v)}`).join(" · ") : `${T(parts[0][0])}`,
+    w.at_quality_20 ? T("dpsQ20")(n(w.at_quality_20)) : "",
+  ].filter(Boolean);
+  return `<div class="card weapon"><div class="headline">${n(w.total)} DPS</div><div class="meta">${extra.map(esc).join("<br>")}</div><p class="meta">${esc(T("dpsNote"))}</p></div>`;
+}
+
+// resistances of the worn gear: the penalty depends on where the player is
+const RES = ["Fire", "Cold", "Lightning", "Chaos"];
+const RES_CAP = 75;
+const gearStage = () => localStorage.getItem("pc.gearStage") || localStorage.getItem("pc.act") || "map";
+/** Chaos resistance has no penalty. */
+const afterPenalty = (sum, i) => (i === 3 ? sum : sum - (gearStage() === "map" ? 60 : (Number(gearStage()) - 1) * 10));
+const resPct = (v) => `${Math.round(v)}%`;
+const stageName = (s) => (s === "map" ? T("gearMap") : `Act ${s}`);
+
+function renderGear(t) {
+  const rows = RES.map((r, i) => {
+    const v = afterPenalty(t.resistances[i], i);
+    const left = RES_CAP - Math.round(v);
+    const state = i === 3 ? "" : left <= 0 ? "ok" : v < 30 ? "low" : "";
+    return `<li class="${state}"><span>${r}</span><strong>${resPct(v)}</strong><span class="muted small">${i === 3 ? "" : esc(left > 0 ? T("gearShort")(left) : T("gearCapped"))}</span></li>`;
+  }).join("");
+  const stages = ["1", "2", "3", "4", "5", "6", "map"];
+  return `<div class="card gear">${head(T("gearTitle"))}
+    <label class="inline"><span>${esc(T("gearStage"))}</span><select id="gear-stage">${stages.map((s) => `<option value="${s}"${s === gearStage() ? " selected" : ""}>${esc(stageName(s))}</option>`).join("")}</select></label>
+    <ul class="res">${rows}</ul>
+    ${t.missing.length ? `<p class="meta">${esc(T("gearMissing")(t.missing.join(", ")))}</p>` : ""}
+    <p class="meta">${esc(T("gearNote"))}</p></div>`;
+}
+
+/** "Fire 62% → 75%" for the resistances the swap changes. */
+function renderSwap(s) {
+  if (!s) return "";
+  const rows = RES.map((r, i) => [r, afterPenalty(s.before[i], i), afterPenalty(s.after[i], i)]).filter(([, b, a]) => Math.round(b) !== Math.round(a));
+  return `<h3>${esc(T("swapTitle")(stageName(gearStage())))}</h3><ul class="cmp">${rows
+    .map(([r, b, a]) => `<li class="${a > b ? "up" : "down"}"><span class="arrow" aria-label="${esc(T(a > b ? "cmpUp" : "cmpDown"))}">${a > b ? "↑" : "↓"}</span><span>${r}</span><span class="cmp-num">${resPct(b)} → <strong>${resPct(a)}</strong></span></li>`)
+    .join("")}</ul>`;
+}
+
 /** The copied item against the one saved as worn in that slot; without one, how to save it. */
 function renderCompare(a) {
   if (!a.wearable || sampleShown) return "";
@@ -479,6 +524,7 @@ function renderCompare(a) {
     <div class="meta">${esc(T("cmpWith")(c.worn_name))}</div>
     ${top.length ? rows(top) : `<p>${esc(T("cmpEqual"))}</p>`}
     ${rest.length ? more("cmp-rest", T("cmpRest"), rows(rest), String(rest.length)) : ""}
+    ${renderSwap(a.swap)}
     <p class="meta">${esc(T("cmpNote"))}</p>
     <div class="row-actions">${wear}</div>
   </div>`;
@@ -487,12 +533,18 @@ function renderCompare(a) {
 /** The worn items, on the empty Item page. */
 async function loadWorn() {
   const list = await invoke("worn_items").catch(() => []);
+  const totals = list.length ? await invoke("gear_totals").catch(() => null) : null;
   $("#worn-box").innerHTML = list.length
-    ? more("worn", T("wornTitle"), `<ul class="worn">${list
+    ? (totals ? renderGear(totals) : "") + more("worn", T("wornTitle"), `<ul class="worn">${list
         .map((w) => `<li><span class="muted">${esc(w.class)}</span> <span>${esc(w.name)}</span><button class="ghost" data-unwear="${w.index}" data-class="${esc(w.class)}">${esc(T("wornRemove"))}</button></li>`)
         .join("")}</ul>`, String(list.length))
     : "";
 }
+$("#worn-box").addEventListener("change", (e) => {
+  if (e.target.id !== "gear-stage") return;
+  localStorage.setItem("pc.gearStage", e.target.value);
+  loadWorn();
+});
 $("#worn-box").addEventListener("click", async (e) => {
   const b = e.target.closest("[data-unwear]");
   if (!b) return;

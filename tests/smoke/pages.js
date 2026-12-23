@@ -104,8 +104,16 @@
     if (!(await until(() => document.querySelector("#item-result .notice.good")))) throw new Error("not saved as worn");
     analyze(boots("New Track", 30, 40));
     const ok = await until(() => document.querySelector(".compare.wear") && document.querySelectorAll(".cmp .up").length === 2);
+    const gear = await T.core.invoke("gear_totals");
     await T.core.invoke("remove_worn", { class: "Boots", index: 0 });
-    return ok;
+    return ok && gear.resistances[0] === 20 && gear.missing.includes("Helmets");
+  });
+
+  await step("weapon DPS from a Turkish item", async () => {
+    tab("item");
+    document.querySelector("#paste").value = "Eşya Sınıfı: Yay\nNadirlik: Nadir\nKükürt Esinti\nÇift Kirişli Yay\n--------\nFiziksel Hasar: 24-43 (augmented)\nAteş Hasarı: 9-18 (fire)\nSaniye Başına Saldırı: 1,29 (augmented)\n--------\nEşya Seviyesi: 28\n--------\nİsabet oranına +75(61-84)\n";
+    document.querySelector("#analyze-paste").click();
+    return until(() => /61 DPS/.test(document.querySelector("#item-result .weapon")?.textContent) && /Dualstring Bow/.test(document.querySelector("#item-result").textContent));
   });
 
   await step("leveling: next thing to do", async () => {

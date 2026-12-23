@@ -234,7 +234,7 @@ pub fn check(raw: &str, lang: Lang, profile: Profile, marks: &Marks) -> Option<W
     }
     let count = |d: &str| mods.iter().filter(|m| m.danger == d).count();
     let (deadly, hard) = (count("deadly"), count("hard"));
-    let unidentified = text.lines().any(|l| l.trim() == "Unidentified");
+    let unidentified = text.lines().any(|l| crate::parser::is_unidentified(l.trim()));
     let (verdict, reason) = if deadly > 0 {
         (
             "avoid",

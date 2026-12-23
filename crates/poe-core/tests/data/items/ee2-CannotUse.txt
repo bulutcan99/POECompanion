@@ -1,0 +1,17 @@
+Item Class: Body Armours
+Rarity: Rare
+You cannot use this item. Its stats will be ignored
+--------
+Hate Pelt
+Soldier Cuirass
+--------
+Armour: 512
+--------
+Requirements:
+Level: 65
+Str: 121
+--------
+Item Level: 80
+--------
++150 to maximum Life
++40% to Fire Resistance

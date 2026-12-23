@@ -52,6 +52,7 @@ struct AnalysisEvent {
 }
 
 fn analyze_str(text: &str, archetype: Option<&str>, state: &AppState) -> Result<advisor::Analysis, String> {
+    let text = &poe_core::turkish::to_english(text);
     let item = parser::parse(text)?;
     *state.last_text.write().unwrap() = Some(text.to_string());
     let db = state.prices.read().map_err(|e| e.to_string())?;
@@ -63,7 +64,10 @@ fn analyze_str(text: &str, archetype: Option<&str>, state: &AppState) -> Result<
     let profile = poe_core::waystone::Profile { es: st.waystone_es, uncapped: st.waystone_uncapped };
     a.waystone = poe_core::waystone::check(text, st.lang, profile, &st.waystone_marks);
     if a.wearable {
-        a.compare = worn::against(&state.worn.read().unwrap(), &a.item.item_class, text);
+        let w = state.worn.read().unwrap();
+        a.compare = worn::against(&w, &a.item.item_class, text);
+        a.swap = worn::swap(&w, &a.item.item_class, text);
+        a.weapon = poe_core::compare::weapon_dps(text);
     }
     if a.waystone.is_some() {
         // gear advice (copy with Ctrl+Alt+C, craft steps, trade) doesn't apply to a Waystone
@@ -168,7 +172,7 @@ fn recipe_text(
 /// `exclude`: currencies the player won't use (doesn't have, won't buy); the route goes around them where it can.
 /// `fracture`: the target mod the starting base already has fractured.
 fn recipe_for(text: &str, optional: &[String], exclude: &[String], fracture: Option<&str>, state: &AppState) -> Result<RecipeOut, String> {
-    let mut item = parser::parse(text)?;
+    let mut item = parser::parse(&poe_core::turkish::to_english(text))?;
     if let Some(f) = fracture.and_then(|f| craft::start::with_fracture(&item, f)) {
         item = f;
     }
@@ -361,6 +365,12 @@ fn wear_last(state: State<'_, AppState>) -> Result<Vec<worn::WornItem>, String> 
     worn::wear(&mut w, &text)?;
     worn::save(state.data_dir.as_deref(), &w)?;
     Ok(worn::list(&w))
+}
+
+/// The resistances of the worn items and the slots with nothing saved.
+#[tauri::command]
+fn gear_totals(state: State<'_, AppState>) -> poe_core::gear::Totals {
+    worn::totals(&state.worn.read().unwrap())
 }
 
 #[tauri::command]
@@ -580,6 +590,7 @@ fn on_item_hotkey(app: &AppHandle) {
 fn on_assistant_hotkey(app: &AppHandle) {
     let state = app.state::<AppState>();
     let base = read_clipboard().ok().and_then(|t| {
+        let t = poe_core::turkish::to_english(&t);
         let item = parser::parse(&t).ok()?;
         *state.last_text.write().unwrap() = Some(t);
         Some(item.base_type.clone())
@@ -774,6 +785,7 @@ fn main() {
             waystone_options,
             wear_last,
             worn_items,
+            gear_totals,
             remove_worn,
             game_progress,
             set_game_log,

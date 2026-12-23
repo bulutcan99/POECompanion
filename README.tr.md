@@ -34,7 +34,7 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 ## Kurulum
 1. [Releases](https://github.com/bulutcan99/POECompanion/releases) sayfasından `PoECompanion-Setup-<sürüm>.exe` dosyasını indir.
 2. Çalıştır. Yalnızca senin Windows kullanıcına kurulur, yönetici izni gerekmez. Kurulum dosyası henüz kod imzalı değil; Windows SmartScreen uyarırsa **Ek bilgi → Yine de çalıştır**. Her sürüm, indirmeyi doğrulayabilmen için SHA-256 değerini listeler.
-3. Oyunu **Windowed Fullscreen** modunda, istemci dili İngilizce olarak aç. Item'ın üzerine gel, `Ctrl+C` bas (`Ctrl+Alt+C` prefix/suffix bilgisini de kopyalar), sonra `Ctrl+Shift+D`.
+3. Oyunu **Windowed Fullscreen** modunda, istemci dili İngilizce veya Türkçe olarak aç. Item'ın üzerine gel, `Ctrl+C` bas (`Ctrl+Alt+C` prefix/suffix bilgisini de kopyalar), sonra `Ctrl+Shift+D`.
 
 Güncellemeler tek tık: uygulama GitHub Releases'i denetler, yeni sürüm çıkınca haber verir; **Güncelle**'ye basınca indirir, imzasını doğrular, kurar ve yeniden açılır.
 

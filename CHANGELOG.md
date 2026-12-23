@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- **Turkish game client:** items copied from the game in Turkish are now read, in the item check, the craft route, the comparison and the assistant. The app turns them into the English text with the game's own wording. A line it doesn't know stays as copied.
+- **Your resistances:** the Item page adds up the fire, cold, lightning and chaos resistance of the items you saved as worn, takes off the penalty of your act (or endgame maps) and shows what is missing to 75%. The comparison shows how the totals change if you put the new item on (once at most two slots are empty).
+- **Weapon DPS:** a copied weapon shows its DPS, split into physical, elemental and chaos, and what it would be at 20% quality.
+- Fixed: "Fractured Item", a skill the base grants (wands, sceptres, shields) and usage or flavour lines of detailed copies were counted as modifiers, so an item could look fuller than it is.
+- Fixed: "Unidentified (Tier 2)" wasn't recognised as unidentified, and an item you can't use yet lost its name and base.
+
 ## 0.7.0 (2026-12-24)
 
 - **New look:** a night-blue theme, and the answer first: one or two words in large type (Wear it, Sell, 1 deadly mod), the reasons under it.

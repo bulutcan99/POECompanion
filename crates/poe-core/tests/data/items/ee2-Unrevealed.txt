@@ -1,0 +1,10 @@
+Item Class: Boots
+Rarity: Rare
+Gale Trail
+Wrapped Sandals
+--------
+Item Level: 81
+--------
+30% increased Movement Speed
++80 to maximum Life
+Unrevealed Desecrated Modifier

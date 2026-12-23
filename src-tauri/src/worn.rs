@@ -1,6 +1,6 @@
 //! The items the player said they wear (`worn.json` in the settings folder): the copied text, by item class.
 
-use poe_core::{compare, parser};
+use poe_core::{compare, gear, parser};
 use serde::Serialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -42,6 +42,24 @@ fn best(w: &Worn, class: &str, text: &str) -> Option<(usize, compare::Comparison
 
 pub fn against(w: &Worn, class: &str, text: &str) -> Option<compare::Comparison> {
     best(w, class, text).map(|b| b.1)
+}
+
+pub fn totals(w: &Worn) -> gear::Totals {
+    gear::totals(w.iter().flat_map(|(c, l)| l.iter().map(move |t| (c.as_str(), t.as_str()))))
+}
+
+/// The resistances of everything worn, now and with this item in the place of the one it is compared with.
+/// None while most slots are empty (the sums would say little) and when nothing changes.
+pub fn swap(w: &Worn, class: &str, text: &str) -> Option<gear::Swap> {
+    let (index, _) = best(w, class, text)?;
+    let now = totals(w);
+    if now.missing.len() > 2 {
+        return None;
+    }
+    let mut next = w.clone();
+    next.get_mut(class)?[index] = text.to_string();
+    let after = totals(&next).resistances;
+    (after != now.resistances).then_some(gear::Swap { before: now.resistances, after })
 }
 
 /// Saves the item as worn: in a free slot, else in place of the one it was compared with.
@@ -92,6 +110,22 @@ mod tests {
 
     fn item(class: &str, name: &str, life: u32) -> String {
         format!("Item Class: {class}\nRarity: Rare\n{name}\nBase\n--------\nItem Level: 80\n--------\n+{life} to maximum Life\n")
+    }
+
+    #[test]
+    fn a_swap_shows_the_resistances_of_the_whole_gear() {
+        let res = |class: &str, fire: i32| {
+            format!("Item Class: {class}\nRarity: Rare\nX\nBase\n--------\nItem Level: 80\n--------\n+{fire}% to Fire Resistance\n")
+        };
+        let mut w = Worn::new();
+        for c in ["Helmets", "Body Armours", "Gloves", "Boots"] {
+            wear(&mut w, &res(c, 20)).unwrap();
+        }
+        assert_eq!(swap(&w, "Boots", &res("Boots", 45)), None); // 3 slots still empty
+        wear(&mut w, &res("Belts", 20)).unwrap();
+        let s = swap(&w, "Boots", &res("Boots", 45)).unwrap();
+        assert_eq!((s.before[0], s.after[0]), (100.0, 125.0));
+        assert_eq!(swap(&w, "Boots", &res("Boots", 20)), None);
     }
 
     #[test]

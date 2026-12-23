@@ -6,10 +6,10 @@
 3. SmartScreen may warn about an unknown publisher, because the installer isn't code-signed yet: **More info → Run anyway**. Each release lists the installer's SHA-256 (`Get-FileHash .\PoECompanion-Setup-*.exe`).
 
 ## In game
-- Play in **Windowed Fullscreen** or **Windowed** so the overlay can sit on top. The game client must be in **English**: item text is read in English.
+- Play in **Windowed Fullscreen** or **Windowed** so the overlay can sit on top. The game client must be in **English** or **Turkish**. Turkish item text is turned into English with the game's own wording; a line the app doesn't know stays as copied.
 - Hover an item and press `Ctrl+C`. `Ctrl+Alt+C` (advanced copy) also copies which mods are prefixes and suffixes, so results are more exact.
 - Press `Ctrl+Shift+D`: the window comes up with the analysis. `Ctrl+Shift+A` opens the Prices page. `Ctrl+Shift+X` opens the AI assistant with the copied item and a question ready (with your own API key). `Esc` hides the window.
-- Press **I'm wearing this** on the gear you wear. Later items for the same slot are compared with it.
+- Press **I'm wearing this** on the gear you wear. Later items for the same slot are compared with it, and the Item page adds up your resistances.
 - A copied **Waystone** gets a map check instead: which modifiers are deadly for you and whether to run it. Mark a modifier *Deadly* or *Fine* yourself and it is remembered. The Waystone page also builds a stash search from the modifiers and tier you pick.
 - No game open? Paste the item text into the box on the Item page and press **Analyze**, or press **Try a sample item**.
 

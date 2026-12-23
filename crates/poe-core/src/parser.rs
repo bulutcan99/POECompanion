@@ -1,5 +1,5 @@
 //! POE2'de Ctrl+C (basit) ve Ctrl+Alt+C (gelismis) ile kopyalanan item metnini cozer.
-//! Sadece Ingilizce oyun istemcisi metni desteklenir.
+//! Ingilizce istemci metnini okur; Turkce istemcininkini once `turkish::to_english` cevirir.
 
 use serde::Serialize;
 
@@ -72,6 +72,17 @@ impl ParsedItem {
 }
 
 const SEPARATOR: &str = "--------";
+const CANNOT_USE: &str = "You cannot use this item";
+
+/// A section of its own that marks the item's state, not a modifier.
+fn is_flag(line: &str) -> bool {
+    matches!(line, "Corrupted" | "Sanctified" | "Mirrored" | "Split" | "Fractured Item") || is_unidentified(line)
+}
+
+/// "Unidentified", also "Unidentified (Tier 2)".
+pub fn is_unidentified(line: &str) -> bool {
+    line == "Unidentified" || line.starts_with("Unidentified (")
+}
 
 /// Mod olmayan, bilgi amacli satirlar.
 const NOISE_PREFIXES: &[&str] = &[
@@ -173,12 +184,15 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
     let mut item_class = String::new();
     let mut rarity = None;
     let mut names = Vec::new();
-    for line in header {
+    // "You cannot use this item..." pushes the name into a section of its own
+    let unusable = header.iter().any(|l| l.starts_with(CANNOT_USE));
+    let more: &[&str] = if unusable { sections.get(1).map_or(&[], Vec::as_slice) } else { &[] };
+    for line in header.iter().chain(more) {
         if let Some(v) = line.strip_prefix("Item Class:") {
             item_class = v.trim().to_string();
         } else if let Some(v) = line.strip_prefix("Rarity:") {
             rarity = Some(parse_rarity(v));
-        } else {
+        } else if !line.starts_with(CANNOT_USE) {
             names.push(line.to_string());
         }
     }
@@ -187,7 +201,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
     let (name, base_type) = match names.as_slice() {
         [] => return Err("Item adi bulunamadi.".into()),
         [one] => (one.clone(), one.clone()),
-        [n, b, ..] => (n.clone(), b.clone()),
+        [.., n, b] => (n.clone(), b.clone()),
     };
 
     let mut item = ParsedItem {
@@ -220,7 +234,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
                 item.corrupted = true;
             } else if *line == "Sanctified" {
                 item.sanctified = true;
-            } else if *line == "Unidentified" {
+            } else if is_unidentified(line) {
                 item.unidentified = true;
             } else if *line == "Mirrored" {
                 item.mirrored = true;
@@ -233,7 +247,7 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
         return Ok(item);
     };
     for sec in sections.iter().skip(start + 1) {
-        if sec.len() == 1 && matches!(sec[0], "Corrupted" | "Sanctified" | "Unidentified" | "Mirrored" | "Split") {
+        if sec.len() == 1 && is_flag(sec[0]) {
             continue;
         }
         if item.rarity == Rarity::Unique && !item.advanced && sec.iter().all(|l| !l.chars().any(|c| c.is_ascii_digit())) {
@@ -253,7 +267,17 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
                 pending = Some(ItemMod { text: String::new(), source, affix, tier, name });
                 continue;
             }
+            let line = line.strip_suffix(" — Unscalable Value").unwrap_or(line);
             let (text, tag) = strip_source_tag(line);
+            let tag = tag.or_else(|| {
+                if line.starts_with("Grants Skill:") {
+                    Some(ModSource::Implicit) // comes with the base, takes no prefix or suffix
+                } else if line.starts_with("Unrevealed") {
+                    Some(ModSource::Desecrated)
+                } else {
+                    None
+                }
+            });
             match pending.as_mut() {
                 // Gelismis mod: hibrit modlar birden fazla satirdir ama tek affix sayilir.
                 Some(m) => {
@@ -267,6 +291,8 @@ pub fn parse(raw: &str) -> Result<ParsedItem, String> {
                         }
                     }
                 }
+                // an advanced copy heads every modifier; a bare line there is flavour text or a usage note
+                None if item.advanced && tag.is_none() => {}
                 None => item.mods.push(ItemMod { text, source: tag.unwrap_or(ModSource::Explicit), affix: None, tier: None, name: None }),
             }
         }
@@ -373,6 +399,44 @@ Shift click to unstack.
         assert_eq!(it.name, "Breach Splinter");
         assert_eq!(it.stack_size, Some(1234));
         assert!(it.mods.is_empty());
+    }
+
+    /// Real copies; see tests/data/items/NOTICE.
+    fn sample(name: &str) -> ParsedItem {
+        let f = format!("{}/tests/data/items/ee2-{name}.txt", env!("CARGO_MANIFEST_DIR"));
+        parse(&std::fs::read_to_string(f).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn state_lines_are_not_modifiers() {
+        assert_eq!(sample("FracturedItem").explicit_mods().count(), 6);
+        assert_eq!(sample("ItemAllTheModifierTypes").explicit_mods().count(), 6);
+        for f in ["UnidTier", "UnidentifiedTier"] {
+            let it = sample(f);
+            assert!(it.unidentified && it.explicit_mods().count() == 0, "{f}: {:#?}", it.mods);
+        }
+        let it = sample("Unrevealed");
+        assert_eq!(it.mods.last().map(|m| m.source), Some(ModSource::Desecrated));
+    }
+
+    #[test]
+    fn a_skill_the_base_grants_takes_no_affix() {
+        assert_eq!(sample("NormalShield").explicit_mods().count(), 0);
+        assert_eq!(sample("WandRareItem").explicit_mods().count(), 4);
+    }
+
+    #[test]
+    fn an_item_you_cannot_use_keeps_its_name() {
+        let it = sample("CannotUse");
+        assert_eq!((it.name.as_str(), it.base_type.as_str()), ("Hate Pelt", "Soldier Cuirass"));
+    }
+
+    #[test]
+    fn notes_and_flavour_text_are_not_modifiers() {
+        assert_eq!(sample("CharmQuality").explicit_mods().count(), 2);
+        let it = sample("BloodMagicHelmet");
+        assert_eq!(it.explicit_mods().count(), 5, "{:#?}", it.mods);
+        assert!(it.mods.iter().any(|m| m.text == "Blood Magic"));
     }
 
     #[test]

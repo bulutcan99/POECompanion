@@ -84,6 +84,9 @@ fn resistances(key: &str) -> Option<Vec<&'static str>> {
     if of == "all Elemental Resistances" {
         return Some(vec!["Fire", "Cold", "Lightning"]);
     }
+    if of.eq_ignore_ascii_case("all Resistances") {
+        return Some(vec!["Fire", "Cold", "Lightning", "Chaos"]);
+    }
     let of = of.strip_suffix(" Resistances").or_else(|| of.strip_suffix(" Resistance"))?;
     of.split(" and ").map(|p| ["Fire", "Cold", "Lightning", "Chaos"].into_iter().find(|r| *r == p)).collect()
 }
@@ -99,28 +102,61 @@ fn damage(v: &str) -> f64 {
         .sum()
 }
 
+/// A weapon's own damage per second, from the numbers on the item; no passives, gems or gear.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct WeaponDps {
+    pub total: f64,
+    pub physical: f64,
+    pub elemental: f64,
+    pub chaos: f64,
+    /// The total at 20% quality, for a weapon below that whose physical damage would grow.
+    pub at_quality_20: Option<f64>,
+}
+
+pub fn weapon_dps(raw: &str) -> Option<WeaponDps> {
+    let (mut phys, mut elem, mut chaos, mut aps, mut quality) = (0.0, 0.0, 0.0, 0.0, 0.0);
+    for l in raw.lines().map(str::trim).take_while(|l| !l.starts_with("Item Level:")) {
+        let Some((k, v)) = l.split_once(':') else { continue };
+        let num = || v.split('(').next().and_then(|n| n.trim().trim_matches(['+', '%']).parse::<f64>().ok()).unwrap_or(0.0);
+        match k {
+            "Physical Damage" => phys += damage(v),
+            "Chaos Damage" => chaos += damage(v),
+            "Attacks per Second" => aps = num(),
+            "Quality" => quality = num(),
+            _ if k.ends_with(" Damage") => elem += damage(v),
+            _ => {}
+        }
+    }
+    let total = (phys + elem + chaos) * aps;
+    // quality multiplies the physical damage on its own, after the "increased Physical Damage" modifiers
+    let at_20 = (phys * 1.2 / (1.0 + quality / 100.0) + elem + chaos) * aps;
+    (total > 0.0).then(|| WeaponDps {
+        total,
+        physical: phys * aps,
+        elemental: elem * aps,
+        chaos: chaos * aps,
+        at_quality_20: (quality < 20.0 && phys > 0.0).then_some(at_20),
+    })
+}
+
 const WEAPON_DPS: &str = "Weapon DPS";
 const DEFENCES: &[&str] = &["Armour", "Evasion Rating", "Energy Shield"];
 
 fn stats(raw: &str, it: &ParsedItem) -> BTreeMap<String, f64> {
     let mut out: BTreeMap<String, f64> = BTreeMap::new();
-    let (mut dmg, mut aps) = (0.0, 0.0);
     for l in raw.lines().map(str::trim).take_while(|l| !l.starts_with("Item Level:")) {
         let Some((k, v)) = l.split_once(':') else { continue };
         let num = || v.split('(').next().and_then(|n| n.trim().replace(',', "").parse::<f64>().ok());
-        if matches!(k, "Attacks per Second") {
-            aps = num().unwrap_or(0.0);
-        } else if k.ends_with("Damage") {
-            dmg += damage(v);
-        } else if DEFENCES.contains(&k) {
+        if DEFENCES.contains(&k) {
             if let Some(n) = num() {
                 out.insert(k.to_string(), n);
             }
         }
     }
-    let weapon = dmg > 0.0 && aps > 0.0;
-    if weapon {
-        out.insert(WEAPON_DPS.into(), dmg * aps);
+    let dps = weapon_dps(raw);
+    let weapon = dps.is_some();
+    if let Some(d) = dps {
+        out.insert(WEAPON_DPS.into(), d.total);
     }
     let armour = DEFENCES.iter().any(|d| out.contains_key(*d));
     for line in it.mods.iter().flat_map(|m| m.text.lines()) {
@@ -141,6 +177,11 @@ fn stats(raw: &str, it: &ParsedItem) -> BTreeMap<String, f64> {
         }
     }
     out
+}
+
+/// The stats of a copied item; empty when the text isn't one.
+pub fn item_stats(raw: &str) -> BTreeMap<String, f64> {
+    parser::parse(raw).map(|it| stats(raw, &it)).unwrap_or_default()
 }
 
 /// More of the stat is worse for the wearer.
@@ -207,6 +248,18 @@ mod tests {
 
     fn boots(name: &str, mods: &str) -> String {
         format!("Item Class: Boots\nRarity: Rare\n{name}\nDragonscale Boots\n--------\nItem Level: 80\n--------\n{mods}\n")
+    }
+
+    #[test]
+    fn weapon_dps_splits_the_damage_and_knows_quality() {
+        let bow = |q: &str| {
+            format!("Item Class: Bows\nRarity: Rare\nA\nShortbow\n--------\n{q}Physical Damage: 100-140 (augmented)\nElemental Damage: 10-20 (fire), 5-15 (cold)\nAttacks per Second: 1.50 (augmented)\n--------\nItem Level: 80\n")
+        };
+        let d = weapon_dps(&bow("")).unwrap();
+        assert_eq!((d.total, d.physical, d.elemental, d.chaos), (217.5, 180.0, 37.5, 0.0));
+        assert!((d.at_quality_20.unwrap() - 253.5).abs() < 0.01);
+        assert_eq!(weapon_dps(&bow("Quality: +20% (augmented)\n")).unwrap().at_quality_20, None);
+        assert_eq!(weapon_dps(&boots("X", "+5 to maximum Life")), None);
     }
 
     #[test]

@@ -48,6 +48,7 @@
     waystone_options: () => WAYSTONE_OPTIONS,
     wear_last: () => (worn = [{ class: "Boots", index: 0, name: "Gale Track" }]),
     worn_items: () => worn,
+    gear_totals: () => ({ resistances: [142, 95, 71, 17], missing: ["Gloves", "Rings"] }),
     remove_worn: () => (worn = []),
     set_game_log: ({ on }) => (settings = { ...settings, game_log: on }),
     game_progress: () => (settings.game_log ? { on: true, found: true, place: { area_level: 34, act: 3 } } : { on: false, found: false, place: null }),
@@ -64,7 +65,7 @@
     analyze_text: ({ text }) =>
       /Item Class: Waystones/.test(text || "")
         ? { ...F[`analysis_${lang()}`], item: { item_class: "Waystones", rarity: "Rare", name: "Graven Intent", base_type: "Waystone (Tier 15)", item_level: 81, mods: [], corrupted: false }, craft: null, suggestions: [], recipes: [], price: null, mechanic: null, trade_url: null, wearable: false, waystone: WAYSTONE }
-        : { ...F[`analysis_${lang()}`], wearable: true, compare: location.search.includes("compare") ? COMPARE : null },
+        : { ...F[`analysis_${lang()}`], wearable: true, compare: location.search.includes("compare") ? COMPARE : null, swap: { before: [122, 95, 71, 17], after: [142, 80, 71, 17] }, weapon: { total: 217.5, physical: 180, elemental: 37.5, chaos: 0, at_quality_20: 253.5 } },
     reanalyze: () => F[`analysis_${lang()}`],
     craft_classes: () => F.classes,
     plan_base: () => F[`plan_${lang()}`],

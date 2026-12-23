@@ -53,6 +53,7 @@ Remove-Item Env:PC_SELFTEST, Env:PC_USERDATA
 | `data/weights.json` | Mod spawn weights, shared mod groups and tag blocks (Craft of Exile) | `node tools/coe-weights/gen.mjs` |
 | `data/bloodforged.json` | Bloodforged mods (Conquerors league) with their spawn tags, from the game files | `node tools/bloodforged/gen.mjs` |
 | `data/desecrated.json` | Desecrated gear mods and their Lich (Abyss bones, Lich omens) | `node tools/desecrated/gen.mjs` |
+| `data/item_text_tr.json` | Turkish item text of the game and its English counterpart (from Path of Assistant, MIT) | `node tools/turkish-text/gen.mjs <item_text_turkish.json>` |
 | `data/catalysts.json` | Catalysts and the jewellery mod families their quality favours | `node tools/catalysts/gen.mjs` |
 
 `cargo test` checks that every family named in `archetypes.json` and `essences.json` exists in `moddb.json`.

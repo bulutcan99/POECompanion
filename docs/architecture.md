@@ -11,6 +11,8 @@
                          │ uses
 ┌────────────────────────▼───── crates/poe-core ────────┐
 │ parser.rs   item text → ParsedItem                    │
+│ turkish.rs  Turkish client item text → English        │
+│ gear.rs     resistance totals of the worn items       │
 │ moddb.rs    bases, mods, tiers (data/moddb.json)      │
 │ craft.rs    verdict, steps, odds, routes, planner     │
 │ advisor.rs  combines it all into one Analysis         │

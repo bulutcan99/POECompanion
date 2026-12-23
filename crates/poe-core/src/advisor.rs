@@ -98,6 +98,10 @@ pub struct Analysis {
     pub wearable: bool,
     /// Against the item worn in the same slot, when the player saved one.
     pub compare: Option<crate::compare::Comparison>,
+    /// The resistances of all worn items, now and with this one in its place (filled in by the app).
+    pub swap: Option<crate::gear::Swap>,
+    /// A weapon's own damage per second (filled in by the app, from the raw text).
+    pub weapon: Option<crate::compare::WeaponDps>,
 }
 
 /// Craft motoru ve trade linki icin istege bagli baglam.
@@ -657,7 +661,22 @@ pub fn analyze(item: ParsedItem, db: &PriceDb, recipes: &[Recipe], mechanics: &[
     let trade_url =
         ex.trade.and_then(|(ts, league)| if item.is_gear() { crate::trade::search_url(&item, craft.as_ref(), league, ts) } else { None });
     let wearable = crate::compare::is_wearable(&item);
-    Analysis { item, price, mechanic, summary, suggestions, recipes, warnings, craft, trade_url, waystone: None, wearable, compare: None }
+    Analysis {
+        item,
+        price,
+        mechanic,
+        summary,
+        suggestions,
+        recipes,
+        warnings,
+        craft,
+        trade_url,
+        waystone: None,
+        wearable,
+        compare: None,
+        swap: None,
+        weapon: None,
+    }
 }
 
 #[cfg(test)]

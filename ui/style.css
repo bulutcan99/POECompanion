@@ -395,6 +395,13 @@ nav .tab.active { background: var(--surface-3); color: var(--text); }
 .worn li { display: flex; align-items: center; gap: var(--s-2); }
 .worn li > :nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
+.res { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
+.res li { display: grid; grid-template-columns: 1fr auto minmax(6.5rem, auto); gap: var(--s-3); align-items: baseline; padding: var(--s-1) 0; }
+.res strong { font-variant-numeric: tabular-nums; }
+.res .ok strong { color: var(--good); }
+.res .low strong { color: var(--bad); }
+.res li > :last-child { text-align: right; }
+
 /* marks on Waystone modifiers */
 .marks { display: inline-flex; gap: var(--s-1); flex: none; }
 .mark { min-height: 1.75rem; padding: 0 var(--s-2); font-size: var(--fs-xs); background: transparent; border-color: var(--outline); color: var(--muted); white-space: nowrap; }

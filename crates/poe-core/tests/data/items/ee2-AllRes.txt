@@ -1,0 +1,12 @@
+Item Class: Amulets
+Rarity: Rare
+Grim Charm
+Gold Amulet
+--------
+Item Level: 81
+--------
++12% to All Resistances
++20 to Strength
++20 to Dexterity
++20 to Intelligence
++20 to all Attributes

@@ -2,6 +2,21 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.7.0 (2026-12-24)
+
+- **New look:** a night-blue theme, and the answer first: one or two words in large type (Wear it, Sell, 1 deadly mod), the reasons under it.
+- **Compare with what you wear:** press *I'm wearing this* on an item, and later ones for that slot get *Wear it / Your call / Keep yours* with every stat gained and lost. Two rings are kept, and the new one is compared with the one it improves most. It compares the numbers on the two items, not your build's damage.
+- **Waystones your way:** mark a modifier *Deadly* or *Fine* and the app remembers it on every later Waystone.
+- **Waystone search builder:** pick modifiers to avoid or want and the lowest tier, and copy the text into the stash search.
+- **Leveling:** the next thing to do in your act in large type, and a checklist per act. If you turn it on, the app follows your act from the game's log file (read only, off by default, nothing is sent).
+- **Home page:** the app opens on "What do you want to do?" with a button for each question: is this item worth anything, should I run this Waystone, how much is my drop, what do I turn my currency into, craft, make currency, level, progress in endgame, find items at vendors, ask. Each one opens the right page.
+- **Item:** the verdict and the three best steps come first; the mod table, missing mods, craft routes and the other steps open on a click. **Try a sample item** (or Waystone) shows how it works without the game.
+- **Craft** has two separate tools: *Make the item I want* and *Which mods can roll?*. Ctrl+V works anywhere on the page, with a screenshot or item text. A mod the app doesn't recognise is named above the route.
+- **Prices** replaces the Mechanics and Profits tabs, and one search looks through every category.
+- **Guide:** long source lists are closed until you click them. **Assistant:** the question box comes first. **Settings** moved to the top bar. Pages say in a line what they are for.
+- Home warns when a shortcut doesn't work because another program holds it, with a button to change it.
+- Fixed: ticked options in Settings looked crossed out; the leveling guide scrolled sideways; the budget label was empty on mid-budget craft routes.
+
 ## 0.6.0 (2026-12-20)
 
 - **What to start from:** every craft route now lists the items worth starting with, each with a trade search: a magic base that already has the mod the route fishes for, a base with the hardest mod fractured, a white base with an extra socket, or a plain white one. Bought starts show the price they are worth, and the route can be rebuilt from the fractured base.

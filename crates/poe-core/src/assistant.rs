@@ -16,18 +16,10 @@ const BETA: &str = "server-side-fallback-2026-07-01";
 /// Cap on model turns per question (tool calls and pause_turn resumes).
 const MAX_TURNS: usize = 8;
 
-/// Sites the web search may use: the wiki, economy and guide sites, official news and the main communities.
-pub const SEARCH_DOMAINS: &[&str] = &[
-    "poe2wiki.net",
-    "poe2db.tw",
-    "poe.ninja",
-    "pathofexile.com",
-    "maxroll.gg",
-    "mobalytics.gg",
-    "poe-vault.com",
-    "reddit.com",
-    "youtube.com",
-];
+/// Sites the web search may use: the wiki, economy and guide sites, official news and videos.
+/// A site that blocks Anthropic's crawler (reddit.com does) makes the API refuse the whole request, so none belongs here.
+pub const SEARCH_DOMAINS: &[&str] =
+    &["poe2wiki.net", "poe2db.tw", "poe.ninja", "pathofexile.com", "maxroll.gg", "mobalytics.gg", "poe-vault.com", "youtube.com"];
 
 const SYSTEM_EN: &str = "You are the coach inside PoE Companion, a free desktop helper for Path of Exile 2 (version 1.0). \
 Your job is to help newer players play like experienced ones: crafting, making currency, endgame and atlas progression, \
@@ -73,13 +65,22 @@ pub trait LocalTools: Sync {
     fn craft_recipe(&self, item_text: &str) -> Value;
 }
 
-fn tools() -> Value {
+/// The sites a 400 answer names as closed to Anthropic's crawler ("...not accessible to our user agent: ['reddit.com']...").
+fn blocked_sites(message: &str) -> Vec<&'static str> {
+    let Some((_, rest)) = message.split_once("not accessible to our user agent") else { return Vec::new() };
+    let list = rest.split(']').next().unwrap_or("");
+    let named: Vec<&str> = list.split(['\'', '"']).collect();
+    SEARCH_DOMAINS.iter().copied().filter(|d| named.contains(d)).collect()
+}
+
+fn tools(blocked: &[&str]) -> Value {
+    let sites: Vec<&str> = SEARCH_DOMAINS.iter().copied().filter(|d| !blocked.contains(d)).collect();
     json!([
         {
             "type": "web_search_20260318",
             "name": "web_search",
             "max_uses": 5,
-            "allowed_domains": SEARCH_DOMAINS
+            "allowed_domains": sites
         },
         {
             "name": "price_lookup",
@@ -124,12 +125,13 @@ fn tools() -> Value {
 }
 
 /// The request body. Kept deterministic (system and tools never change) so the prompt cache hits.
-pub fn request_body(messages: &[Value]) -> Value {
+/// `blocked` leaves out search sites the API refused.
+pub fn request_body(messages: &[Value], blocked: &[&str]) -> Value {
     json!({
         "model": MODEL,
         "max_tokens": 16000,
         "system": SYSTEM_EN,
-        "tools": tools(),
+        "tools": tools(blocked),
         "output_config": { "effort": "medium" },
         "cache_control": { "type": "ephemeral" },
         "fallbacks": "default",
@@ -263,8 +265,16 @@ pub async fn ask(
         .build()
         .map_err(|e| AskError::Http(e.to_string()))?;
     let mut answer = Answer::default();
+    let mut blocked: Vec<&str> = Vec::new();
     for _ in 0..MAX_TURNS {
-        let resp = post(&client, key, &request_body(history)).await?;
+        let resp = match post(&client, key, &request_body(history, &blocked)).await {
+            // a site closed its doors since this version came out: search the others
+            Err(AskError::Api(400, m)) if blocked.is_empty() && !blocked_sites(&m).is_empty() => {
+                blocked = blocked_sites(&m);
+                post(&client, key, &request_body(history, &blocked)).await?
+            }
+            r => r?,
+        };
         let content = resp["content"].as_array().cloned().unwrap_or_default();
         history.push(json!({ "role": "assistant", "content": content }));
         match resp["stop_reason"].as_str() {
@@ -342,13 +352,26 @@ mod tests {
     #[test]
     fn body_is_stable_and_has_tools() {
         let m = vec![user_message("hi", false, "")];
-        let a = request_body(&m).to_string();
-        assert_eq!(a, request_body(&m).to_string());
-        let b = request_body(&m);
+        let a = request_body(&m, &[]).to_string();
+        assert_eq!(a, request_body(&m, &[]).to_string());
+        let b = request_body(&m, &[]);
         assert_eq!(b["model"], MODEL);
         let names: Vec<&str> = b["tools"].as_array().unwrap().iter().map(|t| t["name"].as_str().unwrap()).collect();
         assert_eq!(names, ["web_search", "price_lookup", "current_item", "craft_recipe", "guide_search"]);
         assert!(b.get("thinking").is_none() && b.get("temperature").is_none());
+    }
+
+    #[test]
+    fn a_site_that_blocks_the_crawler_is_left_out() {
+        let msg = |d: &str| {
+            format!("The following domains are not accessible to our user agent: [{d}]. Read more: https://support.anthropic.com/")
+        };
+        assert_eq!(blocked_sites(&msg("'youtube.com', 'maxroll.gg'")), ["maxroll.gg", "youtube.com"]);
+        assert!(blocked_sites("messages: youtube.com is not a role").is_empty());
+        let sites = request_body(&[], &["youtube.com"])["tools"][0]["allowed_domains"].clone();
+        assert_eq!(sites.as_array().unwrap().len(), SEARCH_DOMAINS.len() - 1);
+        assert!(!sites.to_string().contains("youtube.com"));
+        assert!(!SEARCH_DOMAINS.contains(&"reddit.com"));
     }
 
     #[test]

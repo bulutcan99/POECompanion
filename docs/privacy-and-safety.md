@@ -40,6 +40,6 @@ The Assistant tab does nothing until you add your own Anthropic API key. Then, *
 
 The assistant shortcut (`Ctrl+Shift+X` by default) reads the clipboard once, like the item shortcut, and opens the Assistant tab with a question ready. Nothing is sent until you press **Ask**.
 
-The model may search the web, limited to poe2wiki.net, poe2db.tw, poe.ninja, pathofexile.com, maxroll.gg, mobalytics.gg, poe-vault.com, reddit.com and youtube.com. The request goes from the app straight to `api.anthropic.com` with your key; it isn't sent anywhere else. Anthropic's own [privacy policy](https://www.anthropic.com/legal/privacy) applies to it, and the usage is billed to your Anthropic account.
+The model may search the web, limited to poe2wiki.net, poe2db.tw, poe.ninja, pathofexile.com, maxroll.gg, mobalytics.gg, poe-vault.com and youtube.com. The request goes from the app straight to `api.anthropic.com` with your key; it isn't sent anywhere else. Anthropic's own [privacy policy](https://www.anthropic.com/legal/privacy) applies to it, and the usage is billed to your Anthropic account.
 
 The key is kept in **Windows Credential Manager** (entry `dev.poecompanion.app`), never in `settings.json` or the log. **Remove key** deletes it. The assistant only reads and answers; it can't act in the game.

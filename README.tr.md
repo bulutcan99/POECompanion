@@ -21,6 +21,7 @@ Mevcut overlay'ler fiyat kontrolü yapar ve mod listesi gösterir. Yeni oyuncunu
 - **Sıradaki adımlar:** maliyete ve olasılığa göre sıralı. Omen'li Exalt, Abyss kemiği (Desecrate), Perfect Essence, Whittling (silinecek modu kesin hesaplar), taraf omen'li Annul, Reforging, Fracturing. Her adımda canlı fiyat ve isabet başına beklenen maliyet yazar.
 - **Craft rotaları:** her slot için topluluk rehberlerinden derlenmiş ucuz → pahalı rotalar; her biri kaynağıyla. Item'ın hangi adımda olduğunu işaretler.
 - **Hedef → rota:** yapmak istediğin item'ın ekran görüntüsünü (ya da metnini) yapıştır: alınacak base ve item level, sonra hangi orb, omen, essence ve kemiğin hangi sırayla kullanılacağı, her adımın şansı ve beklenen maliyetiyle. Görüntüyü Windows'un kendi OCR'ı bilgisayarında okur.
+- **Elimdekini dönüştür:** elindeki rare item'ı (6 modu dolu olsa da) yapıştır, hangi modların kalacağını ve diğerlerinin yerine ne istediğini seç; ortalamada en ucuz rotayı, iyi bir modu kaybetme riski dahil, sıfırdan yapmanın maliyetiyle yan yana gör.
 - **Craft planlayıcı:** slot, hedef, base ve ilvl seç; hangi modların hangi tier'a kadar gelebildiğini gör.
 - **Unique fiyatı:** kopyaladığın unique'in poe.ninja fiyatı; base (ör. Runemastered) ve corruption'a göre eşleşir, ilan sayısıyla birlikte.
 - **Trade'de ara:** item'ın iyi modlarıyla doldurulmuş resmi trade aramasını tarayıcında açar.

@@ -90,7 +90,7 @@ struct Plan<'a> {
 }
 
 /// Currency with a minimum modifier level: (name, level, item level it needs).
-const TRANSMUTES: [(&str, u32, u32); 3] =
+pub(super) const TRANSMUTES: [(&str, u32, u32); 3] =
     [("Orb of Transmutation", 0, 0), ("Greater Orb of Transmutation", 44, 70), ("Perfect Orb of Transmutation", 70, 80)];
 const AUGMENTS: [(&str, u32, u32); 3] =
     [("Orb of Augmentation", 0, 0), ("Greater Orb of Augmentation", 44, 70), ("Perfect Orb of Augmentation", 70, 80)];
@@ -100,10 +100,10 @@ pub(super) const WHITE_BASE_EX: f64 = 1.0;
 /// Beyond this many fresh bases a Transmute stage is bought on trade, not fished (MinionCasualMaster bought his +4
 /// minion sceptre base).
 const MAX_FISHED_BASES: f64 = 200.0;
-const REGALS: [(&str, u32, u32); 3] = [("Regal Orb", 0, 0), ("Greater Regal Orb", 35, 0), ("Perfect Regal Orb", 50, 75)];
-const EXALTS: [(&str, u32, u32); 3] = [("Exalted Orb", 0, 0), ("Greater Exalted Orb", 35, 0), ("Perfect Exalted Orb", 50, 75)];
+pub(super) const REGALS: [(&str, u32, u32); 3] = [("Regal Orb", 0, 0), ("Greater Regal Orb", 35, 0), ("Perfect Regal Orb", 50, 75)];
+pub(super) const EXALTS: [(&str, u32, u32); 3] = [("Exalted Orb", 0, 0), ("Greater Exalted Orb", 35, 0), ("Perfect Exalted Orb", 50, 75)];
 
-fn side_omen(kind: &str, side: &str) -> String {
+pub(super) fn side_omen(kind: &str, side: &str) -> String {
     let lr = if side == "prefix" { "Sinistral" } else { "Dextral" };
     format!("Omen of {lr} {kind}")
 }
@@ -189,7 +189,7 @@ fn wrap_ranges(ranges: &str) -> String {
 
 /// Mod level of the tier an essence's range gives (identified by the exact ranges; by the middle value when the
 /// game data has no tier with those ranges)
-fn essence_level(db: &crate::moddb::ModDb, base: &crate::moddb::Base, family: &str, ranges: &str) -> Option<u32> {
+pub(super) fn essence_level(db: &crate::moddb::ModDb, base: &crate::moddb::Base, family: &str, ranges: &str) -> Option<u32> {
     let r = shape(&wrap_ranges(ranges)).1;
     db.level_of_ranges(base, family, &r).or_else(|| {
         let im = ItemMod { text: mid_value(ranges), source: ModSource::Explicit, affix: None, tier: None, name: None };

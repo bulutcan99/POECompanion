@@ -727,16 +727,9 @@ function renderStarts(list) {
   return more("starts", T("rsTitle"), `<p class="muted small">${esc(T("rsHint"))}</p>${back}${rows}`, list.find((s) => s.recommended)?.title ?? "");
 }
 
-function renderRecipe(r) {
-  const tier = (m) => (m.tier ? `<span class="tier ${m.tier === 1 ? "great" : m.tier <= 2 ? "good" : "ok"}">T${m.tier}<small>/${m.tiers}</small></span>` : "");
-  const targets = r.targets
-    .map((m, i) => {
-      const can = m.kind !== "unknown" && m.kind !== "fractured";
-      const box = can ? `<input type="checkbox" class="rc-need" data-i="${i}" ${m.kind === "optional" ? "" : "checked"} title="${esc(T("rcNeedTip"))}">` : "";
-      return `<tr class="${m.kind === "optional" ? "muted" : ""}"><td>${box}</td><td class="side">${T("side")[m.affix] ?? "·"}</td><td>${esc(m.text)}</td><td class="num">${tier(m)}</td><td>${pill(m.kind === "unknown" ? "warn" : "", T("rcKind")[m.kind] ?? m.kind)}</td></tr>`;
-    })
-    .join("");
-  const steps = r.steps
+/** The numbered steps of a route. */
+const routeSteps = (steps) =>
+  steps
     .map((s, i) => {
       const odds = s.p != null ? `<span class="odds"><strong>${pct(s.p)}</strong>${s.tries && s.p < 1 ? ` <span class="muted">${T("rcTries")(Math.ceil(s.tries))}</span>` : ""}</span>` : "";
       const cost = s.uses.length
@@ -750,6 +743,17 @@ function renderRecipe(r) {
       </div>`;
     })
     .join("");
+
+function renderRecipe(r) {
+  const tier = (m) => (m.tier ? `<span class="tier ${m.tier === 1 ? "great" : m.tier <= 2 ? "good" : "ok"}">T${m.tier}<small>/${m.tiers}</small></span>` : "");
+  const targets = r.targets
+    .map((m, i) => {
+      const can = m.kind !== "unknown" && m.kind !== "fractured";
+      const box = can ? `<input type="checkbox" class="rc-need" data-i="${i}" ${m.kind === "optional" ? "" : "checked"} title="${esc(T("rcNeedTip"))}">` : "";
+      return `<tr class="${m.kind === "optional" ? "muted" : ""}"><td>${box}</td><td class="side">${T("side")[m.affix] ?? "·"}</td><td>${esc(m.text)}</td><td class="num">${tier(m)}</td><td>${pill(m.kind === "unknown" ? "warn" : "", T("rcKind")[m.kind] ?? m.kind)}</td></tr>`;
+    })
+    .join("");
+  const steps = routeSteps(r.steps);
   const total = r.total_ex != null ? `<p class="lead">${esc(T("rcTotal")(fmtEx(r.total_ex), r.partial))}</p>` : "";
   // lines the engine couldn't read are named above the route; its own note says the same, so it is left out
   const unknown = r.targets.filter((m) => m.kind === "unknown").map((m) => m.text);
@@ -875,6 +879,13 @@ document.addEventListener("paste", (e) => {
   if (img) {
     e.preventDefault();
     const f = img.getAsFile();
+    if (craftView === "rework") {
+      fileToDataUrl(f)
+        .then((data) => invoke("ocr_image", { data }))
+        .then((o) => readRework(o.text))
+        .catch(showToast);
+      return;
+    }
     setCraftView("route");
     readImage(async () => invoke("ocr_image", { data: await fileToDataUrl(f) }));
     return;
@@ -883,19 +894,155 @@ document.addEventListener("paste", (e) => {
   const text = e.clipboardData?.getData("text/plain") ?? "";
   if (!text.trim()) return;
   e.preventDefault();
+  if (craftView === "rework") return void readRework(text);
   setCraftView("route");
   $("#rc-text").value = text;
   buildRecipe();
 });
 
+// ---------------------------------------------------------------- eldeki item -> istenen hale rota
+
+// the item read, and per slot what the player chose: "keep", "any" or a wish (index) with its tier (index)
+let rw = null;
+let rwLast = null;
+// counts requests: an answer that comes after a newer one is dropped
+let rwRun = 0;
+
+/** A mod text without its numbers: "+(36-40)% to Cold Resistance" -> "+#% to Cold Resistance". */
+const modShape = (text) => text.replace(/\n/g, " / ").replace(/\(?\d[\d.]*(?:[-–—]\d[\d.]*)?\)?/g, "#");
+
+async function readRework(text) {
+  if (text != null) $("#rw-text").value = text;
+  const raw = $("#rw-text").value.trim();
+  if (!raw) return;
+  rwRun++;
+  rwLast = null;
+  $("#rw-result").innerHTML = "";
+  try {
+    const s = await invoke("rework_slots", { text: raw });
+    const slots = [];
+    for (const [affix, max] of [["prefix", s.max_prefix], ["suffix", s.max_suffix]]) {
+      const own = s.mods.map((m, i) => ({ ...m, i })).filter((m) => m.affix === affix);
+      for (let k = 0; k < Math.max(max, own.length); k++) slots.push({ affix, mod: own[k] ?? null, pick: own[k] ? "keep" : "any", tier: 0 });
+    }
+    rw = { ...s, text: raw, slots };
+    renderReworkSlots();
+  } catch (e) {
+    rw = null;
+    $("#rw-slots").innerHTML = `<div class="notice">${esc(e)}</div>`;
+  }
+}
+
+function renderReworkSlots() {
+  const rows = rw.slots
+    .map((s, n) => {
+      const head = `${n === 0 || rw.slots[n - 1].affix !== s.affix ? `<h3>${esc(T("rwSide")[s.affix])}</h3>` : ""}`;
+      const name = s.mod ? esc(s.mod.text) : `<span class="muted">${esc(T("rwEmpty"))}</span>`;
+      const tier = s.mod?.tier ? ` <span class="tier ok">T${s.mod.tier}<small>/${s.mod.tiers}</small></span>` : "";
+      if (s.mod?.fractured) return `${head}<div class="rw-slot"><div class="rw-mod">${name}${tier}</div><div>${pill("", "fractured")}</div></div>`;
+      const opt = (v, label) => `<option value="${v}"${String(s.pick) === String(v) ? " selected" : ""}>${esc(label)}</option>`;
+      const group = (kind) => {
+        const list = rw.wishes.map((w, i) => [w, i]).filter(([w]) => w.affix === s.affix && w.kind === kind);
+        const label = ([w, i]) => opt(i, kind === "essence" ? `${modShape(w.tiers[0].text)} (${w.via})` : modShape(w.tiers[0].text));
+        return list.length ? `<optgroup label="${esc(T("rwKind")[kind])}">${list.map(label).join("")}</optgroup>` : "";
+      };
+      const wish = rw.wishes[s.pick];
+      const tiers =
+        wish?.tiers.length > 1
+          ? `<select class="rw-tier" data-n="${n}" aria-label="${esc(T("rwTier"))}">${wish.tiers.map((x, i) => `<option value="${i}"${i === s.tier ? " selected" : ""}>${esc(T("rwTierOpt")(x.tier, x.text.replace(/\n/g, " / ")))}</option>`).join("")}</select>`
+          : "";
+      return `${head}<div class="rw-slot${s.mod && s.pick !== "keep" ? " gone" : ""}">
+        <div class="rw-mod">${name}${tier}</div>
+        <div class="rw-pick"><select class="rw-choice" data-n="${n}" aria-label="${esc(T("rwChoice"))}">
+          ${s.mod ? opt("keep", T("rwKeep")) : ""}${opt("any", s.mod ? T("rwAny") : T("rwAnyEmpty"))}${group("normal")}${group("essence")}${group("desecrated")}
+        </select>${tiers}</div>
+      </div>`;
+    })
+    .join("");
+  $("#rw-slots").innerHTML = `<p class="muted small">${esc(rw.base)} · ilvl ${rw.ilvl}. ${esc(T("rwSlotsHint"))}</p>${rows}<button id="rw-go" class="primary">${esc(T("rwGo"))}</button>`;
+}
+
+function renderRework(r) {
+  const cheaper = r.scratch_ex != null && r.start_over;
+  const scratch = r.scratch_ex != null ? `<div class="${cheaper ? "notice" : "muted small"}">${esc((cheaper ? T("rwScratchCheaper") : T("rwScratch"))(fmtEx(r.scratch_ex)))}</div>` : "";
+  const ruin = r.ruin >= 0.001 ? `<div class="notice">${esc(T("rwRuin")(pct(r.ruin)))}</div>` : "";
+  const shop = r.shopping
+    .map(
+      (x) =>
+        `<tr><td class="num">~${x.qty}×</td><td>${esc(x.item)}</td><td class="num muted">${x.unit_ex != null ? fmtEx(x.unit_ex) : ""}</td><td><button class="chip-btn rc-ex" data-item="${esc(x.item)}" title="${esc(T("rcExTip"))}">${esc(T("rcEx"))}</button></td></tr>`,
+    )
+    .join("");
+  return `<h3>${esc(T("rwRoute"))}</h3><p class="lead">${esc(T("rcTotal")(fmtEx(r.total_ex), false))}</p>${scratch}${ruin}
+    ${routeSteps(r.steps)}
+    <p class="muted small">${esc(T("rwAgain"))}</p>
+    ${r.trade_url ? `<p><button id="rw-trade">${esc(T("rcTrade"))} ↗</button> <span class="muted small">${esc(T("rcTradeHint"))}</span></p>` : ""}
+    ${more("rwshop", T("rcShop"), `<table class="modtable"><tbody>${shop}</tbody></table><p class="muted small">${esc(T("rwShopNote"))}</p>`, T("rcShopHint"))}
+    ${more("rwnotes", T("rcNotes"), `<ul class="muted small">${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`, String(r.notes.length))}`;
+}
+
+async function buildRework() {
+  if (!rw) return;
+  const run = ++rwRun;
+  const keep = rw.slots.filter((s) => s.mod && s.pick === "keep").map((s) => s.mod.i);
+  const want = rw.slots.filter((s) => rw.wishes[s.pick]).map((s) => rw.wishes[s.pick].tiers[s.tier].id);
+  $("#rw-result").innerHTML = `<p class="muted">${esc(T("rwBusy"))}</p>`;
+  let html;
+  try {
+    const r = await invoke("rework_route", { text: rw.text, keep, want, exclude: [...rcExclude] });
+    if (run !== rwRun) return;
+    rwLast = r;
+    html = renderRework(r);
+  } catch (e) {
+    if (run !== rwRun) return;
+    rwLast = null;
+    html = `<div class="notice">${esc(e)}</div>`;
+  }
+  // shown with an error too: skipping a currency can be what leaves no route
+  const excl = [...rcExclude].map((n) => `<button class="chip-btn rc-unex" data-item="${esc(n)}" title="${esc(T("rcUnexTip"))}">${esc(n)} ×</button>`).join(" ");
+  $("#rw-result").innerHTML = html + (excl ? `<p class="rc-excl"><span class="muted small">${esc(T("rcExcluded"))}</span> ${excl}</p>` : "");
+}
+
+$("#rw-read").addEventListener("click", () => readRework());
+$("#rw-slots").addEventListener("click", (e) => {
+  if (e.target.closest("#rw-go")) buildRework();
+});
+$("#rw-slots").addEventListener("change", (e) => {
+  const s = rw?.slots[e.target.dataset.n];
+  if (!s) return;
+  if (e.target.classList.contains("rw-tier")) s.tier = Number(e.target.value);
+  else {
+    s.pick = e.target.value;
+    // the third tier: good, without the price of the very best
+    s.tier = Math.min(2, (rw.wishes[s.pick]?.tiers.length ?? 1) - 1);
+  }
+  // the route shown was for the old choice
+  rwRun++;
+  $("#rw-result").innerHTML = "";
+  const n = e.target.dataset.n;
+  const cls = e.target.classList.contains("rw-tier") ? ".rw-tier" : ".rw-choice";
+  renderReworkSlots();
+  $(`${cls}[data-n="${n}"]`)?.focus();
+});
+$("#rw-result").addEventListener("click", (e) => {
+  const ex = e.target.closest(".rc-ex, .rc-unex");
+  if (ex) {
+    if (ex.classList.contains("rc-ex")) rcExclude.add(ex.dataset.item);
+    else rcExclude.delete(ex.dataset.item);
+    saveExclude();
+    return void buildRework();
+  }
+  if (e.target.closest("#rw-trade") && rwLast?.trade_url) invoke("open_link", { url: rwLast.trade_url }).catch(showToast);
+});
+
 // ---------------------------------------------------------------- craft planlayici
 
-// "route": make the item I want; "mods": what can roll on a base
+// "route": make the item I want; "rework": change the item I have; "mods": what can roll on a base
 let craftView = "route";
 function setCraftView(view) {
   craftView = view;
   setSeg("craft", view);
   $("#recipe-card").hidden = view !== "route";
+  $("#rework-card").hidden = view !== "rework";
   $("#planner").hidden = view !== "mods";
 }
 document.querySelectorAll("[data-craft]").forEach((b) =>

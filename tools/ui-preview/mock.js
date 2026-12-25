@@ -81,6 +81,8 @@
             { kind: "white", title: "Düz beyaz Sandsworn Sandals", detail: "En ucuz başlangıç; aşağıdaki rota bununla hesaplandı.", worth_ex: null, recommended: false, fracture: null, trade_url: null },
           ],
     }),
+    rework_slots: () => F[`rework_slots_${lang()}`],
+    rework_route: () => ({ ...F[`rework_${lang()}`], trade_url: "https://www.pathofexile.com/trade2/search/poe2/Standard" }),
     ocr_clipboard: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     ocr_image: () => ({ text: F[`recipe_text_${lang()}`], found: true }),
     list_leagues: () => [F.status.league, "Standard", "Hardcore"],

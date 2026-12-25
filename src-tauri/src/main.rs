@@ -197,6 +197,45 @@ fn recipe_for(text: &str, optional: &[String], exclude: &[String], fracture: Opt
     Ok(RecipeOut { recipe, trade_url, starts })
 }
 
+/// Rework tool: the mods on a rare item and what it could have instead.
+#[tauri::command]
+fn rework_slots(text: String, state: State<'_, AppState>) -> Result<craft::rework::Slots, String> {
+    let item = parser::parse(&poe_core::turkish::to_english(&text))?;
+    let db = state.prices.read().map_err(|e| e.to_string())?;
+    let st = state.settings.read().unwrap().clone();
+    let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
+    craft::rework::slots(&item, &cx)
+}
+
+/// Rework tool: the cheapest way from the item in `text` to one with the kept and the wanted mods. Off the main thread:
+/// a hard wish takes a moment to solve.
+#[tauri::command(async)]
+fn rework_route(
+    text: String,
+    keep: Vec<usize>,
+    want: Vec<String>,
+    exclude: Option<Vec<String>>,
+    state: State<'_, AppState>,
+) -> Result<ReworkOut, String> {
+    let item = parser::parse(&poe_core::turkish::to_english(&text))?;
+    // a copy: a price refresh must not wait for the route
+    let db = state.prices.read().map_err(|e| e.to_string())?.clone();
+    let st = state.settings.read().unwrap().clone();
+    let cx = craft::Ctx { db: &state.moddb, k: &state.knowledge, prices: &db, lang: st.lang, league: st.league_mechanics };
+    let route = craft::rework::route(&item, &cx, &keep, &want, &exclude.unwrap_or_default())?;
+    let league = if db.league.is_empty() { "Standard".to_string() } else { db.league.clone() };
+    let lines: Vec<&str> = route.targets.iter().map(|t| t.lines().next().unwrap_or("")).collect();
+    let trade_url = Some(trade::search_lines(&route.base, &route.class, &lines, &league, &state.trade));
+    Ok(ReworkOut { route, trade_url })
+}
+
+#[derive(Serialize)]
+struct ReworkOut {
+    #[serde(flatten)]
+    route: craft::rework::Rework,
+    trade_url: Option<String>,
+}
+
 /// A way to start the craft, with its trade search.
 #[derive(Serialize)]
 struct StartOut {
@@ -780,6 +819,8 @@ fn main() {
             analyze_text,
             analyze_clipboard,
             recipe_text,
+            rework_slots,
+            rework_route,
             set_waystone_profile,
             mark_waystone_mod,
             waystone_options,

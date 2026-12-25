@@ -69,5 +69,16 @@ Untick a target to take whatever lands in its slot: asking for every exact tier 
 
 Each step shows its chance (game spawn weights; a target counts at its tier or better), the tries it takes and the expected cost. That cost roughly includes undoing a miss (Annul with the side omen); the base price is not included. Perfect Essence and Bloodvial steps are listed without exact odds where the rules leave a choice to the player.
 
+## 9. The item you have → what you want
+*Change the item I have* on the Craft page starts from a rare item instead of a white base. You choose the mods that stay and the ones you want; a slot left on "anything" may hold whatever lands there.
+
+Every orb can also take a mod you want to keep, so this isn't a fixed list of steps. The engine (`craft/rework.rs`) goes through every state the item can be in (which wanted mods are on it, how many others on each side, whether its desecrated and crafted slots are free) and finds the action with the lowest expected cost in each, everything that follows a miss included. It weighs:
+- Exalts (every tier, side omens, Omen of Greater Exaltation), Annuls and Chaos Orbs with their side omens;
+- Omen of Whittling, only for the item as pasted: the levels of mods that come later aren't known in advance;
+- Perfect and special essences and Alloys with Crystallisation omens;
+- bones with Necromancy, Lich and Echoes omens, a miss undone with Annul + Omen of Light. A bone needs an open slot here: on a full item it would delete a random mod.
+
+A lower tier of a wanted mod blocks it until it is removed. Fracturing Orbs, Forgemarks and the Reforging Bench are not weighed; the item check suggests those. The steps shown are the order when things go well, and the cost of each is what it takes on average until it lands, so they add up to the total. Currency without a price is left out and named in the notes.
+
 ## Fixing the data
 Wrong route, missing essence, better goal for a slot? Most fixes are JSON edits in `data/`: see [CONTRIBUTING.md](../CONTRIBUTING.md#craft-data). `cargo test` checks that every family name you use exists.

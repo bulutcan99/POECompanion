@@ -2,6 +2,11 @@
 
 All notable changes are listed here. Versions follow [Semantic Versioning](https://semver.org).
 
+## 0.9.0 (2026-12-25)
+
+- **Change the item I have** (Craft page): paste a rare item, even one with all six mods, say which mods stay and pick what you want instead of the others, with the lowest tier you accept. The app works out the way there that costs least on average: Annul, Chaos with Erasure or Whittling, side-omen Exalts, essences and bones are weighed against each other, and so is the risk that an orb takes a mod you want to keep. You get the steps with their chance and cost, what to do on a miss, the average shopping list (skip what you don't have), what the same item would cost from a white base, and a trade search for the finished one. Fractured mods are safe; a mod that can't be made again is kept out of danger where possible.
+- Fixed: the AI assistant answered every question with "API 400 … not accessible to our user agent: ['reddit.com']". Reddit no longer lets Claude's web search in, so it is off the search list, and if another site does the same the assistant searches the remaining ones instead of failing.
+
 ## 0.8.0 (2026-12-24)
 
 - **Turkish game client:** items copied from the game in Turkish are now read, in the item check, the craft route, the comparison and the assistant. The app turns them into the English text with the game's own wording. A line it doesn't know stays as copied.

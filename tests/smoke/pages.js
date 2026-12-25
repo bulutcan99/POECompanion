@@ -158,6 +158,26 @@
     return ok;
   });
 
+  await step("change the item I have", async () => {
+    tab("craft");
+    seg("craft", "rework");
+    document.querySelector("#rw-text").value = "Item Class: Boots\nRarity: Rare\nGale Track\nSandsworn Sandals\n--------\nItem Level: 82\n--------\n30% increased Movement Speed\n+88 to maximum Mana\n+20 to maximum Energy Shield\n+41% to Fire Resistance\n+9 to Intelligence\n+10% to Lightning Resistance\n";
+    document.querySelector("#rw-read").click();
+    if (!(await until(() => document.querySelectorAll(".rw-choice").length === 6))) return false;
+    // the Intelligence makes way for cold resistance
+    const row = [...document.querySelectorAll(".rw-slot")].find((r) => /Intelligence/.test(r.querySelector(".rw-mod").textContent));
+    const pick = row.querySelector(".rw-choice");
+    pick.value = [...pick.options].find((o) => o.textContent === "+#% to Cold Resistance").value;
+    pick.dispatchEvent(new Event("change", { bubbles: true }));
+    if (document.querySelectorAll(".rw-tier").length !== 1) throw new Error("no tier choice");
+    document.querySelector("#rw-go").click();
+    // without prices (no network) the page says why there is no route
+    const ok = await until(() => document.querySelector("#rw-result .step, #rw-result .notice"), 60000);
+    const status = await T.core.invoke("price_status");
+    if (ok && status.count > 0 && !document.querySelector("#rw-result .step")) throw new Error(document.querySelector("#rw-result").textContent.slice(0, 300));
+    return ok;
+  });
+
   await step("vendor search", async () => {
     tab("guide");
     document.querySelector(`.seg-btn[data-guide="leveling"]`).click();

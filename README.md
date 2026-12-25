@@ -24,6 +24,7 @@ Price-check overlays show what an item is worth and list its mods. A new player'
 | **Next steps** | Ranked by cost and odds: omen exalts, Abyss bones (desecrate), perfect essences, Whittling (it works out which mod goes), side-omen annuls, Reforging, Fracturing. Each step shows live prices and the expected cost per hit. |
 | **Craft routes** | Cheap-to-expensive routes per slot from community guides, each with its source, and the step your item is on. |
 | **Target → route** | Paste a screenshot (or the text) of an item you want: it lists the base and item level to buy, then which orbs, omens, essences and bones to use in order, with each step's chance and the expected cost. The screenshot is read by Windows' own OCR, on your computer. |
+| **Your item → what you want** | Paste a rare you have, even a full one, choose which mods stay and what should replace the others: the cheapest route on average, with the risk of losing a good mod counted in, next to the cost of starting from a white base. |
 | **Craft planner** | Pick a slot, goal, base and item level: see which mods can roll and up to which tier. |
 | **Unique prices** | poe.ninja's price for the unique you copied, matched by base (e.g. Runemastered) and corruption, with its listing count. |
 | **Trade search** | Opens the official trade site with your item's good mods filled in. |

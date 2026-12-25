@@ -94,6 +94,7 @@
       <p class="intro" data-i18n="introCraft">Craft etmek istediğin item'ın adımlarını ya da bir base'e gelebilecek modları gösterir.</p>
       <div class="seg">
         <button class="seg-btn active" data-craft="route" data-i18n="cRoute">İstediğim item'ı yap</button>
+        <button class="seg-btn" data-craft="rework" data-i18n="cRework">Elimdekini dönüştür</button>
         <button class="seg-btn" data-craft="mods" data-i18n="cMods">Hangi modlar gelebilir?</button>
       </div>
       <div class="card" id="recipe-card">
@@ -108,6 +109,14 @@
         <textarea id="rc-text" rows="8" data-i18n-ph="rcPh" placeholder="Ekran görüntüsünü buraya Ctrl+V ile yapıştır ya da item metnini gir…"></textarea>
         <button id="rc-go" class="primary" data-i18n="rcGo">Rota çıkar</button>
         <div id="recipe-result"></div>
+      </div>
+      <div class="card" id="rework-card" hidden>
+        <p data-i18n="rwHint">Elindeki rare item'ı yapıştır, kalacak modları ve yerine istediklerini seç: en ucuz rotayı görürsün.</p>
+        <label for="rw-text" class="label" data-i18n="rwTextLabel">Elindeki item'ın metni</label>
+        <textarea id="rw-text" rows="6" data-i18n-ph="rwPh" placeholder="Oyunda item'ın üzerindeyken Ctrl+Alt+C'ye bas, buraya Ctrl+V ile yapıştır…"></textarea>
+        <button id="rw-read" class="primary" data-i18n="rwRead">Modları göster</button>
+        <div id="rw-slots"></div>
+        <div id="rw-result" role="status"></div>
       </div>
       <div id="planner" hidden>
       <p class="muted" data-i18n="craftIntro"></p>

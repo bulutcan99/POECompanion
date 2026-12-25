@@ -423,3 +423,12 @@ nav .tab.active { background: var(--surface-3); color: var(--text); }
 .acts button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: var(--fs-xl); min-width: 3rem; min-height: 3rem; }
 /* the wear verdict comes first; the craft one under it is quieter */
 .compare + .verdict .headline { font-size: 1.5rem; }
+
+/* Craft: change the item I have */
+.rw-slot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2); align-items: center; padding: var(--s-2) 0; border-top: var(--hair) solid var(--outline); }
+.rw-slot .rw-mod { white-space: pre-line; }
+.rw-slot.gone .rw-mod { color: var(--muted); }
+.rw-pick { display: grid; gap: var(--s-1); }
+.rw-pick select { min-width: 0; width: 100%; }
+#rw-go { margin-top: var(--s-3); }
+@media (max-width: 560px) { .rw-slot { grid-template-columns: minmax(0, 1fr); } }

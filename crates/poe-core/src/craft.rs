@@ -7,6 +7,7 @@
 
 use crate::moddb::{Base, ModDb, ModInfo};
 pub mod recipe;
+pub mod rework;
 pub mod start;
 
 use crate::parser::{ModSource, ParsedItem, Rarity};
@@ -2925,6 +2926,14 @@ Item Level: 82
             let target = "Item Class: Boots\nRarity: Rare\nBramble League\nSandsworn Sandals\n--------\nItem Level: 82\n--------\n35% increased Movement Speed\n+55 to maximum Energy Shield\n88% increased Energy Shield\n+41% to Fire Resistance\n+39% to Cold Resistance\n18% increased Rarity of Items found\n";
             res.insert(format!("recipe_text_{l}"), serde_json::Value::String(target.into()));
             res.insert(format!("recipe_{l}"), serde_json::to_value(recipe::recipe(&parse(target).unwrap(), &cx).unwrap()).unwrap());
+            // the rework tool: a full pair of boots whose Intelligence makes way for cold resistance
+            let full = parse("Item Class: Boots\nRarity: Rare\nGale Track\nSandsworn Sandals\n--------\nItem Level: 82\n--------\n30% increased Movement Speed\n+88 to maximum Mana\n+20 to maximum Energy Shield\n+41% to Fire Resistance\n+9 to Intelligence\n+10% to Lightning Resistance\n").unwrap();
+            let slots = rework::slots(&full, &cx).unwrap();
+            let keep: Vec<usize> = (0..slots.mods.len()).filter(|i| !slots.mods[*i].text.contains("Intelligence")).collect();
+            let cold = slots.wishes.iter().find(|w| w.kind == "normal" && w.tiers[0].text.ends_with("to Cold Resistance")).unwrap();
+            let route = rework::route(&full, &cx, &keep, std::slice::from_ref(&cold.tiers[2].id), &[]).unwrap();
+            res.insert(format!("rework_slots_{l}"), serde_json::to_value(&slots).unwrap());
+            res.insert(format!("rework_{l}"), serde_json::to_value(&route).unwrap());
         }
         let classes: Vec<serde_json::Value> = db
             .bases_by_class()
